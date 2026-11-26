@@ -21,6 +21,26 @@
       ],
       "destination": "https://cyberhx.com/:path",
       "permanent": true
+    },
+    {
+      "source": "/colleges",
+      "destination": "/universities",
+      "permanent": true
+    },
+    {
+      "source": "/university",
+      "destination": "/universities",
+      "permanent": true
+    },
+    {
+      "source": "/ambassador",
+      "destination": "/ambassadors",
+      "permanent": true
+    },
+    {
+      "source": "/campus-ambassador",
+      "destination": "/ambassadors",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -194,5 +214,6 @@
         }
       ]
     }
-  ]
+  ],
+  "trailingSlash": false
 }

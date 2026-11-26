@@ -11,7 +11,9 @@ const DIST = path.resolve('dist');
 const SITE = 'https://cyberhx.com';
 // Language alternates are added per page below; drop any left from an earlier run of this script.
 const shell = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8').replace(/\s*<link rel="alternate" hreflang="(?!en"|x-default")[^"]*" href="[^"]*"\s*\/?>/g, '');
-fs.writeFileSync(path.join(DIST, 'app-shell.html'), shell);
+// The app shell serves every route that has no prerendered page, so it must not claim to be the home page:
+// no canonical or og:url here (the Seo component sets the right ones in the browser).
+fs.writeFileSync(path.join(DIST, 'app-shell.html'), shell.replace(/\s*<link rel="canonical" href="[^"]*"\s*\/?>/, '').replace(/\s*<meta property="og:url" content="[^"]*"\s*\/?>/, ''));
 
 const { render, events, translateTree, LANGS, TRANSLATED_PAGES, LANG_TAGS, OG_LOCALES, RTL, localize } = await import(pathToFileURL(path.resolve('dist-ssr/entry-server.js')).href);
 const { parseHTML } = await import('linkedom');
