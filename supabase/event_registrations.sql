@@ -354,3 +354,4 @@ BEGIN
       body := '{}'::jsonb, timeout_milliseconds := 55000);
   END IF;
 END $function$;
+REVOKE ALL ON FUNCTION public.request_ip() FROM public, anon, authenticated;
