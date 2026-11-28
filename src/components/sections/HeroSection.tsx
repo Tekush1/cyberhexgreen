@@ -85,11 +85,16 @@ export const HeroSection = () => {
         <div className="relative z-10 min-w-0">
           <motion.div {...rise(0.05, 12)}>
             <Link
-              to="/ambassadors"
-              className="group inline-flex max-w-full items-center gap-2.5 rounded-full border border-white/[0.1] bg-white/[0.04] py-1.5 pl-1.5 pr-4 text-sm text-white/80 backdrop-blur transition hover:border-white/25 hover:text-white"
+              to="/beyond-the-earth?registrationform"
+              className="group inline-flex max-w-full items-center gap-3 rounded-full border border-white/[0.1] bg-white/[0.04] py-[5px] pl-[5px] pr-4 text-sm text-white/80 shadow-[0_6px_20px_-12px_rgba(0,0,0,0.5)] backdrop-blur transition hover:border-white/25 hover:text-white"
             >
-              <span className="rounded-full bg-lime px-2.5 py-0.5 text-xs font-bold text-ink">New</span>
-              <span className="truncate"><span className="hidden sm:inline">Global Student Ambassador Program · applications open</span><span className="sm:hidden">Student Ambassador Program · apply now</span></span>
+              {/* Orbit badge: a planet with its ring on a night-sky disc (inline colours, so it stays dark in the light theme too) */}
+              <span aria-hidden="true" className="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full" style={{ background: '#060a16' }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#c6f135" /><ellipse cx="12" cy="12" rx="10.5" ry="3.6" stroke="#ffffff" strokeWidth="1.4" transform="rotate(-20 12 12)" /></svg>
+              </span>
+              <span className="shrink-0 font-mono text-[11px] font-bold tracking-[0.08em] text-lime">SPACE CTF</span>
+              <span aria-hidden="true" className="h-4 w-px shrink-0 bg-white/15" />
+              <span className="truncate"><span className="hidden sm:inline">Beyond the Earth · <strong className="font-semibold text-white">registrations open</strong></span><span className="sm:hidden"><strong className="font-semibold text-white">Register now</strong></span></span>
               <ArrowRight size={14} className="shrink-0 transition-transform group-hover:translate-x-0.5" />
             </Link>
           </motion.div>
