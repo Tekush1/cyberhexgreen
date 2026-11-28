@@ -83,7 +83,7 @@ function Scale({ value, onChange, id, label }: { value: number; onChange: (v: nu
   );
 }
 
-const blank = { challenge: '', category: '', why: '', ui: 0, uiNotes: '', more: '', message: '', team: '', name: '', email: '' };
+const blank = { challenge: '', category: '', why: '', offline: 0, offlineNotes: '', crew: 0, crewNotes: '', ui: 0, uiNotes: '', more: '', message: '', team: '', name: '', email: '' };
 
 export default function FeedbackPage() {
   const [f, setF] = useState(blank);
@@ -114,6 +114,8 @@ export default function FeedbackPage() {
     e.preventDefault();
     const err: Record<string, string> = {};
     if (f.challenge.trim().length < 2) err.challenge = 'Name the challenge you enjoyed most.';
+    if (!f.offline) err.offline = 'Rate the offline CTF.';
+    if (!f.crew) err.crew = 'Rate the Pinaka CTF team.';
     if (!f.ui) err.ui = 'Rate the platform UI.';
     if (!f.more) err.more = 'Pick one.';
     if (f.name.trim().length < 2) err.name = 'Add your name.';
@@ -128,6 +130,8 @@ export default function FeedbackPage() {
     setBusy(true);
     setFailed('');
     const ui = RATINGS.find((r) => r.value === f.ui)!;
+    const offline = RATINGS.find((r) => r.value === f.offline)!;
+    const crew = RATINGS.find((r) => r.value === f.crew)!;
     const { data, error } = await supabase.rpc('feedback_submit', {
       p_name: f.name.trim(),
       p_email: f.email.trim(),
@@ -138,6 +142,10 @@ export default function FeedbackPage() {
         favourite_challenge: f.challenge.trim().slice(0, 120),
         category: f.category,
         why_it_was_good: f.why.trim().slice(0, 1000),
+        offline_experience: `${offline.value}/5 · ${offline.label}`,
+        offline_notes: f.offlineNotes.trim().slice(0, 1000),
+        organising_team: `${crew.value}/5 · ${crew.label}`,
+        organising_team_notes: f.crewNotes.trim().slice(0, 1000),
         ui: `${ui.value}/5 · ${ui.label}`,
         ui_notes: f.uiNotes.trim().slice(0, 1000),
         more_events: f.more,
@@ -250,7 +258,25 @@ export default function FeedbackPage() {
                     </Field>
                   </Question>
 
-                  <Question n={2} title="How did the platform feel to use?" error={errors.ui}>
+                  <Question n={2} title="How was your offline CTF experience?" error={errors.offline}>
+                    <div id="fb-offline">
+                      <Scale id="offline" label="Offline CTF experience rating" value={f.offline} onChange={(v) => set('offline', v)} />
+                    </div>
+                    <Field id="fb-offlineNotes" label="What stood out at the venue?" hint={optional}>
+                      <input id="fb-offlineNotes" name="offlineNotes" maxLength={1000} value={f.offlineNotes} onChange={on} className={field} placeholder="Venue, internet, seating, food, timings, big screen…" />
+                    </Field>
+                  </Question>
+
+                  <Question n={3} title="How was the Pinaka CTF team?" error={errors.crew}>
+                    <div id="fb-crew">
+                      <Scale id="crew" label="Pinaka CTF team rating" value={f.crew} onChange={(v) => set('crew', v)} />
+                    </div>
+                    <Field id="fb-crewNotes" label="Anything about the organisers?" hint={optional}>
+                      <input id="fb-crewNotes" name="crewNotes" maxLength={1000} value={f.crewNotes} onChange={on} className={field} placeholder="Help on the day, communication, how issues were handled…" />
+                    </Field>
+                  </Question>
+
+                  <Question n={4} title="How did the platform feel to use?" error={errors.ui}>
                     <div id="fb-ui">
                       <Scale id="ui" label="Platform UI rating" value={f.ui} onChange={(v) => set('ui', v)} />
                     </div>
@@ -259,7 +285,7 @@ export default function FeedbackPage() {
                     </Field>
                   </Question>
 
-                  <Question n={3} title="Do you want more events hosted on CyberHx?" error={errors.more}>
+                  <Question n={5} title="Do you want more events hosted on CyberHx?" error={errors.more}>
                     <div id="fb-more" className="grid grid-cols-3 gap-1.5 rounded-2xl border border-white/[0.06] bg-black/30 p-1.5" role="radiogroup" aria-label="More events on CyberHx">
                       {MORE.map((m) => {
                         const picked = f.more === m.value;

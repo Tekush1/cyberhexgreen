@@ -13,6 +13,7 @@ export type FbData = {
   team?: string; username?: string; overall?: string; overall_raw?: string; quality?: string; categories?: string[];
   issues?: string; had_issues?: string; improve?: string;
   more_events?: string;
+  offline_experience?: string; offline_notes?: string; organising_team?: string; organising_team_notes?: string;
 };
 export type FbRow = { id: string; name: string; email: string; message: string | null; data: FbData | null; created_at: string };
 
@@ -236,6 +237,8 @@ export function summarize(shown: FbRow[]) {
         text: [
           { k: 'Why', t: clean(r.data?.why_it_was_good) },
           { k: 'UI', t: clean(r.data?.ui_notes) },
+          { k: 'Offline', t: clean(r.data?.offline_notes) },
+          { k: 'Team', t: clean(r.data?.organising_team_notes) },
           { k: 'Improve', t: clean(r.data?.improve) },
           { k: 'Message', t: clean(r.message) },
         ].filter((x) => x.t && !EMPTYISH.test(x.t)),
