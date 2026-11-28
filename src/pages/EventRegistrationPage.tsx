@@ -63,6 +63,7 @@ const EventRegistrationPage = ({ slug }: { slug: string }) => {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    if (form.org.trim().length < 2) { setError('Please enter your college or organisation.'); return; }
     if (!agree) { setError('Please accept the rules to register.'); return; }
     setBusy(true);
     const { data, error: err } = await supabase.rpc('register_team', {
@@ -116,7 +117,7 @@ const EventRegistrationPage = ({ slug }: { slug: string }) => {
                 <label className={labelCls}>Country
                   <select className={inputCls} value={form.country} onChange={set('country')}>{COUNTRIES.map((c) => <option key={c} className="bg-ink">{c}</option>)}</select>
                 </label>
-                <label className={labelCls}>College or company<input className={inputCls} maxLength={120} value={form.org} onChange={set('org')} placeholder="Optional" /></label>
+                <label className={labelCls}>College or organisation<input className={inputCls} required minLength={2} maxLength={120} autoComplete="organization" value={form.org} onChange={set('org')} placeholder="e.g. IIT Delhi, Acme Security" /></label>
               </div>
             </fieldset>
 

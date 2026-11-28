@@ -136,6 +136,7 @@ BEGIN
   IF NOT registration_open(p_event) THEN RAISE EXCEPTION 'Registration is not open for this event' USING ERRCODE = 'P0001'; END IF;
   IF length(v_team) < 2 OR length(v_team) > 40 THEN RAISE EXCEPTION 'Team name must be 2 to 40 characters' USING ERRCODE = 'P0001'; END IF;
   IF length(v_name) < 2 OR length(v_name) > 80 THEN RAISE EXCEPTION 'Please enter your full name' USING ERRCODE = 'P0001'; END IF;
+  IF length(trim(coalesce(p_org, ''))) < 2 THEN RAISE EXCEPTION 'Please enter your college or organisation' USING ERRCODE = 'P0001'; END IF;
   IF v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' OR length(v_email) > 120 THEN RAISE EXCEPTION 'Please enter a valid email' USING ERRCODE = 'P0001'; END IF;
   IF jsonb_typeof(coalesce(p_members, '[]'::jsonb)) <> 'array' OR jsonb_array_length(coalesce(p_members, '[]'::jsonb)) > 3 THEN
     RAISE EXCEPTION 'A team has at most 4 players' USING ERRCODE = 'P0001';
