@@ -8,7 +8,7 @@
 // and under each provider's per-minute limits. Never Resend (its quota is kept for PentestLab).
 // Env: SUPABASE_URL / SUPABASE_ANON_KEY, provider keys. Never commit them.
 
-import { renderEmail, type EmailVars } from '../shared/emailTemplates.js';
+import { renderEmail, renderRegistrationEmail, type EmailVars } from '../shared/emailTemplates.js';
 import { rpc, sendDirect, viaOrder, type ProviderId } from '../server/mailer.js';
 import crypto from 'node:crypto';
 
@@ -44,7 +44,8 @@ export default async function handler(req: any, res: any) {
     return res.status(500).json({ error: 'claim failed' });
   }
   const outreach = await sendOutreach(auth, secret);
-  if (!rows.length) return res.status(200).json({ claimed: 0, outreach });
+  const registrations = await sendRegistrations(auth, secret);
+  if (!rows.length) return res.status(200).json({ claimed: 0, outreach, registrations });
 
   const results: Record<string, unknown>[] = [];
   // Services at their limit (from earlier minutes, and any that hit it now): skipped, the next one in line sends.
@@ -104,6 +105,7 @@ export default async function handler(req: any, res: any) {
   }
   return res.status(200).json({
     outreach,
+    registrations,
     claimed: rows.length,
     sent: results.filter((r) => r.ok).length,
     held: results.filter((r) => r.hold_minutes).length,
@@ -159,5 +161,48 @@ async function sendOutreach(auth: string, secret: string) {
   }
   try { await rpc(auth, 'outreach_queue_done', { p_secret: secret, p_results: results }); }
   catch (e) { console.error('outreach queue done failed', e); }
+  return { claimed: rows.length, sent: results.filter((r) => r.ok).length };
+}
+
+/* ───────── Registration confirmations (event_registrations.mail_status) ─────────
+   One email to each team captain after cyberhx.com/<event>?registrationform. Any service but Resend, from CyberHx,
+   replies to mail@cyberhx.com. */
+const REG_EVENTS: Record<string, { title: string; date: string; duration: string; where: string }> = {
+  'beyond-the-earth': { title: 'Null Origin: Beyond the Earth', date: 'February 2027', duration: '24 hours', where: 'Online, worldwide' },
+};
+interface RegRow { id: string; event_slug: string; team_name: string; organization: string; captain_name: string; captain_email: string; members: { name: string }[]; referral_code: string; attempts: number }
+async function sendRegistrations(auth: string, secret: string) {
+  let rows: RegRow[] = [];
+  try { rows = (await rpc<RegRow[]>(auth, 'registration_mail_claim', { p_secret: secret, p_limit: 3 })) || []; }
+  catch { return { claimed: 0 }; }
+  if (!rows.length) return { claimed: 0 };
+  const results: Record<string, unknown>[] = [];
+  for (const q of rows) {
+    const ev = REG_EVENTS[q.event_slug];
+    if (!ev) { results.push({ id: q.id, ok: false, error: `no email set up for ${q.event_slug}` }); continue; }
+    const mail = renderRegistrationEmail({
+      captain: q.captain_name, team: q.team_name, event: ev.title, date: ev.date, duration: ev.duration, where: ev.where,
+      players: (q.members || []).map((m) => m.name), organization: q.organization, code: q.referral_code,
+      referralUrl: `https://cyberhx.com/${q.event_slug}?registrationform&ref=${encodeURIComponent(q.referral_code)}`,
+      eventUrl: `https://cyberhx.com/events/${q.event_slug}`,
+    });
+    try {
+      const r = await sendDirect(viaOrder('auto', q.attempts), {
+        to: q.captain_email, name: q.captain_name, subject: mail.subject, html: mail.html, text: mail.text, tracking: false,
+        headers: { 'Message-ID': `<${crypto.randomUUID()}@cyberhx.com>` },
+      }, 'CyberHx');
+      if (r.ok) results.push({ id: q.id, ok: true });
+      else {
+        const error = Object.entries(r.errors).map(([k, e]) => `${k}: ${e}`).join('; ').slice(0, 480) || 'Could not send.';
+        const limited = Object.values(r.errors).every((e) => LIMIT.test(e) || e === 'not connected');
+        results.push({ id: q.id, ok: false, error, retry_minutes: RECIPIENT.test(error) ? 0 : limited ? 60 : Math.min(10 * 2 ** Math.max(0, q.attempts - 1), 360) });
+      }
+    } catch (e) {
+      results.push({ id: q.id, ok: false, error: e instanceof Error ? e.message.slice(0, 300) : 'failed', retry_minutes: 10 });
+    }
+    await new Promise((res) => setTimeout(res, GAP_MS));
+  }
+  try { await rpc(auth, 'registration_mail_done', { p_secret: secret, p_results: results }); }
+  catch (e) { console.error('registration mail done failed', e); }
   return { claimed: rows.length, sent: results.filter((r) => r.ok).length };
 }

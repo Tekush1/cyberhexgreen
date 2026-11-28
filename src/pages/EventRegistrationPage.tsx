@@ -20,6 +20,15 @@ const inputCls = 'h-12 w-full rounded-xl border border-white/12 bg-black/40 px-4
 const labelCls = 'flex flex-col gap-1.5 text-[14px] text-white/75';
 const legendCls = 'mb-3 font-mono text-[12px] tracking-[0.08em] text-lime';
 
+/** A random id for this browser, so the database can allow one registration per browser every 5 minutes. */
+const deviceId = () => {
+  try {
+    let id = localStorage.getItem('cyberhx-device');
+    if (!id) { id = crypto.randomUUID(); localStorage.setItem('cyberhx-device', id); }
+    return id;
+  } catch { return ''; }
+};
+
 const refLink = (slug: string, code: string) => `${SITE}/${slug}?registrationform&ref=${encodeURIComponent(code)}`;
 
 export const EventSlugRoute = () => {
@@ -69,7 +78,7 @@ const EventRegistrationPage = ({ slug }: { slug: string }) => {
     const { data, error: err } = await supabase.rpc('register_team', {
       p_event: slug, p_team: form.team, p_country: form.country, p_org: form.org,
       p_name: form.name, p_email: form.email, p_phone: form.phone,
-      p_members: members.filter((m) => m.name.trim()), p_ref: form.ref || null,
+      p_members: members.filter((m) => m.name.trim()), p_ref: form.ref || null, p_device: deviceId(),
     });
     setBusy(false);
     const row = Array.isArray(data) ? data[0] : null;
@@ -204,7 +213,7 @@ const Success = ({ slug, eventTitle, done }: { slug: string; eventTitle: string;
       <div className="flex flex-col items-start gap-3.5">
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-lime text-ink"><Check size={28} strokeWidth={3} aria-hidden /></span>
         <h1 className="font-display text-[40px] leading-[1.05] tracking-[-0.03em] sm:text-[52px]">{done.team} is registered.</h1>
-        <p className="text-[17px] leading-relaxed text-white/65">You're in for {eventTitle}. We'll email the captain with the start time and login details before the CTF.</p>
+        <p className="text-[17px] leading-relaxed text-white/65">You're in for {eventTitle}. We've emailed a confirmation to the captain, and we'll send the start time and login details before the CTF.</p>
       </div>
 
       <div className="flex flex-col gap-5 rounded-[20px] border border-white/10 bg-white/[0.03] p-5 sm:p-8">

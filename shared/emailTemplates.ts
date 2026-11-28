@@ -528,3 +528,47 @@ export function renderEmail(id: TemplateId, v: EmailVars): { subject: string; ht
 
   return { subject: subject.slice(0, 200), html: layout(o), text: textVersion(o) };
 }
+
+/* ───────── Event registration confirmation (cyberhx.com/<event>?registrationform) ─────────
+   Sent once per team to the captain by api/voucher-queue.ts (registration_mail_queue). Calm wording, no sales words. */
+export interface RegistrationVars {
+  captain: string;
+  team: string;
+  event: string; // "Null Origin: Beyond the Earth"
+  date: string; // "February 2027"
+  duration: string; // "24 hours"
+  where: string; // "Online, worldwide"
+  players: string[]; // teammates' names (captain not included)
+  organization: string;
+  code: string; // the team's own referral code
+  referralUrl: string;
+  eventUrl: string;
+}
+
+export function renderRegistrationEmail(v: RegistrationVars): { subject: string; html: string; text: string } {
+  const who = firstName(v.captain);
+  const team = (v.team || '').trim() || 'your team';
+  const players = [`${(v.captain || '').trim()} (captain)`, ...(v.players || []).map((p) => p.trim()).filter(Boolean)].join(', ');
+  const o: Layout = {
+    preheader: `${team} is registered for ${v.event}. Your referral link is inside.`,
+    eyebrow: 'Registration confirmed',
+    heading: `${team} is registered.`,
+    paragraphs: [
+      who ? `Hi ${who},` : 'Hi there,',
+      `Your team is registered for ${v.event}, the CyberHx international 24-hour Capture The Flag. We will email you the exact start time and the login details before the CTF begins.`,
+      'Teammates you added are part of the team already. If anything needs to change, just reply to this email.',
+    ],
+    details: [
+      ['Team', team],
+      ['Players', players],
+      ['College / org', v.organization],
+      ['Event', v.event],
+      ['When', v.date],
+      ['Duration', v.duration],
+      ['Where', v.where],
+    ],
+    cta: { label: 'Event details', url: v.eventUrl },
+    note: `Invite other teams with your referral link: ${v.referralUrl}\nEvery team that registers through it is counted under ${team}. Your code: ${v.code}`,
+  };
+  return { subject: `${team} is registered for ${v.event}`.slice(0, 200), html: layout(o), text: textVersion(o) };
+}
