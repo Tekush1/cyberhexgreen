@@ -31,7 +31,6 @@ export const teamGroups: { tier: TeamTier; title: string; eyebrow: string; badge
     eyebrow: 'Running CyberHx day to day',
     badge: 'CORE',
     members: [
-      { name: 'Kjss Srivatsav', role: 'Trainer & Sales', image: 'https://i.ibb.co/KpRM8cTV/Screenshot-from-2026-06-05-18-45-45.png' },
       { name: 'Mithun M Achary', role: 'Management', image: 'https://i.ibb.co/DgWyfDyg/Whats-App-Image-2026-06-21-at-12-34-09-AM.jpg' },
       { name: 'Prasad Chinchore', role: 'Challenge Author', image: 'https://i.ibb.co/kg13yFGG/Prasad-Photo-Prasad-Chinchore.jpg' },
     ],

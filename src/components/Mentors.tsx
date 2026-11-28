@@ -61,21 +61,6 @@ export const Mentors = () => {
       }
     },
     {
-      name: "Kjss Srivatsav",
-      role: "Full-Stack Security Enthusiast",
-      expertise: ["Web Development", "Ethical Hacking"],
-      availability: "Flexible Hours",
-      image: "https://i.ibb.co/KpRM8cTV/Screenshot-from-2026-06-05-18-45-45.png",
-      bio: "OSCP • Multi-Domain • Web Security • Mentor",
-      team: "CyberXoX",
-      achievements: ["OSCP", "Ai security engineer", "Red teamer", "Vapt analyst", "Strongest CTF player"],
-      socials: {
-        github: "https://github.com/KoyyaJnyandeep",
-        linkedin: "https://www.linkedin.com/in/jnyandeep-koyya-938a87304",
-        email: "mailto:vatsav.k.2705@gmail.com"
-      }
-    },
-    {
       name: "Aman Singh Tomar",
       role: "Cyber Security Engineer | CEH v12 | Security Researcher",
       expertise: ["Pentesting", "Network Security"],
