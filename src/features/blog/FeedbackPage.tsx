@@ -94,7 +94,7 @@ export default function FeedbackPage() {
   const [copied, setCopied] = useState(false);
   const honeypot = useRef<HTMLInputElement>(null);
   const reduce = useReducedMotion();
-  const fade = reduce ? {} : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -8 }, transition: { duration: 0.25 } };
+  const fade = reduce ? {} : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.25 } };
 
   const clearErr = (k: string) => setErrors((p) => {
     if (!(k in p)) return p;
@@ -200,7 +200,8 @@ export default function FeedbackPage() {
           <input ref={honeypot} type="text" name="company_website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
 
           <div aria-live="polite">
-            <AnimatePresence mode="wait">
+            {/* No exit-wait here: a stalled exit animation (background tab, throttled frames) left the card empty after submit. */}
+            <AnimatePresence initial={false}>
               {flag !== null ? (
                 <motion.div key="done" {...fade} className="px-2 py-10 text-center sm:py-12">
                   <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-lime/15 ring-1 ring-lime/30">
