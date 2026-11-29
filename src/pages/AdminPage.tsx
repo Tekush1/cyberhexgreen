@@ -14,6 +14,7 @@ import { PaymentsPanel } from '../components/admin/PaymentsPanel';
 import { OutreachPanel } from '../components/admin/OutreachPanel';
 import { ContactsPanel } from '../components/admin/ContactsPanel';
 import { RegistrationsPanel } from '../components/admin/RegistrationsPanel';
+import { LeaderboardPanel } from '../components/admin/LeaderboardPanel';
 import { ROLES, isRole, type Role, type TabId } from '../components/admin/roles';
 import { sbCount } from '../components/admin/adminApi';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -486,6 +487,7 @@ const AdminPage: React.FC = () => {
             { id: 'applications', label: 'Applications', badge: newCounts.applications },
             { id: 'ctf', label: 'CTF Requests', badge: newCounts.ctf },
             { id: 'registrations', label: 'Registrations', badge: 0 },
+            { id: 'leaderboard', label: 'Leaderboard', badge: 0 },
             { id: 'payments', label: 'Payments', badge: 0 },
             { id: 'availability', label: me?.role === 'outreach' ? 'Call hours' : 'Availability', badge: 0 },
             { id: 'emails', label: 'Emails', badge: 0 },
@@ -553,6 +555,7 @@ const AdminPage: React.FC = () => {
         {go(tab) === 'ctf' && <CtfRequestsPanel onSchedule={goSchedule} onChanged={loadCounts} />}
         {go(tab) === 'availability' && (me.role === 'outreach' ? <AvailabilityPanel row={2} /> : <AvailabilityPanel canSwitch={me.role === 'owner'} />)}
         {go(tab) === 'registrations' && <RegistrationsPanel />}
+        {go(tab) === 'leaderboard' && <LeaderboardPanel />}
         {go(tab) === 'emails' && <EmailsPanel />}
         {go(tab) === 'vouchers' && <VouchersPanel />}
         {go(tab) === 'campaigns' && <CampaignsPanel />}

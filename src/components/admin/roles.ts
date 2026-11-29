@@ -4,14 +4,14 @@
 export type Role = 'owner' | 'hr' | 'campaign' | 'event' | 'outreach';
 export type TabId =
   | 'inbox' | 'feedback' | 'submissions' | 'posts' | 'meetings' | 'applications' | 'ctf'
-  | 'availability' | 'emails' | 'vouchers' | 'campaigns' | 'subscribers' | 'payments' | 'outreach' | 'contacts' | 'team' | 'registrations';
+  | 'availability' | 'emails' | 'vouchers' | 'campaigns' | 'subscribers' | 'payments' | 'outreach' | 'contacts' | 'team' | 'registrations' | 'leaderboard';
 
 export const ROLES: Record<Role, { label: string; short: string; about: string; tabs: TabId[] }> = {
   owner: {
     label: 'Owner',
     short: 'Owner',
     about: 'Everything, plus adding and removing team members.',
-    tabs: ['inbox', 'feedback', 'submissions', 'posts', 'meetings', 'applications', 'ctf', 'registrations', 'payments', 'availability', 'emails', 'vouchers', 'campaigns', 'subscribers', 'outreach', 'contacts', 'team'],
+    tabs: ['inbox', 'feedback', 'submissions', 'posts', 'meetings', 'applications', 'ctf', 'registrations', 'leaderboard', 'payments', 'availability', 'emails', 'vouchers', 'campaigns', 'subscribers', 'outreach', 'contacts', 'team'],
   },
   hr: {
     label: 'HR',
@@ -29,7 +29,7 @@ export const ROLES: Record<Role, { label: string; short: string; about: string; 
     label: 'Event manager',
     short: 'Events',
     about: 'CTF requests, event registrations and referrals, payments, the contact inbox, event feedback, leaderboard vouchers, meetings and event campaigns.',
-    tabs: ['ctf', 'registrations', 'payments', 'inbox', 'feedback', 'vouchers', 'meetings', 'campaigns'],
+    tabs: ['ctf', 'registrations', 'leaderboard', 'payments', 'inbox', 'feedback', 'vouchers', 'meetings', 'campaigns'],
   },
   outreach: {
     label: 'Outreach',
