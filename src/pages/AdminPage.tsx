@@ -43,13 +43,17 @@ const logSignIn = (body: object, token?: string) => {
 };
 
 async function adminSignIn(email: string, password: string): Promise<string> {
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+  // Through our API: two wrong passwords from one IP lock sign-in from it for an hour (api/admin-login.ts).
+  const res = await fetch('/api/admin-login', {
     method: 'POST',
-    headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || !data.access_token) { logSignIn({ action: 'failed', email }); throw new Error('Invalid email or password.'); }
+  if (!res.ok || !data.access_token) {
+    if (res.status !== 429) logSignIn({ action: 'failed', email });
+    throw new Error(data.error || 'Invalid email or password.');
+  }
   // Confirm this user is on the admins allow-list (server-side check via RLS function)
   const chk = await fetch(`${SUPABASE_URL}/rest/v1/rpc/is_admin`, {
     method: 'POST',
