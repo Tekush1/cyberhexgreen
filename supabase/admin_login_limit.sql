@@ -1,5 +1,5 @@
 -- Admin sign-in: two wrong passwords from one IP within an hour lock that IP for the rest of the hour.
--- Used by api/admin-login.ts (PAYMENTS_DB_SECRET). Applied 2026-11-30.
+-- Used by api/staff.ts (action signin) (PAYMENTS_DB_SECRET). Applied 2026-11-30.
 CREATE TABLE IF NOT EXISTS public.admin_login_fails (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   ip text NOT NULL,

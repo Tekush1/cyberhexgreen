@@ -43,11 +43,11 @@ const logSignIn = (body: object, token?: string) => {
 };
 
 async function adminSignIn(email: string, password: string): Promise<string> {
-  // Through our API: two wrong passwords from one IP lock sign-in from it for an hour (api/admin-login.ts).
-  const res = await fetch('/api/admin-login', {
+  // Through our API: two wrong passwords from one IP lock sign-in from it for an hour (api/staff.ts, action signin).
+  const res = await fetch('/api/staff', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ action: 'signin', email, password }),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok || !data.access_token) {

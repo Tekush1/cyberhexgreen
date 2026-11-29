@@ -3,6 +3,11 @@
 //   POST /api/staff { action:'login' }            header Authorization: Bearer <the new session token>
 //        -> records a successful sign-in for that person (server checks the token itself)
 //   POST /api/staff { action:'failed', email }    -> records a failed password attempt (rate limited per IP)
+//   POST /api/staff { action:'signin', email, password }
+//        -> 200 { access_token } | 401 { error } | 429 { error, retry_after }
+//        Admin sign-in with a per-IP limit: two wrong passwords from one IP within an hour lock that IP for the rest
+//        of the hour (public.admin_login_gate). The password goes straight to Supabase Auth and is never stored.
+//        (Lives here, not in its own file: the Vercel plan allows 12 functions.)
 //
 // Where they signed in from: Cloudflare's visitor headers (cf-connecting-ip, cf-ipcountry, cf-ipcity, cf-region);
 // when the city is missing (Cloudflare "Add visitor location headers" is off) the IP is looked up on ipwho.is.
@@ -45,6 +50,8 @@ export default async function handler(req: any, res: any) {
   const anon = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
   if (!url || !anon || !process.env.PAYMENTS_DB_SECRET) return res.status(200).json({ ok: false, skipped: 'not configured' });
 
+  if (b.action === 'signin') return signIn(req, res, b, url, anon);
+
   try {
     if (b.action === 'login') {
       const auth = h(req, 'authorization');
@@ -75,4 +82,29 @@ export default async function handler(req: any, res: any) {
     console.error('staff log failed', e instanceof Error ? e.message : e);
     return res.status(200).json({ ok: false }); // logging never blocks signing in
   }
+}
+
+const mins = (s: number) => Math.max(1, Math.ceil(s / 60));
+async function signIn(req: any, res: any, b: any, url: string, anon: string) {
+  const email = String(b.email || '').trim().toLowerCase().slice(0, 200);
+  const password = String(b.password || '').slice(0, 200);
+  if (!EMAIL_RE.test(email) || !password) return res.status(400).json({ error: 'Enter your email and password.' });
+  const ip = clientIp(req);
+  let wait = 0;
+  try { wait = Number(await db<number>('admin_login_gate', { p_ip: ip, p_action: 'check' })) || 0; }
+  catch { return res.status(503).json({ error: 'Sign-in is unavailable right now. Try again in a minute.' }); }
+  if (wait > 0) return res.status(429).json({ error: `Too many wrong passwords from this network. Try again in ${mins(wait)} minutes.`, retry_after: wait });
+
+  const r = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+    method: 'POST',
+    headers: { apikey: anon, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  const data: any = await r.json().catch(() => ({}));
+  if (r.ok && data.access_token) return res.status(200).json({ access_token: data.access_token });
+
+  let after = 0;
+  try { after = Number(await db<number>('admin_login_gate', { p_ip: ip, p_action: 'fail' })) || 0; } catch { /* still refuse below */ }
+  if (after > 0) return res.status(429).json({ error: `Too many wrong passwords from this network. Try again in ${mins(after)} minutes.`, retry_after: after });
+  return res.status(401).json({ error: 'Invalid email or password. One more wrong try locks sign-in from this network for an hour.' });
 }
