@@ -27,7 +27,7 @@ export default {
       },
       fontFamily: {
         sans: ['Archivo', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+        mono: ['Roboto', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         cyber: ['Archivo', 'ui-sans-serif', 'sans-serif'],
         display: ['Archivo', 'ui-sans-serif', 'sans-serif'],
       },

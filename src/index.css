@@ -47,8 +47,17 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-code, pre, .font-mono {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+/* Labels, codes and small caps lines: Roboto Bold Italic across the site (replaces JetBrains Mono). */
+.font-mono {
+  font-family: 'Roboto', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  font-style: italic;
+}
+/* Real code (write-ups, snippets) stays monospaced so columns and characters line up. */
+code, pre, pre .font-mono, code.font-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  font-style: normal;
+  font-weight: 400;
 }
 
 /* Glow utilities */
