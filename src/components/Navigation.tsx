@@ -4,6 +4,7 @@ import { LangSwitch } from '../i18n/LangSwitch';
 import { splitLang } from '../i18n/locales';
 import { Menu, X, ChevronDown, ExternalLink, ArrowRight } from 'lucide-react';
 import { Mascot } from './shared/Mascot';
+import { AnnouncementBar } from './AnnouncementBar';
 
 /* Site navigation. Five groups instead of a flat row of links, so a visitor can tell at a glance what
    CyberHx sells (Products), who it is for (Solutions), and where to play (Events). One primary action:
@@ -176,6 +177,7 @@ export const Navigation = () => {
         }`}
         aria-label="Main navigation"
       >
+        <AnnouncementBar />
         <div ref={barRef} className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6 lg:px-8">
           <Link to="/" className="flex shrink-0 items-center" aria-label="CyberHx home">
             <img src="https://i.ibb.co/pBpxn1Sj/Cyberhx-Neon-Swoosh-Logo.png" alt="CyberHx" className="logo-adapt h-10 w-auto object-contain sm:h-11" />
@@ -186,7 +188,7 @@ export const Navigation = () => {
             {GROUPS.slice(0, 2).map(groupButton)}
 
             <NavLink to="/events" className={({ isActive }) => topCls(isActive || splitLang(location.pathname).path.startsWith('/events'))} onMouseEnter={hoverClose}>
-              Events
+              Events<span aria-hidden style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginLeft: 7, padding: '1px 7px', borderRadius: 999, border: '1px solid currentColor', fontSize: 10.5, fontWeight: 700, letterSpacing: '.03em', opacity: 0.85, verticalAlign: 1 }}><span style={{ width: 5, height: 5, borderRadius: '50%', background: '#34c759' }} />Live</span>
             </NavLink>
 
             {GROUPS.slice(2).map(groupButton)}
@@ -217,7 +219,7 @@ export const Navigation = () => {
 
       {/* Mobile sheet */}
       {isOpen && (
-        <div className="fixed inset-x-0 bottom-0 top-16 z-50 overflow-y-auto bg-ink sm:top-[72px] lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 top-16 z-50 overflow-y-auto bg-ink sm:top-[72px] lg:hidden" style={{ marginTop: 'var(--ann-h, 0px)' }}>
           <div className="flex min-h-full flex-col px-5 pb-10 pt-3">
             <div className="grid grid-cols-2 gap-3">
               <Link to="/host-your-ctf" className="btn btn-lime !min-h-[48px] !px-3 !text-[15px]">Host a CTF</Link>
@@ -228,7 +230,7 @@ export const Navigation = () => {
               to="/events"
               className={({ isActive }) => `font-display mt-4 flex items-center justify-between border-b-2 border-line py-4 text-3xl ${isActive ? 'text-lime' : 'text-white'}`}
             >
-              Events <ArrowRight size={22} className="text-white/40" />
+              <span className="flex items-center gap-2">Events<span style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: 0 }}><span aria-hidden style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginLeft: 7, padding: '1px 7px', borderRadius: 999, border: '1px solid currentColor', fontSize: 12, fontWeight: 700, letterSpacing: '.03em', opacity: 0.85, verticalAlign: 1 }}><span style={{ width: 5, height: 5, borderRadius: '50%', background: '#34c759' }} />Live</span></span></span> <ArrowRight size={22} className="text-white/40" />
             </NavLink>
 
             {GROUPS.map((g) => {

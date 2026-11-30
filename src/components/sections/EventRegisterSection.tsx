@@ -1,9 +1,8 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { Mascot } from '../shared/Mascot';
 
 /* Home: registration call for Null Origin: Beyond the Earth (took the ambassador section's place).
-   Same poster style: an outlined word over a solid one, the mascot on a lime disc. */
+   Same poster style: an outlined word over a solid one; the astronaut photo with the boarding-pass card on the right. */
 
 export const EventRegisterSection = () => (
   <section aria-labelledby="bte-h" className="border-t border-white/[0.06] bg-[#070b15]">
@@ -19,14 +18,21 @@ export const EventRegisterSection = () => (
           Satellites, ground stations and telemetry, plus web, crypto, forensics, OSINT and pwn. Online and free to play, for teams of 1 to 4 from anywhere on Earth.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link to="/beyond-the-earth?registrationform" className="btn btn-lime">Register your team <ArrowRight size={17} /></Link>
+          <Link to="/beyond-the-earth?registrationform" className="btn btn-mono">Register your team <ArrowRight size={17} /></Link>
           <Link to="/events/beyond-the-earth" className="btn btn-ghost">Event details</Link>
         </div>
       </div>
-      <div className="relative mx-auto w-64 sm:w-80">
-        <div aria-hidden="true" className="absolute left-1/2 top-[38%] h-[72%] w-[72%] -translate-x-1/2 rounded-full bg-lime shadow-[0_40px_120px_-30px_rgba(198,241,53,0.5)]" />
-        <Mascot pose="jump" alt="" className="relative w-full" />
-      </div>
+      <Link to="/beyond-the-earth?registrationform" aria-label="Register for Beyond the Earth" className="relative mx-auto block w-full max-w-[440px] overflow-hidden"
+        style={{ aspectRatio: '4 / 5', borderRadius: 28, background: '#000', boxShadow: '0 40px 80px -30px rgba(0,0,0,.6)' }}>
+        <img src="/events/bte-astronaut.jpg" alt="" width={1672} height={941} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '28% 40%' }} />
+        <span style={{ position: 'absolute', left: 14, right: 14, bottom: 14, display: 'flex', gap: 12, alignItems: 'center', padding: 10, borderRadius: 16, background: 'rgba(0,0,0,.6)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', color: '#fff', fontFamily: "Inter, 'Archivo', system-ui, sans-serif" }}>
+          <img src="/events/bte-pass-template.jpg" alt="" width={52} height={52} loading="lazy" style={{ width: 52, height: 52, borderRadius: 10, objectFit: 'cover', objectPosition: '50% 62%', background: '#fff', flex: 'none' }} />
+          <span style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: 13, lineHeight: 1.35 }}>
+            <b style={{ fontSize: 14.5 }}>Your own boarding pass</b>
+            <span style={{ color: 'rgba(255,255,255,.65)' }}>Every player gets a verified mission pass to share</span>
+          </span>
+        </span>
+      </Link>
     </div>
   </section>
 );

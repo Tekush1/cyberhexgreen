@@ -215,6 +215,8 @@ img[loading="lazy"] { transition: filter 0.3s; }
 .btn:active { transform: translateY(1px); }
 .btn-lime { background: var(--lime); color: #071003; box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 12px 30px -14px rgba(198,241,53,.75); }
 .btn-lime:hover { background: #d6ff4f; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 16px 36px -14px rgba(198,241,53,.9); }
+.btn-mono { background: var(--text); color: var(--ink); box-shadow: 0 12px 28px -14px rgba(0,0,0,.45); }
+.btn-mono:hover { opacity: .9; }
 .btn-ghost { background: rgba(255,255,255,.05); color: var(--text); border-color: rgba(255,255,255,.11); box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
 .btn-ghost:hover { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.2); }
 

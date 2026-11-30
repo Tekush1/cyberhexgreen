@@ -93,7 +93,7 @@ export function AppShell() {
       <LocaleSync />
       <div className="min-h-screen bg-dark-300 flex flex-col">
         <Navigation />
-        <main className="flex-grow">
+        <main className="flex-grow" style={{ paddingTop: 'var(--ann-h, 0px)' }}>
           <Suspense fallback={<LoadingSpinner />}>
             <Routes>
               <Route path="/" element={<HomePage />} />
