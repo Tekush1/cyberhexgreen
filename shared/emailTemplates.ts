@@ -570,5 +570,81 @@ export function renderRegistrationEmail(v: RegistrationVars): { subject: string;
     cta: { label: 'Event details', url: v.eventUrl },
     note: `Invite other teams with your referral link: ${v.referralUrl}\nEvery team that registers through it is counted under ${team}. Your code: ${v.code}`,
   };
-  return { subject: `${team} is registered for ${v.event}`.slice(0, 200), html: layout(o), text: textVersion(o) };
+  return { subject: `${team} is registered for ${v.event}`.slice(0, 200), html: registrationHtml(v, team, who, players), text: textVersion(o) };
+}
+
+/* Premium white layout that matches the registration page: astronaut cover, black text and buttons, gold referral code.
+   Table-based with inline styles so Gmail, Outlook and Apple Mail render it the same. */
+function registrationHtml(v: RegistrationVars, team: string, who: string, players: string): string {
+  const F = "-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,Helvetica,Arial,sans-serif";
+  const share = `We're playing ${v.event}, a free 24-hour space security CTF by CyberHx. Register your team here:`;
+  const shares: [string, string][] = [
+    ['WhatsApp', `https://wa.me/?text=${encodeURIComponent(`${share} ${v.referralUrl}`)}`],
+    ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(v.referralUrl)}`],
+    ['X', `https://twitter.com/intent/tweet?text=${encodeURIComponent(share)}&url=${encodeURIComponent(v.referralUrl)}`],
+  ];
+  const facts: [string, string][] = [['When', v.date], ['Duration', v.duration], ['Where', v.where], ['Team size', '1 to 4 players']];
+  const fact = (k: string, val: string) => `<td width="50%" valign="top" style="padding:14px 16px;background:#0d0d0f;border:1px solid #1c1c1f;">
+      <p style="margin:0;font-size:12px;color:#8e8e93;">${esc(k)}</p><p style="margin:4px 0 0;font-size:15px;font-weight:600;color:#ffffff;">${esc(val)}</p></td>`;
+  const rows: [string, string][] = [['Team', team], ['Players', players], ['College / org', v.organization]];
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light">
+<title>${esc(team)} is registered</title></head>
+<body style="margin:0;padding:0;background:#ffffff;font-family:${F};color:#1d1d1f;-webkit-font-smoothing:antialiased;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(`${team} is registered for ${v.event}. Your referral link is inside.`)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;"><tr><td align="center" style="padding:28px 14px 40px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
+  <tr><td style="padding:0 6px 22px;">
+    <span style="font-size:22px;font-weight:800;letter-spacing:-.02em;color:#1d1d1f;">cyber<span style="color:#3f6212;">hx</span></span>
+  </td></tr>
+
+  <tr><td style="background:#000000;border-radius:24px;overflow:hidden;">
+    <img src="https://cyberhx.com/events/bte-astronaut.jpg" width="600" alt="" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:24px 24px 0 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:6px 28px 28px;">
+      <p style="margin:0;"><span style="display:inline-block;padding:6px 12px;border-radius:999px;background:#1c1c1e;border:1px solid #2c2c2e;font-size:12px;font-weight:600;color:#ffffff;"><span style="color:#34c759;">&#9679;</span>&nbsp; Registration confirmed</span></p>
+      <h1 style="margin:16px 0 8px;font-size:36px;line-height:1.05;letter-spacing:-.04em;font-weight:800;color:#ffffff;">${esc(team)} is registered.</h1>
+      <p style="margin:0;font-size:15.5px;line-height:1.55;color:#a1a1a6;">${esc(v.event)} &middot; the CyberHx international 24-hour Capture The Flag.</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:22px;border-collapse:collapse;">
+        <tr>${fact(...facts[0])}${fact(...facts[1])}</tr><tr>${fact(...facts[2])}${fact(...facts[3])}</tr>
+      </table>
+    </td></tr></table>
+  </td></tr>
+
+  <tr><td style="padding:30px 6px 6px;font-size:15.5px;line-height:1.65;color:#3a3a3c;">
+    <p style="margin:0 0 14px;">${who ? `Hi ${esc(who)},` : 'Hi there,'}</p>
+    <p style="margin:0 0 14px;">Your team is in. We will email you the exact start time and the login details before the CTF begins.</p>
+    <p style="margin:0;">Teammates you added are part of the team already. If anything needs to change, just reply to this email.</p>
+  </td></tr>
+
+  <tr><td style="padding:22px 0 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #ececf0;border-radius:20px;">
+      ${rows.map(([k, val], i) => `<tr><td style="padding:14px 20px;${i ? 'border-top:1px solid #f0f0f3;' : ''}font-size:13.5px;color:#86868b;width:120px;" valign="top">${esc(k)}</td><td style="padding:14px 20px;${i ? 'border-top:1px solid #f0f0f3;' : ''}font-size:14.5px;font-weight:600;color:#1d1d1f;">${esc(val)}</td></tr>`).join('')}
+    </table>
+  </td></tr>
+
+  <tr><td style="padding:22px 0 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #ececf0;border-radius:24px;background:#ffffff;"><tr><td style="padding:26px 24px;">
+      <p style="margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#86868b;">Your referral link</p>
+      <h2 style="margin:6px 0 6px;font-size:22px;letter-spacing:-.02em;font-weight:750;color:#1d1d1f;">Bring more teams to the CTF</h2>
+      <p style="margin:0 0 18px;font-size:14.5px;line-height:1.55;color:#6e6e73;">Every team that registers through your link is counted under ${esc(team)} on the referral leaderboard.</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 16px;"><tr><td style="padding:12px 22px;border-radius:16px;background:#fdf3dc;border:1px solid #f0dcaa;text-align:center;">
+        <p style="margin:0;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#9a6b12;">Code</p>
+        <p style="margin:2px 0 0;font-size:24px;font-weight:800;letter-spacing:.06em;color:#5c3d05;">${esc(v.code)}</p>
+      </td></tr></table>
+      <p style="margin:0 0 16px;padding:13px 16px;border-radius:14px;background:#f5f5f7;font-size:13.5px;word-break:break-all;"><a href="${esc(v.referralUrl)}" style="color:#1d1d1f;text-decoration:none;">${esc(v.referralUrl)}</a></p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+        ${shares.map(([l, u], i) => `<td width="33%" style="${i ? 'padding-left:8px;' : ''}"><a href="${esc(u)}" style="display:block;padding:12px 4px;border-radius:12px;border:1px solid #d2d2d7;background:#ffffff;text-align:center;font-size:13.5px;font-weight:650;color:#1d1d1f;text-decoration:none;">${esc(l)}</a></td>`).join('')}
+      </tr></table>
+    </td></tr></table>
+  </td></tr>
+
+  <tr><td align="center" style="padding:28px 0 0;">
+    <a href="${esc(v.eventUrl)}" style="display:inline-block;padding:16px 34px;border-radius:14px;background:#111317;color:#ffffff;font-size:15.5px;font-weight:700;text-decoration:none;">Event details &rarr;</a>
+  </td></tr>
+
+  <tr><td style="padding:36px 6px 0;border-bottom:0;">
+    <p style="margin:0;padding-top:20px;border-top:1px solid #ececf0;font-size:12.5px;line-height:1.6;color:#86868b;">CyberHx &middot; Global cybersecurity community &middot; <a href="https://cyberhx.com" style="color:#6e6e73;">cyberhx.com</a><br>You're getting this because your team registered for ${esc(v.event)}.</p>
+  </td></tr>
+</table>
+</td></tr></table>
+</body></html>`;
 }
