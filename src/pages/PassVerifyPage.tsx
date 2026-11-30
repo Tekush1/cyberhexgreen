@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase';
 import { eventBySlug } from '../data/events';
 import { flagUrl } from '../data/countries';
 import { Seo } from '../features/seo/Seo';
-import { countryCode, FollowCyberHx, refUrl } from '../components/events/BoardingPass';
+import { codeFromMissionId, countryCode, FollowCyberHx, refUrl } from '../components/events/BoardingPass';
 import NotFoundPage from './NotFoundPage';
 
 /* cyberhx.com/<event>/verify?id=BTE27-IND-CODE&n=Name : what the QR on a boarding pass opens.
@@ -18,7 +18,7 @@ const PassVerifyPage = () => {
   const [params] = useSearchParams();
   const event = eventBySlug(eventSlug);
   const id = (params.get('id') || '').trim().toUpperCase().slice(0, 40);
-  const code = id.split('-').pop() || '';
+  const code = codeFromMissionId(id);
   const wanted = (params.get('n') || '').trim().slice(0, 80);
   const [row, setRow] = useState<Row | null>(null);
   const [state, setState] = useState<'loading' | 'ok' | 'bad'>('loading');

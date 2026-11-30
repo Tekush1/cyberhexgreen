@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import { eventBySlug } from '../data/events';
 import { Seo } from '../features/seo/Seo';
 import { RegisteredView, type Done } from './EventRegistrationPage';
+import { codeFromMissionId } from '../components/events/BoardingPass';
 import NotFoundPage from './NotFoundPage';
 
 /* cyberhx.com/<event>/pass?code=CODE : a team's dashboard (referral link, stats) with its boarding pass, any time after registering.
@@ -15,7 +16,7 @@ const PassPage = () => {
   const { eventSlug = '' } = useParams();
   const [params] = useSearchParams();
   const event = eventBySlug(eventSlug);
-  const code = (params.get('code') || params.get('id')?.split('-').pop() || '').trim().toUpperCase().slice(0, 20);
+  const code = (params.get('code') || codeFromMissionId(params.get('id') || '') || '').trim().toUpperCase().slice(0, 20);
   const [info, setInfo] = useState<Done | null>(null);
   const [state, setState] = useState<'loading' | 'ok' | 'bad'>('loading');
 

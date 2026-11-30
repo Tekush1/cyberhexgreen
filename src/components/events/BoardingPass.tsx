@@ -22,6 +22,8 @@ export const countryCode = (name: string) => {
   const n = (name || '').trim().toLowerCase();
   return (EVENT_COUNTRIES.find((c) => c.name.toLowerCase() === n) || COUNTRIES.find((c) => c.name.toLowerCase() === n))?.code || '';
 };
+/** Team code from a mission ID: BTE27-IND-KALI-PUW -> KALI-PUW (team codes can contain a hyphen). */
+export const codeFromMissionId = (id: string) => { const parts = (id || '').trim().toUpperCase().split('-'); return parts.length > 2 && /^BTE\d+$/.test(parts[0]) ? parts.slice(2).join('-') : parts.join('-'); };
 export const missionId = (country: string, code: string) => `BTE27-${alpha3(countryCode(country)) || 'INT'}-${code}`;
 export const verifyUrl = (slug: string, id: string, name: string) => `${SITE}/${slug}/verify?id=${encodeURIComponent(id)}&n=${encodeURIComponent(name)}`;
 export const refUrl = (slug: string, code: string) => `${SITE}/${slug}?registrationform&ref=${encodeURIComponent(code)}`;
