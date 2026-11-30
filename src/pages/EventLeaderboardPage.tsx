@@ -5,12 +5,18 @@ import { eventBySlug } from '../data/events';
 import { countryName, flagUrl } from '../data/countries';
 import { Seo } from '../features/seo/Seo';
 import NotFoundPage from './NotFoundPage';
+import { countryCode } from '../components/events/BoardingPass';
 
 /* cyberhx.com/<event>/leaderboard — the referral honour roll (design C, "Minimal").
-   Filled in by hand from Admin -> Leaderboard (tables leaderboard_people, leaderboard_unis).
+   Worked out live from registrations (public.leaderboard_auto, supabase/leaderboard_auto.sql), plus any rows
+   added by hand in Admin -> Leaderboard (tables leaderboard_people, leaderboard_unis); a hand-added row wins
+   when the name matches. Universities from registrations are switched on with AUTO_UNIS.
    Colours are inline on purpose: this page keeps its own light look in both site themes. */
 
 export const LEADERBOARD_EVENTS = ['beyond-the-earth'];
+/** Fill "Where the hackers are" from registered teams' colleges (off until the design is approved). */
+const AUTO_UNIS = false;
+const key = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
 
 type Person = { id: string; kind: 'student' | 'faculty'; name: string; institution: string; country: string; all_time: number; this_week: number };
 type Uni = { id: string; name: string; country: string; hackers: number; teams: number };
@@ -55,9 +61,18 @@ export default function EventLeaderboardPage() {
     Promise.all([
       supabase.from('leaderboard_people').select('id,kind,name,institution,country,all_time,this_week').eq('event_slug', eventSlug),
       supabase.from('leaderboard_unis').select('id,name,country,hackers,teams').eq('event_slug', eventSlug),
-    ]).then(([p, u]) => {
-      setPeople((p.data as Person[]) || []);
-      setUnis(((u.data as Uni[]) || []).sort((a, b) => b.hackers - a.hackers || b.teams - a.teams));
+      supabase.rpc('leaderboard_auto', { p_event: eventSlug }),
+    ]).then(([p, u, a]) => {
+      const manualP = (p.data as Person[]) || [];
+      const manualU = (u.data as Uni[]) || [];
+      const auto = (a.data || {}) as { people?: Person[]; unis?: Uni[] };
+      // Live rows store country names; the page uses ISO codes for flags.
+      const autoP = (auto.people || []).map((x) => ({ ...x, country: countryCode(x.country) || x.country }));
+      const autoU = AUTO_UNIS ? (auto.unis || []).map((x) => ({ ...x, country: countryCode(x.country) || x.country })) : [];
+      const takenP = new Set(manualP.map((x) => `${x.kind}:${key(x.name)}`));
+      const takenU = new Set(manualU.map((x) => key(x.name)));
+      setPeople([...manualP, ...autoP.filter((x) => !takenP.has(`${x.kind}:${key(x.name)}`))]);
+      setUnis([...manualU, ...autoU.filter((x) => !takenU.has(key(x.name)))].sort((a, b) => b.hackers - a.hackers || b.teams - a.teams));
       setLoaded(true);
     });
   }, [eventSlug]);
