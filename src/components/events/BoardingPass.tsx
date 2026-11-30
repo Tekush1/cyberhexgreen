@@ -4,6 +4,7 @@ import { Check, Copy, Download, Loader2, Share2, X } from 'lucide-react';
 import { COUNTRIES, flagUrl } from '../../data/countries';
 import { EVENT_COUNTRIES } from '../../data/eventCountries';
 import { alpha3 } from '../../data/alpha3';
+import { supabase } from '../../lib/supabase';
 
 /* The personal "Mission Boarding Pass" shown right after a team registers.
    Drawn on a canvas over /events/bte-pass-template.jpg (1254 x 1254) so people can save it and post it.
@@ -13,7 +14,9 @@ const SITE = 'https://cyberhx.com';
 export const PASS_TAGS = ['cyberhx', 'nulloriginctf', 'beyondtheearth', 'cyberhxspacechallenge2027'];
 const FONT = 'Archivo, Inter, system-ui, sans-serif';
 
-export type PassInfo = { slug: string; team: string; code: string; name: string; country: string; players: string[]; date: string };
+export type PassInfo = { slug: string; team: string; code: string; name: string; country: string; players: string[]; date: string; teamNo?: number | null };
+/** Flight number from the team's registration number: team 7 flies HX-0007. */
+export const flightNo = (n?: number | null) => (n ? `HX-${String(n).padStart(4, '0')}` : 'HX-0000');
 
 export const countryCode = (name: string) => {
   const n = (name || '').trim().toLowerCase();
@@ -83,7 +86,7 @@ export async function drawPass(canvas: HTMLCanvasElement, p: PassInfo) {
     ctx.font = `800 ${fit(ctx, t, 800, 23, width)}px ${FONT}`;
     ctx.fillText(t, x, 870, width);
   };
-  val('HX-0027', 121, 115);
+  val(flightNo(p.teamNo), 121, 115);
   val(p.name, 274, 196);
   val(p.team, 512, 126);
   val(p.date, 676, 196);
@@ -109,13 +112,21 @@ export const BoardingPassModal = ({ info, onClose }: { info: PassInfo; onClose: 
   const players = useMemo(() => [...new Set([info.name, ...info.players].map((s) => s.trim()).filter(Boolean))], [info.name, info.players]);
   const file = `${info.team.replace(/[^\w-]+/g, '-')}-boarding-pass.png`;
 
+  // The team's own flight number (registration order), read once.
+  const [teamNo, setTeamNo] = useState<number | null | undefined>(info.teamNo);
   useEffect(() => {
+    if (teamNo !== undefined) return;
+    supabase.rpc('pass_team_no', { p_event: info.slug, p_code: info.code }).then(({ data }) => setTeamNo(typeof data === 'number' ? data : null));
+  }, [info.slug, info.code, teamNo]);
+
+  useEffect(() => {
+    if (teamNo === undefined) return;
     let live = true;
     setBusy(true);
     const c = canvas.current!;
-    drawPass(c, { ...info, name }).then(() => { if (live) { setSrc(c.toDataURL('image/png')); setBusy(false); } }).catch(() => setBusy(false));
+    drawPass(c, { ...info, name, teamNo }).then(() => { if (live) { setSrc(c.toDataURL('image/png')); setBusy(false); } }).catch(() => setBusy(false));
     return () => { live = false; };
-  }, [info, name]);
+  }, [info, name, teamNo]);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };

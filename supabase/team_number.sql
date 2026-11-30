@@ -16,21 +16,13 @@ BEGIN
   RETURN NEW;
 END $$;
 REVOKE ALL ON FUNCTION public.set_team_no() FROM public;
-DROP TRIGGER IF EXISTS event_registrations_team_no ON public.event_registrations;
-CREATE TRIGGER event_registrations_team_no BEFORE INSERT ON public.event_registrations FOR EACH ROW EXECUTE FUNCTION public.set_team_no();
+CREATE OR REPLACE TRIGGER event_registrations_team_no BEFORE INSERT ON public.event_registrations FOR EACH ROW EXECUTE FUNCTION public.set_team_no();
 
--- pass_verify now also returns the team number (return type changed, so drop and recreate).
-DROP FUNCTION IF EXISTS public.pass_verify(text, text);
-CREATE FUNCTION public.pass_verify(p_event text, p_code text)
- RETURNS TABLE (team_name text, captain_name text, players text[], country text, organization text, registered_at timestamptz, team_no int)
- LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public'
+-- The pass reads the number with its own small function (pass_verify is left as it is).
+CREATE OR REPLACE FUNCTION public.pass_team_no(p_event text, p_code text)
+ RETURNS int LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public'
 AS $$
-  SELECT r.team_name, r.captain_name,
-         ARRAY[r.captain_name] || COALESCE((SELECT array_agg(m->>'name') FROM jsonb_array_elements(r.members) m WHERE coalesce(m->>'name','') <> ''), '{}'),
-         r.country, r.organization, r.created_at, r.team_no
-  FROM event_registrations r
-  WHERE r.event_slug = p_event AND r.referral_code = upper(trim(p_code))
-  LIMIT 1;
+  SELECT r.team_no FROM event_registrations r WHERE r.event_slug = p_event AND r.referral_code = upper(trim(p_code)) LIMIT 1;
 $$;
-REVOKE ALL ON FUNCTION public.pass_verify(text, text) FROM public;
-GRANT EXECUTE ON FUNCTION public.pass_verify(text, text) TO anon, authenticated;
+REVOKE ALL ON FUNCTION public.pass_team_no(text, text) FROM public;
+GRANT EXECUTE ON FUNCTION public.pass_team_no(text, text) TO anon, authenticated;
