@@ -1,11 +1,13 @@
 import { Link, useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Mail, QrCode, Trophy, Users } from 'lucide-react';
 import { Seo } from '../features/seo/Seo';
 import { SubscribeForm } from '../components/shared/SubscribeForm';
 import { entryLabel, eventBySlug, events, hasCount, playersText, type Event } from '../data/events';
 import { absImage, eventBreadcrumb, eventDescription, eventJsonLd, eventKeywords, eventTitle } from '../data/eventSeo';
 import NotFoundPage from './NotFoundPage';
+import { REGISTRATION_EVENTS } from './EventRegistrationPage';
+import { CYBERHX_SOCIALS } from '../components/events/BoardingPass';
 import { postsForEvent, type PostCard as Card } from '../features/blog/api';
 import { PostCard } from '../features/blog/PostCard';
 
@@ -44,6 +46,9 @@ export default function EventDetailPage() {
   const year = (e.startDate.match(/^\d{4}/) || [''])[0];
   const others = events.filter((x) => x.slug !== e.slug);
   const isPrivate = e.entry === 'Private';
+  // Events whose registration runs on cyberhx.com (team form, boarding pass, referral leaderboard).
+  const ownReg = REGISTRATION_EVENTS.includes(e.slug) && e.status !== 'completed';
+  const regPath = `/${e.slug}?registrationform`;
 
   const primary =
     e.status !== 'completed' && e.register && !isPrivate
@@ -70,6 +75,7 @@ export default function EventDetailPage() {
     (hasCount(e) || entryLabel(e) || e.participants) && { label: hasCount(e) ? 'Players' : 'Entry', value: hasCount(e) ? playersText(e) : entryLabel(e) || e.participants },
     e.prize && { label: 'Prizes', value: e.prize },
     { label: 'Where', value: e.location },
+    ownReg && { label: 'Team size', value: '1 to 4 players' },
   ].filter(Boolean) as { label: string; value: string }[];
 
   return (
@@ -105,13 +111,22 @@ export default function EventDetailPage() {
                 </div>
               )}
               <div className="mt-7 flex flex-wrap gap-3">
-                {primary && (
-                  <a href={primary.href} target="_blank" rel="noopener noreferrer" className="btn btn-lime">
-                    {primary.label} <ArrowUpRight size={16} />
-                  </a>
+                {ownReg ? (
+                  <>
+                    <Link to={regPath} className="btn btn-mono">Register your team <ArrowRight size={16} /></Link>
+                    <Link to={regPath} className="btn btn-ghost">Already registered? View your team</Link>
+                  </>
+                ) : (
+                  <>
+                    {primary && (
+                      <a href={primary.href} target="_blank" rel="noopener noreferrer" className="btn btn-lime">
+                        {primary.label} <ArrowUpRight size={16} />
+                      </a>
+                    )}
+                    {e.status !== 'completed' && !isPrivate && <Link to="/ambassadors" className={primary ? 'btn btn-ghost' : 'btn btn-lime'}>Bring your campus</Link>}
+                    <Link to="/host-your-ctf" className="btn btn-ghost">Host a CTF like this</Link>
+                  </>
                 )}
-                {e.status !== 'completed' && !isPrivate && <Link to="/ambassadors" className={primary ? 'btn btn-ghost' : 'btn btn-lime'}>Bring your campus</Link>}
-                <Link to="/host-your-ctf" className="btn btn-ghost">Host a CTF like this</Link>
               </div>
             </div>
             <div className="overflow-hidden rounded-3xl border border-white/10 bg-black">
@@ -122,6 +137,30 @@ export default function EventDetailPage() {
           <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
             {facts.map((f) => <Fact key={f.label} {...f} />)}
           </dl>
+
+          {ownReg && (
+            <section aria-labelledby="how-h" className="mt-14">
+              <h2 id="how-h" className="font-display text-2xl text-white sm:text-3xl">How registration works</h2>
+              <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {[
+                  { Icon: Users, t: 'Register your team', d: 'Free, 1 to 4 players from any college or company. Each email can be in one team only.', to: regPath, cta: 'Open the form' },
+                  { Icon: QrCode, t: 'Get your boarding pass', d: 'Every player gets a mission pass with a QR code that proves they are registered. Save it and post it.', to: regPath, cta: 'View your pass' },
+                  { Icon: Trophy, t: 'Bring more teams', d: 'Your team gets its own referral link. Teams that join through it put you on the referral leaderboard.', to: `/${e.slug}/leaderboard`, cta: 'See the leaderboard' },
+                  { Icon: Mail, t: 'Get ready to play', d: 'The captain gets the start time and login details by email before the CTF. The captain can add or remove teammates from the team page.', to: regPath, cta: 'Manage your team' },
+                ].map(({ Icon, t, d, to, cta }, i) => (
+                  <li key={t} className="flex flex-col rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+                    <span className="flex items-center justify-between">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.08] text-white"><Icon size={19} aria-hidden /></span>
+                      <span className="font-display text-2xl text-white/20">0{i + 1}</span>
+                    </span>
+                    <h3 className="mt-4 text-[17px] font-semibold text-white">{t}</h3>
+                    <p className="mt-2 flex-1 text-[14.5px] leading-6 text-white/60">{d}</p>
+                    <Link to={to} className="mt-4 inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-white/85 hover:text-white">{cta} <ArrowRight size={15} aria-hidden /></Link>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
 
           <div className="mt-14 grid gap-10 lg:grid-cols-[1.4fr_1fr]">
             <section aria-labelledby="about-h">
@@ -153,10 +192,27 @@ export default function EventDetailPage() {
                   </ul>
                 </div>
               )}
+              {ownReg && (
+                <div className="border-t border-white/10 pt-5">
+                  <h2 className="text-sm text-white/45">Follow CyberHx for start times and results</h2>
+                  <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+                    {CYBERHX_SOCIALS.map((l) => (
+                      <li key={l.key}>
+                        <a href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[15px] font-semibold text-white/80 transition hover:text-white">
+                          {l.label} <span className="font-normal text-white/45">{l.handle}</span> <ArrowUpRight size={15} className="text-lime" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               {!!links.length && (
                 <div className="border-t border-white/10 pt-5">
                   <h2 className="text-sm text-white/45">Links</h2>
                   <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+                    {ownReg && (
+                      <li><Link to={`/${e.slug}/leaderboard`} className="inline-flex items-center gap-1 text-[15px] font-semibold text-white/80 transition hover:text-white">Referral leaderboard <ArrowRight size={15} className="text-lime" /></Link></li>
+                    )}
                     {links.map((l) => (
                       <li key={l.label}>
                         <a href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[15px] font-semibold text-white/80 transition hover:text-white">

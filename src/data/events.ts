@@ -85,7 +85,7 @@ export const events: Event[] = [
     highlights: ['24-hour online CTF', 'A space systems track: satellites, ground stations, telemetry', 'Open to teams worldwide', 'Free to play'],
     location: 'Online — Globally',
     image: '/events/beyond-the-earth.webp',
-    note: 'Exact dates announced soon. Campus ambassadors bring their teams first.',
+    note: 'Registrations are open. Exact dates are announced soon; registered captains get them by email first.',
     social: {
       instagram: 'https://instagram.com/nulloriginctf',
     },
