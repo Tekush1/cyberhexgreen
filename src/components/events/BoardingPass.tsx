@@ -183,7 +183,7 @@ export const BoardingPassModal = ({ info, onClose }: { info: PassInfo; onClose: 
             <p>{caption}</p>
           </div>
           <FollowCyberHx />
-          <p className="bp-fine">On a phone, “Share pass” opens Instagram, X and WhatsApp with the image attached. The caption is copied for you to paste.</p>
+          <p className="bp-fine">On a phone, “Share pass” opens Instagram, X and WhatsApp with the image attached. The caption is copied for you to paste. Your pass is always at <a href={`/${info.slug}/pass?code=${encodeURIComponent(info.code)}`} style={{ color: '#1d1d1f', fontWeight: 600 }}>cyberhx.com/{info.slug}/pass?code={info.code}</a>, and the link is in your confirmation email.</p>
         </div>
         {toast && <div className="bp-toast" role="status"><Check size={15} aria-hidden />{toast}</div>}
       </div>

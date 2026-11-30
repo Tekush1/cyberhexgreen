@@ -576,6 +576,7 @@ export function renderRegistrationEmail(v: RegistrationVars): { subject: string;
 /* Premium white layout that matches the registration page: astronaut cover, black text and buttons, gold referral code.
    Table-based with inline styles so Gmail, Outlook and Apple Mail render it the same. */
 function registrationHtml(v: RegistrationVars, team: string, who: string, players: string): string {
+  const passUrl = `${v.referralUrl.split('?')[0]}/pass?code=${encodeURIComponent(v.code)}`;
   const F = "-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,Helvetica,Arial,sans-serif";
   const share = `We're playing ${v.event}, a free 24-hour space security CTF by CyberHx. Register your team here:`;
   const shares: [string, string][] = [
@@ -638,7 +639,8 @@ function registrationHtml(v: RegistrationVars, team: string, who: string, player
   </td></tr>
 
   <tr><td align="center" style="padding:28px 0 0;">
-    <a href="${esc(v.eventUrl)}" style="display:inline-block;padding:16px 34px;border-radius:14px;background:#111317;color:#ffffff;font-size:15.5px;font-weight:700;text-decoration:none;">Event details &rarr;</a>
+    <a href="${esc(passUrl)}" style="display:inline-block;padding:16px 30px;border-radius:14px;background:#111317;color:#ffffff;font-size:15.5px;font-weight:700;text-decoration:none;">View your boarding pass &rarr;</a>
+    <p style="margin:14px 0 0;font-size:13.5px;"><a href="${esc(v.eventUrl)}" style="color:#1d1d1f;font-weight:600;">Event details</a></p>
   </td></tr>
 
   <tr><td style="padding:28px 0 0;">

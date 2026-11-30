@@ -53,6 +53,8 @@ const EventRegistrationPage = ({ slug }: { slug: string }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState<Done | null>(null);
+  // This browser already registered a team: offer its boarding pass.
+  const saved = useMemo(() => { try { return JSON.parse(localStorage.getItem(`cyberhx-pass:${slug}`) || 'null') as { team: string; code: string } | null; } catch { return null; } }, [slug]);
 
   // Who invited you, and count one open of their link (once per browser and code).
   useEffect(() => {
@@ -81,6 +83,7 @@ const EventRegistrationPage = ({ slug }: { slug: string }) => {
     setBusy(false);
     const row = Array.isArray(data) ? data[0] : null;
     if (err || !row) { setError(err?.message || 'Something went wrong. Please try again.'); return; }
+    try { localStorage.setItem(`cyberhx-pass:${slug}`, JSON.stringify({ team: row.team_name, code: row.referral_code })); } catch { /* private mode */ }
     setDone({ team: row.team_name, code: row.referral_code, name: form.name.trim(), country: form.country, players: members.map((m) => m.name.trim()).filter(Boolean) });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -110,6 +113,13 @@ const EventRegistrationPage = ({ slug }: { slug: string }) => {
                 ))}
               </dl>
             </div>
+            {saved?.code && (
+              <Link to={`/${slug}/pass?code=${encodeURIComponent(saved.code)}`} className="rg-invite rg-saved">
+                <img src="/events/bte-pass-template.jpg" alt="" width={44} height={44} />
+                <p>You registered <strong>{saved.team}</strong><br /><span>View your boarding pass</span></p>
+                <ArrowRight size={17} aria-hidden />
+              </Link>
+            )}
             {inviter && (
               <div className="rg-invite">
                 <span className="rg-invite-ic"><Gift size={18} aria-hidden /></span>
@@ -311,6 +321,7 @@ const CSS = `
 .rg-invite{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px 16px;box-shadow:0 8px 24px -16px rgba(0,0,0,.25)}
 .rg-invite-ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#1d1d1f;color:#fff}
 .rg-invite p{margin:0;font-size:14.5px;line-height:1.4}.rg-invite p span{color:var(--mute);font-size:13px}.rg-invite b{font-weight:700;color:var(--ink)}
+.rg-saved{text-decoration:none;color:var(--ink)}.rg-saved img{width:44px;height:44px;border-radius:12px;object-fit:cover;object-position:50% 62%;flex:none;border:1px solid var(--line)}.rg-saved p{flex:1}
 .rg-links{display:flex;flex-wrap:wrap;gap:8px 18px;padding:2px 6px}
 .rg-links a,.rg-back{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;font-weight:600;color:var(--green);text-decoration:none}
 .rg-links a:hover,.rg-back:hover{text-decoration:underline;text-underline-offset:4px}
