@@ -1,4 +1,4 @@
-import { Github, Linkedin, Twitter, Instagram, Mail, MapPin } from 'lucide-react';
+import { Github, Linkedin, Instagram, Mail, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Mascot } from './shared/Mascot';
 import { SubscribeForm } from './shared/SubscribeForm';
@@ -34,11 +34,15 @@ const columns = [
 const emails = ['contact@cyberhx.com', 'support@cyberhx.com', 'hr@cyberhx.com', 'ceo@cyberhx.com'];
 
 const socials = [
-  { label: 'Instagram', href: 'https://instagram.com/zerodayheist', Icon: Instagram },
+  { label: 'Instagram', href: 'https://www.instagram.com/cyberhx__', Icon: Instagram },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/company/cyberhx', Icon: Linkedin },
-  { label: 'Twitter', href: 'https://twitter.com/cyberhx', Icon: Twitter },
+  { label: 'X', href: 'https://x.com/cyberhxofficial', Icon: XLogo },
   { label: 'GitHub', href: 'https://github.com/Tekush1', Icon: Github },
 ];
+
+function XLogo({ size = 18, ...rest }: { size?: number | string } & React.SVGProps<SVGSVGElement>) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden {...rest}><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z" /></svg>;
+}
 
 export const Footer = () => {
   const year = new Date().getFullYear();
