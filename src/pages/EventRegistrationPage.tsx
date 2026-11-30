@@ -263,6 +263,33 @@ const TeamRoster = ({ slug, code, captain, roster, onChange }: { slug: string; c
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const full = roster.length >= 4;
+  // Remove a teammate: captain email -> 6-digit code by email -> confirm.
+  const [rm, setRm] = useState<{ name: string; step: 'ask' | 'code'; masked: string; otp: string } | null>(null);
+  const askCode = async () => {
+    if (!rm) return;
+    setMsg(null);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.cap.trim())) { setMsg({ ok: false, text: 'Enter the email the captain registered with.' }); return; }
+    setBusy(true);
+    const { data, error } = await supabase.rpc('team_remove_request', { p_event: slug, p_code: code, p_captain_email: f.cap.trim(), p_member: rm.name });
+    setBusy(false);
+    if (error || typeof data !== 'string') { setMsg({ ok: false, text: error?.message || 'Something went wrong. Please try again.' }); return; }
+    try { sessionStorage.setItem(capKey(slug), f.cap.trim()); } catch { /* private mode */ }
+    setRm({ ...rm, step: 'code', masked: data });
+  };
+  const confirmRemove = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!rm) return;
+    setMsg(null);
+    if (!/^\d{6}$/.test(rm.otp.trim())) { setMsg({ ok: false, text: 'Enter the 6-digit code from the email.' }); return; }
+    setBusy(true);
+    const { data, error } = await supabase.rpc('team_remove_confirm', { p_event: slug, p_code: code, p_captain_email: f.cap.trim(), p_member: rm.name, p_otp: rm.otp.trim() });
+    setBusy(false);
+    if (error) { setMsg({ ok: false, text: error.message }); return; }
+    if (!Array.isArray(data)) { setMsg({ ok: false, text: 'That code is not right. Check the email and try again.' }); return; }
+    onChange((data as string[]).filter(Boolean));
+    setMsg({ ok: true, text: `${rm.name} has been removed from your team.` });
+    setRm(null);
+  };
   const add = async (e: React.FormEvent) => {
     e.preventDefault();
     setMsg(null);
@@ -286,16 +313,44 @@ const TeamRoster = ({ slug, code, captain, roster, onChange }: { slug: string; c
           <p className="rg-eyebrow">Your team</p>
           <h2>{roster.length} of 4 players</h2>
         </div>
-        {!full && !open && <button type="button" className="rg-add" onClick={() => setOpen(true)}><Plus size={15} aria-hidden />Add team member</button>}
+        {!full && !open && !rm && <button type="button" className="rg-add" onClick={() => setOpen(true)}><Plus size={15} aria-hidden />Add team member</button>}
       </div>
       <ul className="rg-roster">
         {roster.map((p) => (
-          <li key={p}><span className="rg-av" style={{ display: 'grid' }}>{p.trim()[0]?.toUpperCase()}</span><b>{p}</b>{p === captain && <em>Captain</em>}</li>
+          <li key={p}><span className="rg-av" style={{ display: 'grid' }}>{p.trim()[0]?.toUpperCase()}</span><b>{p}</b>
+            {p === captain ? <em>Captain</em> : (
+              <button type="button" className="rg-rm" onClick={() => { setOpen(false); setMsg(null); setRm({ name: p, step: 'ask', masked: '', otp: '' }); }} aria-label={`Remove ${p}`}><X size={15} /></button>
+            )}
+          </li>
         ))}
         {Array.from({ length: Math.max(0, 4 - roster.length) }).map((_, i) => (
           <li key={`e${i}`} className="empty"><span className="rg-av" style={{ display: 'grid' }}><Plus size={14} aria-hidden /></span>Open spot</li>
         ))}
       </ul>
+      {rm && (
+        <form onSubmit={confirmRemove} className="rg-team-form" noValidate>
+          <p style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>Remove {rm.name} from the team?</p>
+          {rm.step === 'ask' ? (
+            <>
+              <p className="rg-hint" style={{ margin: 0 }}>For safety we email a 6-digit code to the captain. Each team can remove players 2 times.</p>
+              <label className="rg-field">Captain's email<input className="rg-in" type="email" autoComplete="email" maxLength={120} value={f.cap} onChange={(e) => setF({ ...f, cap: e.target.value })} placeholder="The email you registered with" /></label>
+              <div className="rg-team-actions">
+                <button type="button" className="rg-btn" disabled={busy} onClick={askCode}>{busy ? <Loader2 size={17} className="animate-spin" aria-hidden /> : 'Email me a code'}</button>
+                <button type="button" className="rg-add" onClick={() => { setRm(null); setMsg(null); }}>Cancel</button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="rg-hint" style={{ margin: 0 }}>We sent a code to <b>{rm.masked}</b>. It can take a minute to arrive and works for 15 minutes.</p>
+              <label className="rg-field">6-digit code<input className="rg-in rg-otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={rm.otp} onChange={(e) => setRm({ ...rm, otp: e.target.value.replace(/\D/g, '') })} placeholder="000000" /></label>
+              <div className="rg-team-actions">
+                <button type="submit" className="rg-btn rg-danger" disabled={busy}>{busy ? <Loader2 size={17} className="animate-spin" aria-hidden /> : `Remove ${rm.name.split(' ')[0]}`}</button>
+                <button type="button" className="rg-add" onClick={() => { setRm(null); setMsg(null); }}>Cancel</button>
+              </div>
+            </>
+          )}
+        </form>
+      )}
       {open && !full && (
         <form onSubmit={add} className="rg-team-form" noValidate>
           <div className="rg-two">
@@ -450,6 +505,9 @@ const CSS = `
 .rg-roster li.empty{background:#fff;border:1px dashed #d2d2d7;color:var(--faint)}
 .rg-team-form{display:flex;flex-direction:column;gap:14px;padding-top:18px;border-top:1px solid var(--line)}
 .rg-team-actions{display:flex;gap:10px;align-items:center}.rg-team-actions .rg-btn{width:auto;padding:0 26px;height:52px}
+.rg-rm{margin-left:auto;width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--faint);display:grid;place-items:center;cursor:pointer}.rg-rm:hover{background:#fff1f0;color:#d70015}
+.rg-otp{font-size:24px;font-weight:750;letter-spacing:.4em;max-width:260px}
+.rg-danger{background:linear-gradient(180deg,#e5484d,#c62a2f)!important}
 .rg-ok{margin:0;border-radius:14px;padding:12px 16px;background:#f2fbf4;border:1px solid #cdeed6;color:#1e6b34;font-size:14px}
 .rg-links{display:flex;flex-wrap:wrap;gap:8px 18px;padding:2px 6px}
 .rg-links a,.rg-back{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;font-weight:600;color:var(--green);text-decoration:none}

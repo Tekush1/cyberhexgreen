@@ -8,7 +8,7 @@
 // and under each provider's per-minute limits. Never Resend (its quota is kept for PentestLab).
 // Env: SUPABASE_URL / SUPABASE_ANON_KEY, provider keys. Never commit them.
 
-import { renderEmail, renderRegistrationEmail, type EmailVars } from '../shared/emailTemplates.js';
+import { renderEmail, renderRegistrationEmail, renderTeamCodeEmail, type EmailVars } from '../shared/emailTemplates.js';
 import { rpc, sendDirect, viaOrder, type ProviderId } from '../server/mailer.js';
 import crypto from 'node:crypto';
 
@@ -45,7 +45,8 @@ export default async function handler(req: any, res: any) {
   }
   const outreach = await sendOutreach(auth, secret);
   const registrations = await sendRegistrations(auth, secret);
-  if (!rows.length) return res.status(200).json({ claimed: 0, outreach, registrations });
+  const teamCodes = await sendTeamCodes(auth, secret);
+  if (!rows.length) return res.status(200).json({ claimed: 0, outreach, registrations, teamCodes });
 
   const results: Record<string, unknown>[] = [];
   // Services at their limit (from earlier minutes, and any that hit it now): skipped, the next one in line sends.
@@ -204,5 +205,33 @@ async function sendRegistrations(auth: string, secret: string) {
   }
   try { await rpc(auth, 'registration_mail_done', { p_secret: secret, p_results: results }); }
   catch (e) { console.error('registration mail done failed', e); }
+  return { claimed: rows.length, sent: results.filter((r) => r.ok).length };
+}
+
+/* ───────── Team change codes (team_codes): 6-digit code to the captain to remove a teammate ───────── */
+interface CodeRow { id: string; event_slug: string; team_name: string; captain_name: string; captain_email: string; member_name: string; code: string; attempts: number }
+async function sendTeamCodes(auth: string, secret: string) {
+  let rows: CodeRow[] = [];
+  try { rows = (await rpc<CodeRow[]>(auth, 'team_code_claim', { p_secret: secret, p_limit: 3 })) || []; }
+  catch { return { claimed: 0 }; }
+  if (!rows.length) return { claimed: 0 };
+  const results: Record<string, unknown>[] = [];
+  for (const q of rows) {
+    const mail = renderTeamCodeEmail({
+      captain: q.captain_name, team: q.team_name, member: q.member_name, code: q.code,
+      event: REG_EVENTS[q.event_slug]?.title || q.event_slug, dashboardUrl: `https://cyberhx.com/${q.event_slug}?registrationform`,
+    });
+    try {
+      const r = await sendDirect(viaOrder('auto', q.attempts), {
+        to: q.captain_email, name: q.captain_name, subject: mail.subject, html: mail.html, text: mail.text, tracking: false,
+        headers: { 'Message-ID': `<${crypto.randomUUID()}@cyberhx.com>` },
+      }, 'CyberHx');
+      results.push(r.ok ? { id: q.id, ok: true } : { id: q.id, ok: false, error: Object.entries(r.errors).map(([k, e]) => `${k}: ${e}`).join('; ').slice(0, 480) || 'Could not send.' });
+    } catch (e) {
+      results.push({ id: q.id, ok: false, error: e instanceof Error ? e.message.slice(0, 300) : 'failed' });
+    }
+  }
+  try { await rpc(auth, 'team_code_done', { p_secret: secret, p_results: results }); }
+  catch (e) { console.error('team code done failed', e); }
   return { claimed: rows.length, sent: results.filter((r) => r.ok).length };
 }
