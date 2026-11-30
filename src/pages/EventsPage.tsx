@@ -6,6 +6,7 @@ import { events, hasCount, type Event } from '../data/events';
 import { stats } from '../data/stats';
 import { builderPricing } from '../data/hosting';
 import { Mascot } from '../components/shared/Mascot';
+import { MissionBanner } from '../components/sections/MissionBanner';
 import { SubscribeForm } from '../components/shared/SubscribeForm';
 import { dateParts, durationShort, prizeShort } from '../components/gallery/eventStyle';
 
@@ -104,6 +105,7 @@ export const EventsPage = () => {
         {/* Next */}
         {next.map((e) => {
           const dp = dateParts(e.date);
+          if (e.slug === 'beyond-the-earth') return <div key={e.slug} className="mt-20 sm:mt-24"><MissionBanner className="bare" /></div>;
           return (
             <section key={e.slug} aria-labelledby={`next-${e.slug}`} className="mt-20 sm:mt-24">
               <p className="text-[15px] text-white/55">
