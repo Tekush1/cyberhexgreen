@@ -287,7 +287,7 @@ const PROVIDERS: ProviderDef[] = [
       }),
   },
   {
-    id: 'maileroo', label: 'Maileroo', env: ['MAILEROO_API_KEY'], defaultFrom: 'CyberHx <alerts@n5.cyberhx.com>',
+    id: 'maileroo', label: 'Maileroo', env: ['MAILEROO_API_KEY'], defaultFrom: 'CyberHx <cto@cyberhx.com>',
     day: null, month: 3000, concurrency: 3, dashboard: 'https://app.maileroo.com',
     send: (msgs, from, replyTo) =>
       perMessage(msgs, 3, async (m) => {
