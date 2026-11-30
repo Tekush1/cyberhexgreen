@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { Check, Copy, Download, Loader2, Share2, X } from 'lucide-react';
 import { COUNTRIES, flagUrl } from '../../data/countries';
+import { EVENT_COUNTRIES } from '../../data/eventCountries';
 import { alpha3 } from '../../data/alpha3';
 
 /* The personal "Mission Boarding Pass" shown right after a team registers.
@@ -14,7 +15,10 @@ const FONT = 'Archivo, Inter, system-ui, sans-serif';
 
 export type PassInfo = { slug: string; team: string; code: string; name: string; country: string; players: string[]; date: string };
 
-export const countryCode = (name: string) => COUNTRIES.find((c) => c.name.toLowerCase() === (name || '').trim().toLowerCase())?.code || '';
+export const countryCode = (name: string) => {
+  const n = (name || '').trim().toLowerCase();
+  return (EVENT_COUNTRIES.find((c) => c.name.toLowerCase() === n) || COUNTRIES.find((c) => c.name.toLowerCase() === n))?.code || '';
+};
 export const missionId = (country: string, code: string) => `BTE27-${alpha3(countryCode(country)) || 'INT'}-${code}`;
 export const verifyUrl = (slug: string, id: string, name: string) => `${SITE}/${slug}/verify?id=${encodeURIComponent(id)}&n=${encodeURIComponent(name)}`;
 export const refUrl = (slug: string, code: string) => `${SITE}/${slug}?registrationform&ref=${encodeURIComponent(code)}`;

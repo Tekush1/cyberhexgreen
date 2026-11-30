@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase';
 import { eventBySlug } from '../data/events';
 import { Seo } from '../features/seo/Seo';
 import NotFoundPage from './NotFoundPage';
-import { COUNTRIES as WORLD } from '../data/countries';
+import { EVENT_COUNTRIES } from '../data/eventCountries';
 import { BoardingPassModal, FollowCyberHx } from '../components/events/BoardingPass';
 
 /* cyberhx.com/<event>?registrationform  (optionally &ref=CODE)
@@ -39,7 +39,7 @@ export const EventSlugRoute = () => {
 
 type Member = { name: string; email: string };
 type Done = { team: string; code: string; name: string; country: string; players: string[] };
-const COUNTRIES = [...WORLD.map((c) => c.name), 'Other'];
+const COUNTRIES = [...EVENT_COUNTRIES.map((c) => c.name), 'Other'];
 
 const EventRegistrationPage = ({ slug }: { slug: string }) => {
   const event = eventBySlug(slug)!;

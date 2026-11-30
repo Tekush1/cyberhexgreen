@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ExternalLink, Loader2, Plus, Save, Trash2 } from 'lucide-react';
 import { sbRemove, sbSelect, sbUpdate, sbUpsert } from './adminApi';
-import { COUNTRIES } from '../../data/countries';
+import { EVENT_COUNTRIES as COUNTRIES } from '../../data/eventCountries';
 import { eventBySlug } from '../../data/events';
 
 // Admin -> Leaderboard: the public honour roll at cyberhx.com/<event>/leaderboard, filled in by hand.
