@@ -320,9 +320,9 @@ const WA = 'M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2
 const LI = 'M20.4 2H3.6C2.7 2 2 2.7 2 3.6v16.8c0 .9.7 1.6 1.6 1.6h16.8c.9 0 1.6-.7 1.6-1.6V3.6c0-.9-.7-1.6-1.6-1.6ZM8 19H5V9.5h3V19ZM6.5 8.2a1.7 1.7 0 1 1 0-3.5 1.7 1.7 0 0 1 0 3.5ZM19 19h-3v-4.6c0-1.1 0-2.5-1.5-2.5S12.7 13 12.7 14.3V19h-3V9.5h2.8v1.3h.1c.4-.7 1.4-1.5 2.8-1.5 3 0 3.6 2 3.6 4.6V19Z';
 const XX = 'M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z';
 
-const Success = ({ slug, eventTitle, date, done }: { slug: string; eventTitle: string; date: string; done: Done }) => {
+const Success = ({ slug, eventTitle, date, done, openPass = true }: { slug: string; eventTitle: string; date: string; done: Done; openPass?: boolean }) => {
   const link = refLink(slug, done.code);
-  const [pass, setPass] = useState(true);
+  const [pass, setPass] = useState(openPass);
   const [roster, setRoster] = useState<string[]>(() => {
     const all = [...new Set([done.captain || done.name, done.name, ...done.players].filter(Boolean))];
     return all;
@@ -355,7 +355,7 @@ const Success = ({ slug, eventTitle, date, done }: { slug: string; eventTitle: s
         <span><Check size={46} strokeWidth={3} /></span>
       </div>
       <p className="rg-pill"><span className="rg-dot" />You're in · {eventTitle}</p>
-      <h1 className="rg-h1 center">{done.team} is registered.</h1>
+      <h1 className="rg-h1 center">{openPass ? `${done.team} is registered.` : `Welcome back, ${done.team}.`}</h1>
       <p className="rg-sub center">We've emailed a confirmation to the captain, and we'll send the start time and login details before the CTF.</p>
 
       {pass && <BoardingPassModal info={passInfo} onClose={() => setPass(false)} />}
@@ -548,7 +548,7 @@ export const RegisteredView = ({ slug, done }: { slug: string; done: Done }) => 
     <div className="rg">
       <style>{CSS}</style>
       <Seo title={`${done.team} · ${event.title} | CyberHx`} description={`${done.team} is registered for ${event.title}.`} path={`/${slug}/pass`} noindex />
-      <Success slug={slug} eventTitle={event.title} date={event.date} done={done} />
+      <Success slug={slug} eventTitle={event.title} date={event.date} done={done} openPass={false} />
     </div>
   );
 };
