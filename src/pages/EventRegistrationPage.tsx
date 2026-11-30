@@ -38,7 +38,8 @@ export const EventSlugRoute = () => {
 };
 
 type Member = { name: string; email: string };
-export type Done = { team: string; code: string; name: string; country: string; players: string[] };
+export type Done = { team: string; code: string; name: string; country: string; players: string[]; captain?: string };
+const capKey = (slug: string) => `cyberhx-cap:${slug}`;
 const COUNTRIES = [...EVENT_COUNTRIES.map((c) => c.name), 'Other'];
 
 const EventRegistrationPage = ({ slug }: { slug: string }) => {
@@ -84,7 +85,8 @@ const EventRegistrationPage = ({ slug }: { slug: string }) => {
     const row = Array.isArray(data) ? data[0] : null;
     if (err || !row) { setError(err?.message || 'Something went wrong. Please try again.'); return; }
     try { localStorage.setItem(`cyberhx-pass:${slug}`, JSON.stringify({ team: row.team_name, code: row.referral_code })); } catch { /* private mode */ }
-    setDone({ team: row.team_name, code: row.referral_code, name: form.name.trim(), country: form.country, players: members.map((m) => m.name.trim()).filter(Boolean) });
+    try { sessionStorage.setItem(capKey(slug), form.email.trim()); } catch { /* private mode */ }
+    setDone({ captain: form.name.trim(), team: row.team_name, code: row.referral_code, name: form.name.trim(), country: form.country, players: members.map((m) => m.name.trim()).filter(Boolean) });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -229,7 +231,7 @@ const FindPass = ({ slug }: { slug: string }) => {
     const r = Array.isArray(data) ? data[0] : null;
     if (error) { setMsg(error.message); return; }
     if (!r) { setMsg("We couldn't find a team with this email. Use the email you or your captain registered with."); return; }
-    try { localStorage.setItem(`cyberhx-pass:${slug}`, JSON.stringify({ team: r.team_name, code: r.code })); } catch { /* private mode */ }
+    try { localStorage.setItem(`cyberhx-pass:${slug}`, JSON.stringify({ team: r.team_name, code: r.code })); sessionStorage.setItem(capKey(slug), email.trim()); } catch { /* private mode */ }
     navigate(`/${slug}/pass?code=${encodeURIComponent(r.code)}${r.name ? `&n=${encodeURIComponent(r.name)}` : ''}`);
   };
   return (
@@ -254,6 +256,65 @@ const FindPass = ({ slug }: { slug: string }) => {
   );
 };
 
+/** Dashboard "Your team": who is in the team, and the captain can add players up to 4 (public.team_add_member). */
+const TeamRoster = ({ slug, code, captain, roster, onChange }: { slug: string; code: string; captain: string; roster: string[]; onChange: (r: string[]) => void }) => {
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState(() => { let cap = ''; try { cap = sessionStorage.getItem(capKey(slug)) || ''; } catch { /* private mode */ } return { name: '', email: '', cap }; });
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const full = roster.length >= 4;
+  const add = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMsg(null);
+    if (f.name.trim().length < 2) { setMsg({ ok: false, text: "Enter your teammate's full name." }); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) { setMsg({ ok: false, text: "Enter your teammate's email." }); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.cap.trim())) { setMsg({ ok: false, text: 'Enter the email the captain registered with.' }); return; }
+    setBusy(true);
+    const { data, error } = await supabase.rpc('team_add_member', { p_event: slug, p_code: code, p_captain_email: f.cap.trim(), p_name: f.name.trim(), p_email: f.email.trim() });
+    setBusy(false);
+    if (error || !Array.isArray(data)) { setMsg({ ok: false, text: error?.message || 'Something went wrong. Please try again.' }); return; }
+    try { sessionStorage.setItem(capKey(slug), f.cap.trim()); } catch { /* private mode */ }
+    onChange((data as string[]).filter(Boolean));
+    setMsg({ ok: true, text: `${f.name.trim()} is now in your team. They can get their own boarding pass with "Already registered?" using their email.` });
+    setF((x) => ({ ...x, name: '', email: '' }));
+    if (data.length >= 4) setOpen(false);
+  };
+  return (
+    <div className="rg-card rg-team">
+      <div className="rg-team-head">
+        <div>
+          <p className="rg-eyebrow">Your team</p>
+          <h2>{roster.length} of 4 players</h2>
+        </div>
+        {!full && !open && <button type="button" className="rg-add" onClick={() => setOpen(true)}><Plus size={15} aria-hidden />Add team member</button>}
+      </div>
+      <ul className="rg-roster">
+        {roster.map((p) => (
+          <li key={p}><span className="rg-av" style={{ display: 'grid' }}>{p.trim()[0]?.toUpperCase()}</span><b>{p}</b>{p === captain && <em>Captain</em>}</li>
+        ))}
+        {Array.from({ length: Math.max(0, 4 - roster.length) }).map((_, i) => (
+          <li key={`e${i}`} className="empty"><span className="rg-av" style={{ display: 'grid' }}><Plus size={14} aria-hidden /></span>Open spot</li>
+        ))}
+      </ul>
+      {open && !full && (
+        <form onSubmit={add} className="rg-team-form" noValidate>
+          <div className="rg-two">
+            <label className="rg-field">Teammate's name<input className="rg-in" maxLength={80} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Full name" /></label>
+            <label className="rg-field">Teammate's email<input className="rg-in" type="email" maxLength={120} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} placeholder="mate@example.com" /></label>
+          </div>
+          <label className="rg-field">Captain's email (to confirm it's you)<input className="rg-in" type="email" autoComplete="email" maxLength={120} value={f.cap} onChange={(e) => setF({ ...f, cap: e.target.value })} placeholder="The email you registered with" /></label>
+          <div className="rg-team-actions">
+            <button type="submit" className="rg-btn" disabled={busy}>{busy ? <Loader2 size={17} className="animate-spin" aria-hidden /> : <><Plus size={17} aria-hidden />Add to team</>}</button>
+            <button type="button" className="rg-add" onClick={() => { setOpen(false); setMsg(null); }}>Cancel</button>
+          </div>
+        </form>
+      )}
+      {msg && <p role={msg.ok ? 'status' : 'alert'} className={msg.ok ? 'rg-ok' : 'rg-err'}>{msg.text}</p>}
+      {full && <p className="rg-hint" style={{ margin: 0 }}>Your team is full. Teams can have up to 4 players.</p>}
+    </div>
+  );
+};
+
 const Icon = ({ d, fill }: { d: string; fill: string }) => <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden><path d={d} fill={fill} /></svg>;
 const WA = 'M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .3-3.3-.7-2.8-1.2-4.5-4.1-4.7-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.4Z';
 const LI = 'M20.4 2H3.6C2.7 2 2 2.7 2 3.6v16.8c0 .9.7 1.6 1.6 1.6h16.8c.9 0 1.6-.7 1.6-1.6V3.6c0-.9-.7-1.6-1.6-1.6ZM8 19H5V9.5h3V19ZM6.5 8.2a1.7 1.7 0 1 1 0-3.5 1.7 1.7 0 0 1 0 3.5ZM19 19h-3v-4.6c0-1.1 0-2.5-1.5-2.5S12.7 13 12.7 14.3V19h-3V9.5h2.8v1.3h.1c.4-.7 1.4-1.5 2.8-1.5 3 0 3.6 2 3.6 4.6V19Z';
@@ -262,7 +323,11 @@ const XX = 'M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.
 const Success = ({ slug, eventTitle, date, done }: { slug: string; eventTitle: string; date: string; done: Done }) => {
   const link = refLink(slug, done.code);
   const [pass, setPass] = useState(true);
-  const passInfo = useMemo(() => ({ slug, team: done.team, code: done.code, name: done.name, country: done.country, players: done.players, date }), [slug, done, date]);
+  const [roster, setRoster] = useState<string[]>(() => {
+    const all = [...new Set([done.captain || done.name, done.name, ...done.players].filter(Boolean))];
+    return all;
+  });
+  const passInfo = useMemo(() => ({ slug, team: done.team, code: done.code, name: done.name, country: done.country, players: roster.filter((p) => p !== done.name), date }), [slug, done, date, roster]);
   const [copied, setCopied] = useState(false);
   const [stats, setStats] = useState<{ opens: number; teams: number } | null>(null);
   useEffect(() => {
@@ -299,6 +364,8 @@ const Success = ({ slug, eventTitle, date, done }: { slug: string; eventTitle: s
         <span><b>Your mission boarding pass</b><small>Verified with a QR code. Save it and post it with #cyberhx</small></span>
         <ArrowRight size={18} aria-hidden />
       </button>
+
+      <TeamRoster slug={slug} code={done.code} captain={done.captain || roster[0]} roster={roster} onChange={setRoster} />
 
       <div className="rg-card rg-share">
         <div className="rg-share-head">
@@ -374,6 +441,16 @@ const CSS = `
 .rg-find-form{display:flex;flex-direction:column;gap:8px;padding:16px 18px}
 .rg-find-row{display:flex;gap:8px}.rg-find-row .rg-in{flex:1;min-width:0}
 .rg-find-row .rg-find-go{width:auto;height:50px;padding:0 18px;font-size:15px;flex:none}
+.rg-team{width:100%;margin-top:16px;text-align:left;gap:18px}
+.rg-team-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.rg-team-head h2{margin:0;font-size:24px;letter-spacing:-.03em;font-weight:750}
+.rg-roster{list-style:none;margin:0;padding:0;display:grid;gap:8px}@media(min-width:640px){.rg-roster{grid-template-columns:1fr 1fr}}
+.rg-roster li{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:16px;background:var(--fill);font-size:15px}
+.rg-roster li b{font-weight:650}.rg-roster li em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;color:#fff;background:#1d1d1f;border-radius:999px;padding:3px 9px}
+.rg-roster li.empty{background:#fff;border:1px dashed #d2d2d7;color:var(--faint)}
+.rg-team-form{display:flex;flex-direction:column;gap:14px;padding-top:18px;border-top:1px solid var(--line)}
+.rg-team-actions{display:flex;gap:10px;align-items:center}.rg-team-actions .rg-btn{width:auto;padding:0 26px;height:52px}
+.rg-ok{margin:0;border-radius:14px;padding:12px 16px;background:#f2fbf4;border:1px solid #cdeed6;color:#1e6b34;font-size:14px}
 .rg-links{display:flex;flex-wrap:wrap;gap:8px 18px;padding:2px 6px}
 .rg-links a,.rg-back{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;font-weight:600;color:var(--green);text-decoration:none}
 .rg-links a:hover,.rg-back:hover{text-decoration:underline;text-underline-offset:4px}

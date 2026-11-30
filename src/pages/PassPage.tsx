@@ -27,7 +27,7 @@ const PassPage = () => {
       const players: string[] = (r.players || []).filter(Boolean);
       const wanted = (params.get('n') || '').trim().toLowerCase();
       const name = players.find((p) => p.toLowerCase() === wanted) || r.captain_name;
-      setInfo({ team: r.team_name, code, name, country: r.country, players: players.filter((p) => p !== name) });
+      setInfo({ captain: r.captain_name, team: r.team_name, code, name, country: r.country, players: players.filter((p) => p !== name) });
       setState('ok');
     });
   }, [eventSlug, code, event, params]);
