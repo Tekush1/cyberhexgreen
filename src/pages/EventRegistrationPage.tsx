@@ -100,7 +100,7 @@ const EventRegistrationPage = ({ slug }: { slug: string }) => {
   return (
     <div className="rg">
       <style>{CSS}</style>
-      <Seo title={`Register · ${event.title} | CyberHx`} description={`Register your team for ${event.title}: ${event.subtitle}.`} path={`/events/${slug}`} noindex />
+      <Seo title={`Register your team · ${event.title} ${event.startDate.slice(0, 4)} | CyberHx`} description={`Free registration for ${event.title}: ${event.subtitle}. Teams of 1 to 4 from any country; every player gets a verified boarding pass.`} path={`/events/${slug}`} image={event.ogImage ? `https://cyberhx.com${event.ogImage}` : undefined} noindex />
       {done ? <Success slug={slug} eventTitle={event.title} date={event.date} done={done} /> : (
         <section className="rg-wrap rg-grid">
           <aside className="rg-side">

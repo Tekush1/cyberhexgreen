@@ -82,6 +82,28 @@
       "destination": "/api/prerender?slug=:slug"
     },
     {
+      "source": "/beyond-the-earth",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i).*(bot|crawler|spider|facebookexternalhit|whatsapp|twitterbot|linkedinbot|slackbot|slack-imgproxy|discordbot|telegrambot|embedly|pinterest|redditbot|applebot|bingbot|googlebot|google-inspectiontool|bingpreview|quora|vkshare|skypeuripreview|nuzzel|yandex|baiduspider|duckduckbot|yeti|naver).*"
+        }
+      ],
+      "destination": "/api/event-page?slug=beyond-the-earth&view=register"
+    },
+    {
+      "source": "/beyond-the-earth/leaderboard",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i).*(bot|crawler|spider|facebookexternalhit|whatsapp|twitterbot|linkedinbot|slackbot|slack-imgproxy|discordbot|telegrambot|embedly|pinterest|redditbot|applebot|bingbot|googlebot|google-inspectiontool|bingpreview|quora|vkshare|skypeuripreview|nuzzel|yandex|baiduspider|duckduckbot|yeti|naver).*"
+        }
+      ],
+      "destination": "/api/event-page?slug=beyond-the-earth&view=leaderboard"
+    },
+    {
       "source": "/events/:slug",
       "has": [
         {

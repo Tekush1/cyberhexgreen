@@ -71,6 +71,21 @@ export const MissionDetail = ({ e, writeups }: { e: Event; writeups: Card[] }) =
           </aside>
         </div>
 
+        {!!e.faq?.length && (
+          <section aria-labelledby="faq-h" className="md-sec">
+            <p className="md-eyebrow">Questions</p>
+            <h2 id="faq-h" className="md-h2">Frequently asked</h2>
+            <div className="md-faq">
+              {e.faq.map((f, i) => (
+                <details key={f.q} open={i === 0}>
+                  <summary>{f.q}<span aria-hidden>+</span></summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+
         <section aria-labelledby="writeups-h" className="md-sec md-line">
           <div className="md-row">
             <div>
@@ -140,6 +155,13 @@ const CSS = `
 .md-links{display:flex;flex-direction:column;gap:4px}
 .md-links a{display:flex;align-items:center;gap:10px;padding:12px 12px;border-radius:14px;color:#1d1d1f;text-decoration:none;font-weight:600;font-size:15px}
 .md-links a:hover{background:#f5f5f7}.md-links a svg:last-child{margin-left:auto;color:#86868b}
+.md-faq{margin-top:22px;display:grid;gap:10px}@media(min-width:960px){.md-faq{grid-template-columns:1fr 1fr;align-items:start}}
+.md-faq details{border:1px solid #ececf0;border-radius:18px;background:#fff;padding:0 20px}
+.md-faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 0;font-size:16px;font-weight:680}
+.md-faq summary::-webkit-details-marker{display:none}
+.md-faq summary span{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#f5f5f7;font-size:18px;transition:transform .2s}
+.md-faq details[open] summary span{transform:rotate(45deg)}
+.md-faq details p{margin:0 0 18px;font-size:15px;line-height:1.65;color:#3a3a3c}
 .md-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px}
 .md-ghost{display:inline-flex;align-items:center;height:46px;padding:0 18px;border-radius:14px;border:1px solid #d2d2d7;color:#1d1d1f;font-weight:650;font-size:14.5px;text-decoration:none}
 .md-ghost:hover{background:#f5f5f7}

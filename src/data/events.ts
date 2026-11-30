@@ -12,6 +12,12 @@ export interface Event {
   organizers?: { name: string; url?: string }[];
   /** Extra words people search for, e.g. "nfsu ctf". */
   searchTerms?: string[];
+  /** Overrides for search results and link previews. */
+  seoTitle?: string;
+  seoDescription?: string;
+  ogImage?: string;
+  /** Questions and answers shown on the page and given to search engines (FAQPage). */
+  faq?: { q: string; a: string }[];
   /** Physical venue, if any (an online-only event has none). */
   venue?: string;
   venueCity?: string;
@@ -67,7 +73,19 @@ export const events: Event[] = [
     slug: 'beyond-the-earth',
     startDate: '2027-02',
     organizers: [{ name: 'CyberHx', url: 'https://cyberhx.com' }],
-    searchTerms: ['null origin beyond the earth', 'beyond the earth ctf', 'space ctf 2027', 'space security ctf', 'null origin ctf 2027', 'satellite hacking ctf'],
+    searchTerms: ['null origin beyond the earth', 'beyond the earth ctf', 'space ctf 2027', 'space security ctf', 'null origin ctf 2027', 'satellite hacking ctf',
+      'cyberhx space challenge 2027', 'international cybersecurity space challenge', 'free online ctf 2027', 'international ctf 2027', 'ctf for students 2027', 'satellite security ctf', 'ctf registration open'],
+    seoTitle: 'Beyond the Earth 2027: Free Space CTF, Registration Open | CyberHx',
+    seoDescription: 'Register free for Null Origin: Beyond the Earth 2027, the CyberHx International Cybersecurity Space Challenge. A 24-hour online CTF in February 2027 for teams of 1 to 4 from any country: satellites, ground stations, telemetry, web, crypto, forensics, OSINT and pwn. Every player gets a verified boarding pass.',
+    ogImage: '/events/beyond-the-earth-og.jpg',
+    faq: [
+      { q: 'Is Null Origin: Beyond the Earth free to play?', a: 'Yes. Registration and play are free for every team.' },
+      { q: 'When is Beyond the Earth 2027?', a: 'February 2027, as a 24-hour online CTF. The exact start time is emailed to registered team captains first.' },
+      { q: 'How many players can be in a team?', a: 'A team has 1 to 4 players. The captain can add teammates later, and can change players up to 2 times.' },
+      { q: 'Who can take part?', a: 'Students, professionals and security enthusiasts from any country. Each email can be in one team only.' },
+      { q: 'What kind of challenges are there?', a: 'A space systems track (satellite communication, ground stations, navigation and telemetry) alongside web, cryptography, digital forensics, OSINT and pwn.' },
+      { q: 'How do I register?', a: 'Open cyberhx.com/beyond-the-earth?registrationform, enter your team name, college or organisation, the captain and teammates, and submit. You get a confirmation email, a verified boarding pass and a referral link.' },
+    ],
     title: 'Null Origin: Beyond the Earth',
     subtitle: 'A 24-hour space security CTF, open to the world',
     description:

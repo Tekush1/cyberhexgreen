@@ -85,6 +85,8 @@ export default async function handler(_req: any, res: any) {
   // One page per CTF (/events/<slug>): searching an event's name should land on it.
   for (const e of events) {
     urls.push(`  <url><loc>${SITE}/events/${xmlEscape(e.slug)}</loc><lastmod>${today}</lastmod><changefreq>${e.status === 'completed' ? 'monthly' : 'daily'}</changefreq><priority>${e.status === 'completed' ? 0.7 : 0.9}</priority></url>`);
+    // Live referral leaderboard while registration is open (cyberhx.com/<event>/leaderboard).
+    if (e.slug === 'beyond-the-earth' && e.status !== 'completed') urls.push(`  <url><loc>${SITE}/${xmlEscape(e.slug)}/leaderboard</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>`);
   }
 
   // Writer pages (/blog/author/<slug>) for everyone with a published post.

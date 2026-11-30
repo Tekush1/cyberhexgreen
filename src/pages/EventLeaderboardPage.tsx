@@ -76,7 +76,7 @@ export default function EventLeaderboardPage() {
 
   return (
     <div style={{ background: C.bg, color: C.ink, minHeight: '100vh', fontFamily: "Inter, 'Archivo', system-ui, sans-serif" }}>
-      <Seo title={`Referral Leaderboard · ${event.title} | CyberHx`} description={`The students and faculty bringing teams to ${event.title}, and the universities with the most hackers.`} path={`/${eventSlug}/leaderboard`} />
+      <Seo title={`Referral Leaderboard · ${event.title} | CyberHx`} description={`The students and faculty bringing teams to ${event.title}, and the universities with the most hackers.`} path={`/${eventSlug}/leaderboard`} image={event.ogImage ? `https://cyberhx.com${event.ogImage}` : undefined} />
       <div style={{ maxWidth: 1200, margin: '0 auto', padding: '120px 20px 96px', display: 'flex', flexDirection: 'column', gap: 48 }}>
         <header style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 16 }}>
           <img src="/leaderboard/frame-gold.png" alt="" width={84} height={75} />

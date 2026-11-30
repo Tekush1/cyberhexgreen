@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Mail, QrCode, Trophy
 import { Seo } from '../features/seo/Seo';
 import { SubscribeForm } from '../components/shared/SubscribeForm';
 import { entryLabel, eventBySlug, events, hasCount, playersText, type Event } from '../data/events';
-import { absImage, eventBreadcrumb, eventDescription, eventJsonLd, eventKeywords, eventTitle } from '../data/eventSeo';
+import { eventBreadcrumb, eventDescription, eventFaqJsonLd, eventImage, eventJsonLd, eventKeywords, eventTitle } from '../data/eventSeo';
 import NotFoundPage from './NotFoundPage';
 import { REGISTRATION_EVENTS } from './EventRegistrationPage';
 import { CYBERHX_SOCIALS } from '../components/events/BoardingPass';
@@ -84,9 +84,9 @@ export default function EventDetailPage() {
       title={eventTitle(e)}
       description={eventDescription(e)}
       path={`/events/${e.slug}`}
-      image={absImage(e.image)}
+      image={eventImage(e)}
       keywords={eventKeywords(e)}
-      jsonLd={[eventJsonLd(e), eventBreadcrumb(e)]}
+      jsonLd={[eventJsonLd(e), eventBreadcrumb(e), ...(ownReg && eventFaqJsonLd(e) ? [eventFaqJsonLd(e)!] : [])]}
     />
   );
   // Beyond the Earth while registration is open: its own premium page.
@@ -98,7 +98,7 @@ export default function EventDetailPage() {
         title={eventTitle(e)}
         description={eventDescription(e)}
         path={`/events/${e.slug}`}
-        image={absImage(e.image)}
+        image={eventImage(e)}
         keywords={eventKeywords(e)}
         jsonLd={[eventJsonLd(e), eventBreadcrumb(e)]}
       />

@@ -86,6 +86,10 @@ export const Seo = ({ title, description, path, image, type = 'website', noindex
     // Replace any page-managed JSON-LD from a previous route.
     document.head.querySelectorAll(`script[${MANAGED_LD}]`).forEach((n) => n.remove());
     const blocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+    // A page with its own FAQ hides the site-wide FAQ from index.html (one FAQPage per page), and puts it back after.
+    const siteFaq = [...document.head.querySelectorAll(`script[type="application/ld+json"]:not([${MANAGED_LD}])`)].find((n) => /"@type":\s*"FAQPage"/.test(n.textContent || ''));
+    const ownFaq = blocks.some((b) => (b as { '@type'?: string })['@type'] === 'FAQPage');
+    if (siteFaq && ownFaq) siteFaq.setAttribute('type', 'text/plain');
     blocks.forEach((block) => {
       const s = document.createElement('script');
       s.type = 'application/ld+json';
@@ -96,6 +100,7 @@ export const Seo = ({ title, description, path, image, type = 'website', noindex
 
     return () => {
       document.head.querySelectorAll(`script[${MANAGED_LD}]`).forEach((n) => n.remove());
+      if (siteFaq && ownFaq) siteFaq.setAttribute('type', 'application/ld+json');
     };
   }, [title, description, path, image, type, noindex, keywords, jsonLd, lang]);
 

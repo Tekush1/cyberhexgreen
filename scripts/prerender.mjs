@@ -63,6 +63,8 @@ for (const route of routes) {
       for (const [k, v] of [['og:title', seo.title], ['og:description', seo.description], ['og:url', url], ['og:image', img], ['og:type', seo.type || 'website']]) page = setMeta(page, 'property', k, v);
       for (const [k, v] of [['twitter:title', seo.title], ['twitter:description', seo.description], ['twitter:image', img]]) page = setMeta(page, 'name', k, v);
       const ld = seo.jsonLd ? (Array.isArray(seo.jsonLd) ? seo.jsonLd : [seo.jsonLd]) : [];
+      // A page with its own FAQ drops the site-wide one from index.html (one FAQPage per page).
+      if (ld.some((b) => b && b['@type'] === 'FAQPage')) page = page.replace(/\s*<script type="application\/ld\+json">\s*\{\s*"@context": "https:\/\/schema.org",\s*"@type": "FAQPage"[\s\S]*?<\/script>/, '');
       if (ld.length) page = page.replace('</head>', ld.map((b) => `  <script type="application/ld+json" data-seo-jsonld="true">${JSON.stringify(b).replace(/</g, '\\u003c')}</script>`).join('\n') + '\n  </head>');
     }
     if (lang) {
