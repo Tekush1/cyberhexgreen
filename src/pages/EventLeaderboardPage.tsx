@@ -177,6 +177,48 @@ export default function EventLeaderboardPage() {
           </>
         )}
 
+        {loaded && (
+          <section aria-labelledby="world-h" style={{ marginTop: 32, display: 'flex', flexDirection: 'column', gap: 28 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 12 }}>
+              <p style={{ margin: 0, fontSize: 17, fontWeight: 600, color: C.green }}>Worldwide</p>
+              <h2 id="world-h" style={{ margin: 0, fontSize: 'clamp(38px, 5vw, 64px)', lineHeight: 1, fontWeight: 800, letterSpacing: '-0.04em' }}>Hackers from {COMMUNITY.countries} countries.</h2>
+              <p style={{ margin: 0, maxWidth: 660, fontSize: 'clamp(17px, 2vw, 20px)', lineHeight: 1.5, color: C.mute }}>Everyone who has played a CyberHx CTF so far, plus every team registering for {event.title}.</p>
+            </div>
+            <dl style={{ ...card, margin: 0, padding: '24px clamp(16px, 3vw, 32px)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 20 }}>
+              {[
+                [`${(COMMUNITY.hackers + live).toLocaleString('en-IN')}`, 'hackers'],
+                [String(COMMUNITY.countries), 'countries'],
+                [COMMUNITY.teams.toLocaleString('en-IN'), 'teams'],
+                [COMMUNITY.colleges.toLocaleString('en-IN'), 'colleges and companies'],
+              ].map(([n, l]) => (
+                <div key={l} style={{ display: 'flex', flexDirection: 'column-reverse' }}><dt style={{ fontSize: 14, color: C.mute }}>{l}</dt><dd style={{ margin: '0 0 2px', fontSize: 'clamp(32px, 4vw, 48px)', lineHeight: 1.05, fontWeight: 800, letterSpacing: '-0.04em' }}>{n}</dd></div>
+              ))}
+            </dl>
+            <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 250px), 1fr))', gap: 14 }}>
+              {COMMUNITY_COUNTRIES.slice(0, 12).map((c, i) => (
+                <li key={c.code} style={{ ...card, borderRadius: 22, padding: 18, display: 'flex', alignItems: 'center', gap: 14 }}>
+                  <img src={flagUrl(c.code)} alt="" width={44} height={30} loading="lazy" style={{ width: 44, height: 30, objectFit: 'cover', borderRadius: 5, boxShadow: '0 0 0 1px rgba(0,0,0,0.08)', flex: 'none' }} />
+                  <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                    <span style={{ fontSize: 16, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.name}</span>
+                    <span style={{ fontSize: 14, color: C.mute }}>{c.players.toLocaleString('en-IN')} hackers</span>
+                  </span>
+                  <span style={{ marginLeft: 'auto', fontSize: 13, fontWeight: 700, color: C.faint }}>#{i + 1}</span>
+                </li>
+              ))}
+            </ol>
+            <div style={{ ...card, padding: '22px clamp(16px, 3vw, 28px)' }}>
+              <p style={{ margin: '0 0 14px', fontSize: 16, fontWeight: 700 }}>And {COMMUNITY_COUNTRIES.length - 12} more countries</p>
+              <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {COMMUNITY_COUNTRIES.slice(12).map((c) => (
+                  <li key={c.code} title={`${c.name}: ${c.players} hackers`} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 12px', borderRadius: 999, background: '#f5f5f7', fontSize: 14 }}>
+                    <img src={flagUrl(c.code)} alt="" width={20} height={14} loading="lazy" style={{ width: 20, height: 14, objectFit: 'cover', borderRadius: 3, boxShadow: '0 0 0 1px rgba(0,0,0,0.08)' }} />{c.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
+
         {loaded && unis.length >= 3 && (
           <section aria-labelledby="unis-h" style={{ marginTop: 32, display: 'flex', flexDirection: 'column', gap: 28 }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 12 }}>
@@ -184,16 +226,6 @@ export default function EventLeaderboardPage() {
               <h2 id="unis-h" style={{ margin: 0, fontSize: 'clamp(38px, 5vw, 64px)', lineHeight: 1, fontWeight: 800, letterSpacing: '-0.04em' }}>Where the hackers are.</h2>
               <p style={{ margin: 0, maxWidth: 660, fontSize: 'clamp(17px, 2vw, 20px)', lineHeight: 1.5, color: C.mute }}>Universities ranked by their players across CyberHx CTFs, including everyone registered for {event.title}.</p>
             </div>
-            <dl style={{ ...card, margin: 0, padding: '24px clamp(16px, 3vw, 32px)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 20 }}>
-              {[
-                [(COMMUNITY.hackers + live).toLocaleString('en-IN'), 'hackers'],
-                [COMMUNITY.teams.toLocaleString('en-IN'), 'teams'],
-                [COMMUNITY.colleges.toLocaleString('en-IN'), 'colleges'],
-                [String(COMMUNITY.countries), 'countries'],
-              ].map(([n, l]) => (
-                <div key={l} style={{ display: 'flex', flexDirection: 'column-reverse' }}><dt style={{ fontSize: 14, color: C.mute }}>{l}</dt><dd style={{ margin: '0 0 2px', fontSize: 'clamp(32px, 4vw, 44px)', lineHeight: 1.05, fontWeight: 800, letterSpacing: '-0.04em' }}>{n}</dd></div>
-              ))}
-            </dl>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 24 }}>
               {unis.slice(0, 3).map((u, i) => (
                 <div key={u.id} style={{ ...card, padding: 32, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -230,17 +262,6 @@ export default function EventLeaderboardPage() {
                 </table>
               </div>
             )}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <p style={{ margin: 0, fontSize: 20, fontWeight: 700, letterSpacing: '-0.01em' }}>Teams by country</p>
-              <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-                {COMMUNITY_COUNTRIES.map((c) => (
-                  <li key={c.code} style={{ ...card, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px', borderRadius: 999 }}>
-                    <Flag code={c.code} w={22} /><span style={{ fontSize: 15, fontWeight: 600 }}>{c.name}</span><span style={{ fontSize: 15, color: C.mute, fontVariantNumeric: 'tabular-nums' }}>{c.teams}</span>
-                  </li>
-                ))}
-                <li style={{ display: 'flex', alignItems: 'center', padding: '10px 6px', fontSize: 15, color: C.mute }}>and {COMMUNITY.countries - COMMUNITY_COUNTRIES.length} more</li>
-              </ul>
-            </div>
           </section>
         )}
 
