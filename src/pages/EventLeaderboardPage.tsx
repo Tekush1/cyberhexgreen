@@ -6,17 +6,27 @@ import { countryName, flagUrl } from '../data/countries';
 import { Seo } from '../features/seo/Seo';
 import NotFoundPage from './NotFoundPage';
 import { countryCode } from '../components/events/BoardingPass';
+import { COMMUNITY, COMMUNITY_COLLEGES, COMMUNITY_COUNTRIES } from '../data/communityStats';
 
 /* cyberhx.com/<event>/leaderboard — the referral honour roll (design C, "Minimal").
    Worked out live from registrations (public.leaderboard_auto, supabase/leaderboard_auto.sql), plus any rows
    added by hand in Admin -> Leaderboard (tables leaderboard_people, leaderboard_unis); a hand-added row wins
-   when the name matches. Universities from registrations are switched on with AUTO_UNIS.
+   when the name matches.
    Colours are inline on purpose: this page keeps its own light look in both site themes. */
 
 export const LEADERBOARD_EVENTS = ['beyond-the-earth'];
-/** Fill "Where the hackers are" from registered teams' colleges (off until the design is approved). */
-const AUTO_UNIS = false;
 const key = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
+
+/* "Where the hackers are": past CyberHx CTF players (src/data/communityStats.ts) + live registrations + hand-added rows,
+   summed per university. Clean-up: our own test entries and "Other"-type answers are left out, and campuses
+   ("National Forensic Sciences University, Chennai") count towards their university. */
+const MULTI_CAMPUS = ['indian institute of technology', 'indian institute of information technology', 'national institute of technology', 'amity university', 'amrita vishwa vidyapeetham', 'vellore institute of technology', 'symbiosis institute of technology', 'manipal institute of technology', 'birla institute of technology'];
+const NOT_A_COLLEGE = /^(|-+|na|n\/a|nan|nil|none|no|other.*|self|independent|individual|freelancer?|student|home|college|university|school|unemployed|cyberhx|cyber ?hx.*)$/i;
+const uniClean = (raw: string) => {
+  const parts = raw.replace(/\s+/g, ' ').trim().split(',').map((x) => x.replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim().replace(/^[ .-]+|[ .-]+$/g, ''));
+  return MULTI_CAMPUS.includes(parts[0].toLowerCase()) && parts[1] ? `${parts[0]}, ${parts[1]}` : parts[0];
+};
+const uniKey = (raw: string) => uniClean(raw).toLowerCase().replace(/[^a-z0-9]/g, '').replace('forensicsciences', 'forensicscience');
 
 type Person = { id: string; kind: 'student' | 'faculty'; name: string; institution: string; country: string; all_time: number; this_week: number };
 type Uni = { id: string; name: string; country: string; hackers: number; teams: number };
@@ -53,6 +63,7 @@ export default function EventLeaderboardPage() {
   const [people, setPeople] = useState<Person[]>([]);
   const [unis, setUnis] = useState<Uni[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [live, setLive] = useState(0);
   const [kind, setKind] = useState<'student' | 'faculty'>('student');
   const [period, setPeriod] = useState<'week' | 'all'>('all');
 
@@ -68,11 +79,20 @@ export default function EventLeaderboardPage() {
       const auto = (a.data || {}) as { people?: Person[]; unis?: Uni[] };
       // Live rows store country names; the page uses ISO codes for flags.
       const autoP = (auto.people || []).map((x) => ({ ...x, country: countryCode(x.country) || x.country }));
-      const autoU = AUTO_UNIS ? (auto.unis || []).map((x) => ({ ...x, country: countryCode(x.country) || x.country })) : [];
+      const autoU = (auto.unis || []).map((x) => ({ ...x, country: countryCode(x.country) || x.country }));
       const takenP = new Set(manualP.map((x) => `${x.kind}:${key(x.name)}`));
-      const takenU = new Set(manualU.map((x) => key(x.name)));
       setPeople([...manualP, ...autoP.filter((x) => !takenP.has(`${x.kind}:${key(x.name)}`))]);
-      setUnis([...manualU, ...autoU.filter((x) => !takenU.has(key(x.name)))].sort((a, b) => b.hackers - a.hackers || b.teams - a.teams));
+      // Sum past players, live registrations and hand-added rows per university.
+      const byUni = new Map<string, Uni>();
+      const add = (u: { name: string; country: string; hackers: number; teams: number }) => {
+        if (NOT_A_COLLEGE.test(uniClean(u.name)) || uniClean(u.name).length < 3) return;
+        const k = uniKey(u.name);
+        const was = byUni.get(k);
+        if (was) { was.hackers += u.hackers; was.teams += u.teams; } else byUni.set(k, { id: k, name: uniClean(u.name), country: u.country || 'IN', hackers: u.hackers, teams: u.teams });
+      };
+      [...COMMUNITY_COLLEGES, ...manualU, ...autoU].forEach(add);
+      setLive(autoU.reduce((n, u) => n + u.hackers, 0));
+      setUnis([...byUni.values()].sort((a, b) => b.hackers - a.hackers || b.teams - a.teams).slice(0, 20));
       setLoaded(true);
     });
   }, [eventSlug]);
@@ -157,13 +177,23 @@ export default function EventLeaderboardPage() {
           </>
         )}
 
-        {loaded && unis.length > 0 && (
+        {loaded && unis.length >= 3 && (
           <section aria-labelledby="unis-h" style={{ marginTop: 32, display: 'flex', flexDirection: 'column', gap: 28 }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 12 }}>
               <p style={{ margin: 0, fontSize: 17, fontWeight: 600, color: C.green }}>Institutions</p>
               <h2 id="unis-h" style={{ margin: 0, fontSize: 'clamp(38px, 5vw, 64px)', lineHeight: 1, fontWeight: 800, letterSpacing: '-0.04em' }}>Where the hackers are.</h2>
-              <p style={{ margin: 0, maxWidth: 620, fontSize: 'clamp(17px, 2vw, 20px)', lineHeight: 1.5, color: C.mute }}>Universities ranked by the number of their students registered to compete in {event.title}.</p>
+              <p style={{ margin: 0, maxWidth: 660, fontSize: 'clamp(17px, 2vw, 20px)', lineHeight: 1.5, color: C.mute }}>Universities ranked by their players across CyberHx CTFs, including everyone registered for {event.title}.</p>
             </div>
+            <dl style={{ ...card, margin: 0, padding: '24px clamp(16px, 3vw, 32px)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 20 }}>
+              {[
+                [(COMMUNITY.hackers + live).toLocaleString('en-IN'), 'hackers'],
+                [COMMUNITY.teams.toLocaleString('en-IN'), 'teams'],
+                [COMMUNITY.colleges.toLocaleString('en-IN'), 'colleges'],
+                [String(COMMUNITY.countries), 'countries'],
+              ].map(([n, l]) => (
+                <div key={l} style={{ display: 'flex', flexDirection: 'column-reverse' }}><dt style={{ fontSize: 14, color: C.mute }}>{l}</dt><dd style={{ margin: '0 0 2px', fontSize: 'clamp(32px, 4vw, 44px)', lineHeight: 1.05, fontWeight: 800, letterSpacing: '-0.04em' }}>{n}</dd></div>
+              ))}
+            </dl>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 24 }}>
               {unis.slice(0, 3).map((u, i) => (
                 <div key={u.id} style={{ ...card, padding: 32, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -200,6 +230,17 @@ export default function EventLeaderboardPage() {
                 </table>
               </div>
             )}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <p style={{ margin: 0, fontSize: 20, fontWeight: 700, letterSpacing: '-0.01em' }}>Teams by country</p>
+              <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                {COMMUNITY_COUNTRIES.map((c) => (
+                  <li key={c.code} style={{ ...card, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px', borderRadius: 999 }}>
+                    <Flag code={c.code} w={22} /><span style={{ fontSize: 15, fontWeight: 600 }}>{c.name}</span><span style={{ fontSize: 15, color: C.mute, fontVariantNumeric: 'tabular-nums' }}>{c.teams}</span>
+                  </li>
+                ))}
+                <li style={{ display: 'flex', alignItems: 'center', padding: '10px 6px', fontSize: 15, color: C.mute }}>and {COMMUNITY.countries - COMMUNITY_COUNTRIES.length} more</li>
+              </ul>
+            </div>
           </section>
         )}
 
