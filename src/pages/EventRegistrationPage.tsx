@@ -5,6 +5,8 @@ import { supabase } from '../lib/supabase';
 import { eventBySlug } from '../data/events';
 import { Seo } from '../features/seo/Seo';
 import NotFoundPage from './NotFoundPage';
+import { COUNTRIES as WORLD } from '../data/countries';
+import { BoardingPassModal } from '../components/events/BoardingPass';
 
 /* cyberhx.com/<event>?registrationform  (optionally &ref=CODE)
    Team registration with referral codes. The database (supabase/event_registrations.sql)
@@ -14,7 +16,6 @@ import NotFoundPage from './NotFoundPage';
 export const REGISTRATION_EVENTS = ['beyond-the-earth'];
 
 const SITE = 'https://cyberhx.com';
-const COUNTRIES = ['India', 'Bangladesh', 'Nepal', 'Sri Lanka', 'Pakistan', 'United Arab Emirates', 'Saudi Arabia', 'Singapore', 'Malaysia', 'Indonesia', 'Philippines', 'Vietnam', 'Japan', 'South Korea', 'Australia', 'United Kingdom', 'Germany', 'France', 'Netherlands', 'Italy', 'Spain', 'Poland', 'Romania', 'Turkey', 'Egypt', 'Nigeria', 'Kenya', 'South Africa', 'United States', 'Canada', 'Brazil', 'Mexico', 'Other'];
 
 /** A random id for this browser, so the database can allow one registration per browser every 5 minutes. */
 const deviceId = () => {
@@ -37,7 +38,8 @@ export const EventSlugRoute = () => {
 };
 
 type Member = { name: string; email: string };
-type Done = { team: string; code: string };
+type Done = { team: string; code: string; name: string; country: string; players: string[] };
+const COUNTRIES = [...WORLD.map((c) => c.name), 'Other'];
 
 const EventRegistrationPage = ({ slug }: { slug: string }) => {
   const event = eventBySlug(slug)!;
@@ -79,7 +81,7 @@ const EventRegistrationPage = ({ slug }: { slug: string }) => {
     setBusy(false);
     const row = Array.isArray(data) ? data[0] : null;
     if (err || !row) { setError(err?.message || 'Something went wrong. Please try again.'); return; }
-    setDone({ team: row.team_name, code: row.referral_code });
+    setDone({ team: row.team_name, code: row.referral_code, name: form.name.trim(), country: form.country, players: members.map((m) => m.name.trim()).filter(Boolean) });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -94,7 +96,7 @@ const EventRegistrationPage = ({ slug }: { slug: string }) => {
     <div className="rg">
       <style>{CSS}</style>
       <Seo title={`Register · ${event.title} | CyberHx`} description={`Register your team for ${event.title}: ${event.subtitle}.`} path={`/events/${slug}`} noindex />
-      {done ? <Success slug={slug} eventTitle={event.title} done={done} /> : (
+      {done ? <Success slug={slug} eventTitle={event.title} date={event.date} done={done} /> : (
         <section className="rg-wrap rg-grid">
           <aside className="rg-side">
             <div className="rg-ticket">
@@ -202,8 +204,10 @@ const WA = 'M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2
 const LI = 'M20.4 2H3.6C2.7 2 2 2.7 2 3.6v16.8c0 .9.7 1.6 1.6 1.6h16.8c.9 0 1.6-.7 1.6-1.6V3.6c0-.9-.7-1.6-1.6-1.6ZM8 19H5V9.5h3V19ZM6.5 8.2a1.7 1.7 0 1 1 0-3.5 1.7 1.7 0 0 1 0 3.5ZM19 19h-3v-4.6c0-1.1 0-2.5-1.5-2.5S12.7 13 12.7 14.3V19h-3V9.5h2.8v1.3h.1c.4-.7 1.4-1.5 2.8-1.5 3 0 3.6 2 3.6 4.6V19Z';
 const XX = 'M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z';
 
-const Success = ({ slug, eventTitle, done }: { slug: string; eventTitle: string; done: Done }) => {
+const Success = ({ slug, eventTitle, date, done }: { slug: string; eventTitle: string; date: string; done: Done }) => {
   const link = refLink(slug, done.code);
+  const [pass, setPass] = useState(true);
+  const passInfo = useMemo(() => ({ slug, team: done.team, code: done.code, name: done.name, country: done.country, players: done.players, date }), [slug, done, date]);
   const [copied, setCopied] = useState(false);
   const [stats, setStats] = useState<{ opens: number; teams: number } | null>(null);
   useEffect(() => {
@@ -233,6 +237,13 @@ const Success = ({ slug, eventTitle, done }: { slug: string; eventTitle: string;
       <p className="rg-pill"><span className="rg-dot" />You're in · {eventTitle}</p>
       <h1 className="rg-h1 center">{done.team} is registered.</h1>
       <p className="rg-sub center">We've emailed a confirmation to the captain, and we'll send the start time and login details before the CTF.</p>
+
+      {pass && <BoardingPassModal info={passInfo} onClose={() => setPass(false)} />}
+      <button type="button" className="rg-passcta" onClick={() => setPass(true)}>
+        <img src="/events/bte-pass-template.jpg" alt="" width={72} height={72} />
+        <span><b>Your mission boarding pass</b><small>Verified with a QR code. Save it and post it with #cyberhx</small></span>
+        <ArrowRight size={18} aria-hidden />
+      </button>
 
       <div className="rg-card rg-share">
         <div className="rg-share-head">
@@ -380,6 +391,12 @@ const CSS = `
 .rg-lb:hover{background:#ececf0}
 @media(min-width:640px){.rg-stats{grid-template-columns:auto auto 1fr}.rg-lb{grid-column:auto;margin:0;justify-self:end;padding:0 18px}}
 .rg-back{margin-top:22px}
+.rg-passcta{margin-top:30px;width:100%;display:flex;align-items:center;gap:16px;text-align:left;padding:14px 18px 14px 14px;border-radius:22px;border:0;cursor:pointer;color:#fff;font:inherit;
+  background:linear-gradient(160deg,#1c1f26,#0b0c0f);box-shadow:0 20px 40px -24px rgba(0,0,0,.6);transition:transform .15s}
+.rg-passcta:hover{transform:translateY(-2px)}
+.rg-passcta img{width:72px;height:72px;border-radius:14px;object-fit:cover;object-position:50% 62%;flex:none;background:#fff}
+.rg-passcta span{flex:1;display:flex;flex-direction:column;gap:3px}.rg-passcta b{font-size:17px;letter-spacing:-.01em}.rg-passcta small{font-size:13.5px;color:#a1a1a6}
+.rg-share{margin-top:16px!important}
 `;
 
 export default EventSlugRoute;

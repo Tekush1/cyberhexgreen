@@ -1,0 +1,227 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import QRCode from 'qrcode';
+import { Check, Copy, Download, Loader2, Share2, X } from 'lucide-react';
+import { COUNTRIES, flagUrl } from '../../data/countries';
+import { alpha3 } from '../../data/alpha3';
+
+/* The personal "Mission Boarding Pass" shown right after a team registers.
+   Drawn on a canvas over /events/bte-pass-template.jpg (1254 x 1254) so people can save it and post it.
+   The QR opens cyberhx.com/<event>/verify, which checks the pass against the database (supabase/boarding_pass.sql). */
+
+const SITE = 'https://cyberhx.com';
+export const PASS_TAGS = ['cyberhx', 'nulloriginctf', 'beyondtheearth', 'cyberhxspacechallenge2027'];
+const FONT = 'Archivo, Inter, system-ui, sans-serif';
+
+export type PassInfo = { slug: string; team: string; code: string; name: string; country: string; players: string[]; date: string };
+
+export const countryCode = (name: string) => COUNTRIES.find((c) => c.name.toLowerCase() === (name || '').trim().toLowerCase())?.code || '';
+export const missionId = (country: string, code: string) => `BTE27-${alpha3(countryCode(country)) || 'INT'}-${code}`;
+export const verifyUrl = (slug: string, id: string, name: string) => `${SITE}/${slug}/verify?id=${encodeURIComponent(id)}&n=${encodeURIComponent(name)}`;
+export const refUrl = (slug: string, code: string) => `${SITE}/${slug}?registrationform&ref=${encodeURIComponent(code)}`;
+
+export const passCaption = (team: string, link: string) =>
+  `I'm on board for Null Origin: Beyond the Earth 2027 🚀\n`
+  + `CyberHx's International Cybersecurity Space Challenge. ${team} is registered, and this is my mission boarding pass.\n\n`
+  + `Register your team with my link 👇\n${link}\n\n`
+  + PASS_TAGS.map((t) => `#${t}`).join(' ');
+
+const loadImg = (src: string) => new Promise<HTMLImageElement>((res, rej) => {
+  const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = rej; i.src = src;
+});
+
+/** Text with letter spacing, left-aligned or centred. */
+const spaced = (ctx: CanvasRenderingContext2D, text: string, x: number, y: number, gap: number, center = false) => {
+  const widths = [...text].map((ch) => ctx.measureText(ch).width);
+  const total = widths.reduce((a, b) => a + b, 0) + gap * (text.length - 1);
+  let cx = center ? x - total / 2 : x;
+  [...text].forEach((ch, i) => { ctx.fillText(ch, cx, y); cx += widths[i] + gap; });
+};
+/** Largest font size (<= max) at which text fits in width. */
+const fit = (ctx: CanvasRenderingContext2D, text: string, weight: number, max: number, width: number) => {
+  let s = max;
+  for (; s > 12; s--) { ctx.font = `${weight} ${s}px ${FONT}`; if (ctx.measureText(text).width <= width) break; }
+  return s;
+};
+
+export async function drawPass(canvas: HTMLCanvasElement, p: PassInfo) {
+  const W = 1254;
+  canvas.width = W; canvas.height = W;
+  const ctx = canvas.getContext('2d')!;
+  try { await Promise.all([document.fonts.load(`800 40px Archivo`), document.fonts.load(`700 20px Archivo`)]); } catch { /* system font */ }
+  const id = missionId(p.country, p.code);
+  const iso2 = countryCode(p.country);
+  const [bg, qr, flag] = await Promise.all([
+    loadImg('/events/bte-pass-template.jpg'),
+    QRCode.toDataURL(verifyUrl(p.slug, id, p.name), { margin: 0, width: 340, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff' } }).then(loadImg),
+    flagUrl(iso2) ? loadImg(flagUrl(iso2)).catch(() => null) : Promise.resolve(null),
+  ]);
+  ctx.drawImage(bg, 0, 0, W, W);
+  ctx.fillStyle = '#000'; ctx.textBaseline = 'alphabetic';
+
+  // Origin: IND + flag, country name under it
+  const a3 = alpha3(iso2) || 'INT';
+  ctx.font = `800 66px ${FONT}`;
+  ctx.fillText(a3, 126, 743);
+  const aw = ctx.measureText(a3).width;
+  if (flag) {
+    const fx = 126 + aw + 12, fh = 44, fw = 66;
+    ctx.save(); ctx.beginPath(); ctx.roundRect(fx, 699, fw, fh, 5); ctx.clip(); ctx.drawImage(flag, fx, 699, fw, fh); ctx.restore();
+  }
+  const cname = (p.country || 'International').toUpperCase();
+  ctx.font = `700 ${fit(ctx, cname, 700, 18, 190)}px ${FONT}`;
+  spaced(ctx, cname, 128, 776, cname.length > 10 ? 2 : 5);
+
+  // Flight / name / team / date
+  const val = (text: string, x: number, width: number) => {
+    const t = text.toUpperCase();
+    ctx.font = `800 ${fit(ctx, t, 800, 23, width)}px ${FONT}`;
+    ctx.fillText(t, x, 870, width);
+  };
+  val('HX-0027', 121, 115);
+  val(p.name, 274, 196);
+  val(p.team, 512, 126);
+  val(p.date, 676, 196);
+
+  // QR + mission id
+  ctx.drawImage(qr, 966, 648, 156, 156);
+  ctx.beginPath(); ctx.roundRect(925, 843, 244, 44, 22); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = `800 ${fit(ctx, id, 800, 21, 212)}px ${FONT}`;
+  ctx.textAlign = 'center'; ctx.fillText(id, 1047, 873); ctx.textAlign = 'left';
+}
+
+const toBlob = (c: HTMLCanvasElement) => new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'));
+
+export const BoardingPassModal = ({ info, onClose }: { info: PassInfo; onClose: () => void }) => {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [name, setName] = useState(info.name);
+  const [src, setSrc] = useState('');
+  const [busy, setBusy] = useState(true);
+  const [toast, setToast] = useState('');
+  const link = refUrl(info.slug, info.code);
+  const caption = useMemo(() => passCaption(info.team, link), [info.team, link]);
+  const players = useMemo(() => [...new Set([info.name, ...info.players].map((s) => s.trim()).filter(Boolean))], [info.name, info.players]);
+  const file = `${info.team.replace(/[^\w-]+/g, '-')}-boarding-pass.png`;
+
+  useEffect(() => {
+    let live = true;
+    setBusy(true);
+    const c = canvas.current!;
+    drawPass(c, { ...info, name }).then(() => { if (live) { setSrc(c.toDataURL('image/png')); setBusy(false); } }).catch(() => setBusy(false));
+    return () => { live = false; };
+  }, [info, name]);
+
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', k);
+    const o = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', k); document.body.style.overflow = o; };
+  }, [onClose]);
+
+  const flash = (m: string) => { setToast(m); window.setTimeout(() => setToast(''), 2600); };
+  const copyCaption = async (msg = 'Caption copied') => { try { await navigator.clipboard.writeText(caption); flash(msg); } catch { /* blocked */ } };
+  const download = () => { const a = document.createElement('a'); a.href = src; a.download = file; a.click(); };
+  const share = async () => {
+    const blob = canvas.current && await toBlob(canvas.current);
+    const f = blob ? new File([blob], file, { type: 'image/png' }) : null;
+    await copyCaption('Caption copied. Paste it when you post.');
+    if (f && navigator.canShare?.({ files: [f] })) {
+      try { await navigator.share({ files: [f], text: caption }); return; } catch { return; }
+    }
+    download();
+  };
+  const instagram = async () => {
+    const blob = canvas.current && await toBlob(canvas.current);
+    const f = blob ? new File([blob], file, { type: 'image/png' }) : null;
+    await copyCaption('Caption copied. Pick Instagram and paste it.');
+    if (f && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch { /* closed */ } return; }
+    download(); flash('Pass saved and caption copied. Post it on Instagram.');
+  };
+  const xText = `I'm on board for Null Origin: Beyond the Earth 2027 🚀 CyberHx's International Cybersecurity Space Challenge. Register your team with my link:`;
+  const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(xText)}&url=${encodeURIComponent(link)}&hashtags=${PASS_TAGS.join(',')}`;
+  const liUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`;
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(caption)}`;
+  const withPass = (url: string) => () => { download(); copyCaption('Pass saved. Attach it to your post.'); window.open(url, '_blank', 'noopener'); };
+
+  return (
+    <div className="bp-scrim" role="dialog" aria-modal="true" aria-label="Your mission boarding pass" onClick={onClose}>
+      <style>{CSS}</style>
+      <div className="bp-sheet" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="bp-close" onClick={onClose} aria-label="Close"><X size={18} /></button>
+        <div className="bp-art">
+          <canvas ref={canvas} hidden />
+          {src ? <img src={src} alt={`Mission boarding pass for ${name}, team ${info.team}`} /> : <div className="bp-ph"><Loader2 size={26} className="animate-spin" aria-hidden /></div>}
+          {busy && src && <div className="bp-redraw"><Loader2 size={20} className="animate-spin" aria-hidden /></div>}
+        </div>
+        <div className="bp-side">
+          <p className="bp-eyebrow">Mission boarding pass</p>
+          <h2>You're cleared for launch.</h2>
+          <p className="bp-lead">This is your pass for Null Origin: Beyond the Earth 2027. Its QR code proves you're registered. Post it and bring your friends in with your link.</p>
+
+          {players.length > 1 && (
+            <label className="bp-field">Name on the pass
+              <select value={name} onChange={(e) => setName(e.target.value)}>{players.map((p) => <option key={p}>{p}</option>)}</select>
+            </label>
+          )}
+
+          <div className="bp-primary">
+            <button type="button" className="bp-btn dark" onClick={share} disabled={!src}><Share2 size={17} aria-hidden />Share pass</button>
+            <button type="button" className="bp-btn" onClick={download} disabled={!src}><Download size={17} aria-hidden />Download</button>
+          </div>
+
+          <div className="bp-socials">
+            <button type="button" onClick={instagram} disabled={!src}><svg viewBox="0 0 24 24" aria-hidden><path fill="currentColor" d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2Zm0 4.9a4.9 4.9 0 1 0 0 9.8 4.9 4.9 0 0 0 0-9.8Zm0 8.1a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4Zm5.1-9.4a1.1 1.1 0 1 0 0 2.3 1.1 1.1 0 0 0 0-2.3Z" /></svg>Instagram</button>
+            <button type="button" onClick={withPass(xUrl)} disabled={!src}><svg viewBox="0 0 24 24" aria-hidden><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z" /></svg>X</button>
+            <button type="button" onClick={withPass(liUrl)} disabled={!src}><svg viewBox="0 0 24 24" aria-hidden><path fill="currentColor" d="M20.4 2H3.6C2.7 2 2 2.7 2 3.6v16.8c0 .9.7 1.6 1.6 1.6h16.8c.9 0 1.6-.7 1.6-1.6V3.6c0-.9-.7-1.6-1.6-1.6ZM8 19H5V9.5h3V19ZM6.5 8.2a1.7 1.7 0 1 1 0-3.5 1.7 1.7 0 0 1 0 3.5ZM19 19h-3v-4.6c0-1.1 0-2.5-1.5-2.5S12.7 13 12.7 14.3V19h-3V9.5h2.8v1.3h.1c.4-.7 1.4-1.5 2.8-1.5 3 0 3.6 2 3.6 4.6V19Z" /></svg>LinkedIn</button>
+            <a href={waUrl} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .3-3.3-.7-2.8-1.2-4.5-4.1-4.7-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.4Z" /></svg>WhatsApp</a>
+          </div>
+
+          <div className="bp-cap">
+            <div className="bp-cap-head"><span>Caption</span><button type="button" onClick={() => copyCaption()}><Copy size={14} aria-hidden />Copy</button></div>
+            <p>{caption}</p>
+          </div>
+          <p className="bp-fine">On a phone, “Share pass” opens Instagram, X and WhatsApp with the image attached. The caption is copied for you to paste.</p>
+        </div>
+        {toast && <div className="bp-toast" role="status"><Check size={15} aria-hidden />{toast}</div>}
+      </div>
+    </div>
+  );
+};
+
+const CSS = `
+.bp-scrim{position:fixed;inset:0;z-index:100;background:rgba(10,10,12,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:16px;
+  font-family:Inter,'Archivo',system-ui,sans-serif;color:#1d1d1f;animation:bpIn .25s ease}
+@keyframes bpIn{from{opacity:0}to{opacity:1}}
+@keyframes bpUp{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.bp-sheet{position:relative;width:100%;max-width:1060px;max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:28px;display:grid;
+  box-shadow:0 40px 100px -30px rgba(0,0,0,.5);animation:bpUp .35s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:900px){.bp-sheet{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.bp-close{position:absolute;right:14px;top:14px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.12);display:grid;place-items:center;cursor:pointer;color:#1d1d1f}
+.bp-art{position:relative;background:#f5f5f7;padding:18px}
+@media(min-width:900px){.bp-art{padding:28px;display:flex;align-items:center}}
+.bp-art img{display:block;width:100%;height:auto;border-radius:16px;box-shadow:0 24px 50px -24px rgba(0,0,0,.35)}
+.bp-ph{aspect-ratio:1;display:grid;place-items:center;color:#86868b;width:100%}
+.bp-redraw{position:absolute;inset:0;display:grid;place-items:center;color:#1d1d1f;background:rgba(245,245,247,.4)}
+.bp-side{padding:26px 22px 24px;display:flex;flex-direction:column;gap:16px;min-width:0}
+@media(min-width:900px){.bp-side{padding:40px 34px 30px}}
+.bp-eyebrow{margin:0;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#86868b}
+.bp-side h2{margin:-6px 0 0;font-size:32px;line-height:1.05;letter-spacing:-.04em;font-weight:800}
+.bp-lead{margin:0;font-size:15px;line-height:1.55;color:#6e6e73}
+.bp-field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#3a3a3c}
+.bp-field select{height:46px;border-radius:12px;border:1px solid #e5e5ea;background:#f5f5f7;padding:0 12px;font:inherit;font-size:15px;color:#1d1d1f}
+.bp-primary{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
+.bp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:14px;border:1px solid #d2d2d7;background:#fff;font:inherit;font-size:15.5px;font-weight:700;color:#1d1d1f;cursor:pointer;transition:transform .12s}
+.bp-btn.dark{border:0;color:#fff;background:linear-gradient(180deg,#24282f,#111317);box-shadow:0 12px 24px -12px rgba(17,19,23,.6)}
+.bp-btn:hover{transform:translateY(-1px)}.bp-btn:disabled{opacity:.5;transform:none}
+.bp-socials{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bp-socials button,.bp-socials a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:14px;border:1px solid #ececf0;background:#fff;font:inherit;font-size:12.5px;font-weight:600;color:#1d1d1f;text-decoration:none;cursor:pointer}
+.bp-socials button:hover,.bp-socials a:hover{background:#f5f5f7}
+.bp-socials svg{width:22px;height:22px}
+.bp-cap{border-radius:16px;background:#f5f5f7;padding:14px 16px}
+.bp-cap-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.bp-cap-head span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#86868b}
+.bp-cap-head button{display:inline-flex;align-items:center;gap:5px;border:0;background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:650;color:#1d1d1f;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.bp-cap p{margin:0;white-space:pre-wrap;font-size:13.5px;line-height:1.5;color:#3a3a3c;word-break:break-word}
+.bp-fine{margin:0;font-size:12.5px;color:#86868b;line-height:1.5}
+.bp-toast{position:sticky;bottom:14px;grid-column:1/-1;justify-self:center;display:inline-flex;align-items:center;gap:7px;background:#1d1d1f;color:#fff;border-radius:999px;padding:10px 16px;font-size:13.5px;font-weight:600;margin:0 0 14px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+`;

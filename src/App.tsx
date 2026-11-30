@@ -38,6 +38,7 @@ const HallOfFamePage = lazy(retryImport(() => import('./pages/HallOfFamePage')))
 const PrivacyPolicyPage = lazy(retryImport(() => import('./pages/PrivacyPolicyPage')));
 const TermsOfServicePage = lazy(retryImport(() => import('./pages/TermsOfServicePage')));
 const EventLeaderboardPage = lazy(retryImport(() => import('./pages/EventLeaderboardPage')));
+const PassVerifyPage = lazy(retryImport(() => import('./pages/PassVerifyPage')));
 const EventSlugRoute = lazy(retryImport(() => import('./pages/EventRegistrationPage')));
 const NotFoundPage = lazy(retryImport(() => import('./pages/NotFoundPage')));
 const CollaborationsPage = lazy(retryImport(() => import('./pages/CollaborationsPage')));
@@ -147,6 +148,7 @@ export function AppShell() {
               {/* cyberhx.com/<event>?registrationform — any other single-segment URL that is not an event is a 404 */}
               <Route path="/:eventSlug" element={<EventSlugRoute />} />
               <Route path="/:eventSlug/leaderboard" element={<EventLeaderboardPage />} />
+              <Route path="/:eventSlug/verify" element={<PassVerifyPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
