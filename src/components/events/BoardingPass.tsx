@@ -60,7 +60,9 @@ export async function drawPass(canvas: HTMLCanvasElement, p: PassInfo) {
 
   // Origin: IND + flag, country name under it
   const a3 = alpha3(iso2) || 'INT';
-  ctx.font = `800 66px ${FONT}`;
+  // Code + flag must end before the flight path (x ~ 355): shrink the code for wide ones like "BEN".
+  let cs = 66;
+  for (; cs > 40; cs--) { ctx.font = `800 ${cs}px ${FONT}`; if (126 + ctx.measureText(a3).width + 12 + 66 <= 350) break; }
   ctx.fillText(a3, 126, 743);
   const aw = ctx.measureText(a3).width;
   if (flag) {
