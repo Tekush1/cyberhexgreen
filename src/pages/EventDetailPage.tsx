@@ -8,6 +8,7 @@ import { absImage, eventBreadcrumb, eventDescription, eventJsonLd, eventKeywords
 import NotFoundPage from './NotFoundPage';
 import { REGISTRATION_EVENTS } from './EventRegistrationPage';
 import { CYBERHX_SOCIALS } from '../components/events/BoardingPass';
+import { MissionDetail } from '../components/events/MissionDetail';
 import { postsForEvent, type PostCard as Card } from '../features/blog/api';
 import { PostCard } from '../features/blog/PostCard';
 
@@ -77,6 +78,19 @@ export default function EventDetailPage() {
     { label: 'Where', value: e.location },
     ownReg && { label: 'Team size', value: '1 to 4 players' },
   ].filter(Boolean) as { label: string; value: string }[];
+
+  const seo = (
+    <Seo
+      title={eventTitle(e)}
+      description={eventDescription(e)}
+      path={`/events/${e.slug}`}
+      image={absImage(e.image)}
+      keywords={eventKeywords(e)}
+      jsonLd={[eventJsonLd(e), eventBreadcrumb(e)]}
+    />
+  );
+  // Beyond the Earth while registration is open: its own premium page.
+  if (ownReg && e.slug === 'beyond-the-earth') return <>{seo}<MissionDetail e={e} writeups={writeups} /></>;
 
   return (
     <>

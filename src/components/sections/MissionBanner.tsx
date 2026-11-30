@@ -6,16 +6,18 @@ import { ArrowRight, Trophy } from 'lucide-react';
 
 const REG = '/beyond-the-earth?registrationform';
 
-export const MissionBanner = ({ className = '' }: { className?: string }) => (
+export const MissionBanner = ({ className = '', asH1 = false, secondary = { to: '/events/beyond-the-earth', label: 'Event details' } }: { className?: string; asH1?: boolean; secondary?: { to: string; label: string } }) => {
+  const H = asH1 ? 'h1' : 'h2';
+  return (
   <section aria-labelledby="mb-h" className={`mb ${className}`}>
     <style>{CSS}</style>
     <div className="mb-card">
-      <img className="mb-img" src="/events/bte-astronaut.jpg" alt="" width={1672} height={941} loading="lazy" />
+      <img className="mb-img" src="/events/bte-astronaut.jpg" alt="" width={1672} height={941} loading={asH1 ? 'eager' : 'lazy'} />
       <div className="mb-fade" aria-hidden />
       <div className="mb-body">
         <p className="mb-pill"><span className="mb-dot" />Registrations open · Free to play</p>
         <p className="mb-kicker">Null Origin</p>
-        <h2 id="mb-h" className="mb-h">Beyond the Earth <span>2027</span></h2>
+        <H id="mb-h" className="mb-h">Beyond the Earth <span>2027</span></H>
         <p className="mb-sub">The CyberHx International Cybersecurity Space Challenge. 24 hours of satellites, ground stations and telemetry, plus web, crypto, forensics, OSINT and pwn.</p>
         <ul className="mb-facts">
           <li><b>February 2027</b><span>Mission date</span></li>
@@ -25,7 +27,7 @@ export const MissionBanner = ({ className = '' }: { className?: string }) => (
         </ul>
         <div className="mb-cta">
           <Link to={REG} className="mb-btn">Register your team <ArrowRight size={18} aria-hidden /></Link>
-          <Link to="/events/beyond-the-earth" className="mb-btn ghost">Event details</Link>
+          <Link to={secondary.to} className="mb-btn ghost">{secondary.label}</Link>
         </div>
         <div className="mb-perks">
           <Link to={REG} className="mb-perk">
@@ -40,7 +42,8 @@ export const MissionBanner = ({ className = '' }: { className?: string }) => (
       </div>
     </div>
   </section>
-);
+  );
+};
 
 const CSS = `
 .mb{padding:56px 16px 24px;background:transparent}.mb.bare{padding:0}
