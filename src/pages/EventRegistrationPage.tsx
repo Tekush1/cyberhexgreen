@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Calendar, Check, Clock, Copy, Gift, Globe2, Loader2, Plus, Trophy, Users, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { eventBySlug } from '../data/events';
@@ -132,6 +132,8 @@ const EventRegistrationPage = ({ slug }: { slug: string }) => {
             </div>
           </aside>
 
+          <div className="rg-col">
+          <FindPass slug={slug} />
           <form onSubmit={submit} className="rg-card" noValidate>
             <header className="rg-card-head">
               <h2>Register your team</h2>
@@ -203,7 +205,50 @@ const EventRegistrationPage = ({ slug }: { slug: string }) => {
             </button>
             <p className="rg-fine">Free to enter. You'll get a referral link right after you register.</p>
           </form>
+          </div>
         </section>
+      )}
+    </div>
+  );
+};
+
+/** "Already registered? View your boarding pass": captain or teammate email -> their pass. Rate-limited in the database (public.pass_find). */
+const FindPass = ({ slug }: { slug: string }) => {
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const find = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMsg('');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) { setMsg('Enter the email you registered with.'); return; }
+    setBusy(true);
+    const { data, error } = await supabase.rpc('pass_find', { p_event: slug, p_email: email.trim() });
+    setBusy(false);
+    const r = Array.isArray(data) ? data[0] : null;
+    if (error) { setMsg(error.message); return; }
+    if (!r) { setMsg("We couldn't find a team with this email. Use the email you or your captain registered with."); return; }
+    try { localStorage.setItem(`cyberhx-pass:${slug}`, JSON.stringify({ team: r.team_name, code: r.code })); } catch { /* private mode */ }
+    navigate(`/${slug}/pass?code=${encodeURIComponent(r.code)}${r.name ? `&n=${encodeURIComponent(r.name)}` : ''}`);
+  };
+  return (
+    <div className="rg-find">
+      {!open ? (
+        <button type="button" className="rg-find-open" onClick={() => setOpen(true)}>
+          <span><b>Already registered?</b> View your boarding pass</span><ArrowRight size={16} aria-hidden />
+        </button>
+      ) : (
+        <form onSubmit={find} className="rg-find-form" noValidate>
+          <label className="rg-field">Your registered email
+            <span className="rg-find-row">
+              <input className="rg-in" type="email" autoComplete="email" autoFocus maxLength={120} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+              <button type="submit" className="rg-btn rg-find-go" disabled={busy}>{busy ? <Loader2 size={17} className="animate-spin" aria-hidden /> : <>View pass<ArrowRight size={16} aria-hidden /></>}</button>
+            </span>
+          </label>
+          {msg && <p role="alert" className="rg-hint" style={{ margin: 0 }}>{msg}</p>}
+          <p className="rg-hint" style={{ margin: 0 }}>Captain or teammate email both work.</p>
+        </form>
       )}
     </div>
   );
@@ -322,6 +367,13 @@ const CSS = `
 .rg-invite-ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#1d1d1f;color:#fff}
 .rg-invite p{margin:0;font-size:14.5px;line-height:1.4}.rg-invite p span{color:var(--mute);font-size:13px}.rg-invite b{font-weight:700;color:var(--ink)}
 .rg-saved{text-decoration:none;color:var(--ink)}.rg-saved img{width:44px;height:44px;border-radius:12px;object-fit:cover;object-position:50% 62%;flex:none;border:1px solid var(--line)}.rg-saved p{flex:1}
+.rg-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.rg-find{background:#fff;border:1px solid #ececf0;border-radius:20px;box-shadow:0 8px 24px -18px rgba(0,0,0,.25)}
+.rg-find-open{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 20px;border:0;background:transparent;font:inherit;font-size:14.5px;color:var(--mute);cursor:pointer;text-align:left}
+.rg-find-open b{color:var(--ink);font-weight:700}.rg-find-open:hover b{text-decoration:underline;text-underline-offset:3px}
+.rg-find-form{display:flex;flex-direction:column;gap:8px;padding:16px 18px}
+.rg-find-row{display:flex;gap:8px}.rg-find-row .rg-in{flex:1;min-width:0}
+.rg-find-row .rg-find-go{width:auto;height:50px;padding:0 18px;font-size:15px;flex:none}
 .rg-links{display:flex;flex-wrap:wrap;gap:8px 18px;padding:2px 6px}
 .rg-links a,.rg-back{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;font-weight:600;color:var(--green);text-decoration:none}
 .rg-links a:hover,.rg-back:hover{text-decoration:underline;text-underline-offset:4px}
