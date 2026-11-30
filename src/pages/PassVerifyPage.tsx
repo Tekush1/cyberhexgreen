@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase';
 import { eventBySlug } from '../data/events';
 import { flagUrl } from '../data/countries';
 import { Seo } from '../features/seo/Seo';
-import { countryCode, refUrl } from '../components/events/BoardingPass';
+import { countryCode, FollowCyberHx, refUrl } from '../components/events/BoardingPass';
 import NotFoundPage from './NotFoundPage';
 
 /* cyberhx.com/<event>/verify?id=BTE27-IND-CODE&n=Name : what the QR on a boarding pass opens.
@@ -79,6 +79,7 @@ const PassVerifyPage = () => {
               <div className="pv-link"><span>{link}</span><button type="button" onClick={copy}>{copied ? <><Check size={14} aria-hidden />Copied</> : <><Copy size={14} aria-hidden />Copy</>}</button></div>
               <a href={link} className="pv-btn">Register with this link<ArrowRight size={17} aria-hidden /></a>
             </div>
+            <FollowCyberHx />
           </>
         )}
       </section>

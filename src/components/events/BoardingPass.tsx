@@ -170,16 +170,17 @@ export const BoardingPassModal = ({ info, onClose }: { info: PassInfo; onClose: 
           </div>
 
           <div className="bp-socials">
-            <button type="button" onClick={instagram} disabled={!src}><svg viewBox="0 0 24 24" aria-hidden><path fill="currentColor" d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2Zm0 4.9a4.9 4.9 0 1 0 0 9.8 4.9 4.9 0 0 0 0-9.8Zm0 8.1a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4Zm5.1-9.4a1.1 1.1 0 1 0 0 2.3 1.1 1.1 0 0 0 0-2.3Z" /></svg>Instagram</button>
-            <button type="button" onClick={withPass(xUrl)} disabled={!src}><svg viewBox="0 0 24 24" aria-hidden><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z" /></svg>X</button>
-            <button type="button" onClick={withPass(liUrl)} disabled={!src}><svg viewBox="0 0 24 24" aria-hidden><path fill="currentColor" d="M20.4 2H3.6C2.7 2 2 2.7 2 3.6v16.8c0 .9.7 1.6 1.6 1.6h16.8c.9 0 1.6-.7 1.6-1.6V3.6c0-.9-.7-1.6-1.6-1.6ZM8 19H5V9.5h3V19ZM6.5 8.2a1.7 1.7 0 1 1 0-3.5 1.7 1.7 0 0 1 0 3.5ZM19 19h-3v-4.6c0-1.1 0-2.5-1.5-2.5S12.7 13 12.7 14.3V19h-3V9.5h2.8v1.3h.1c.4-.7 1.4-1.5 2.8-1.5 3 0 3.6 2 3.6 4.6V19Z" /></svg>LinkedIn</button>
-            <a href={waUrl} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .3-3.3-.7-2.8-1.2-4.5-4.1-4.7-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.4Z" /></svg>WhatsApp</a>
+            <button type="button" className="ig" onClick={instagram} disabled={!src}><svg viewBox="0 0 24 24" aria-hidden><path fill="currentColor" d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2Zm0 4.9a4.9 4.9 0 1 0 0 9.8 4.9 4.9 0 0 0 0-9.8Zm0 8.1a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4Zm5.1-9.4a1.1 1.1 0 1 0 0 2.3 1.1 1.1 0 0 0 0-2.3Z" /></svg>Instagram</button>
+            <button type="button" className="xx" onClick={withPass(xUrl)} disabled={!src}><svg viewBox="0 0 24 24" aria-hidden><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z" /></svg>X</button>
+            <button type="button" className="li" onClick={withPass(liUrl)} disabled={!src}><svg viewBox="0 0 24 24" aria-hidden><path fill="currentColor" d="M20.4 2H3.6C2.7 2 2 2.7 2 3.6v16.8c0 .9.7 1.6 1.6 1.6h16.8c.9 0 1.6-.7 1.6-1.6V3.6c0-.9-.7-1.6-1.6-1.6ZM8 19H5V9.5h3V19ZM6.5 8.2a1.7 1.7 0 1 1 0-3.5 1.7 1.7 0 0 1 0 3.5ZM19 19h-3v-4.6c0-1.1 0-2.5-1.5-2.5S12.7 13 12.7 14.3V19h-3V9.5h2.8v1.3h.1c.4-.7 1.4-1.5 2.8-1.5 3 0 3.6 2 3.6 4.6V19Z" /></svg>LinkedIn</button>
+            <a href={waUrl} className="wa" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .3-3.3-.7-2.8-1.2-4.5-4.1-4.7-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.4Z" /></svg>WhatsApp</a>
           </div>
 
           <div className="bp-cap">
             <div className="bp-cap-head"><span>Caption</span><button type="button" onClick={() => copyCaption()}><Copy size={14} aria-hidden />Copy</button></div>
             <p>{caption}</p>
           </div>
+          <FollowCyberHx />
           <p className="bp-fine">On a phone, “Share pass” opens Instagram, X and WhatsApp with the image attached. The caption is copied for you to paste.</p>
         </div>
         {toast && <div className="bp-toast" role="status"><Check size={15} aria-hidden />{toast}</div>}
@@ -187,6 +188,48 @@ export const BoardingPassModal = ({ info, onClose }: { info: PassInfo; onClose: 
     </div>
   );
 };
+
+const ICONS = {
+  ig: 'M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2Zm0 4.9a4.9 4.9 0 1 0 0 9.8 4.9 4.9 0 0 0 0-9.8Zm0 8.1a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4Zm5.1-9.4a1.1 1.1 0 1 0 0 2.3 1.1 1.1 0 0 0 0-2.3Z',
+  xx: 'M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z',
+  li: 'M20.4 2H3.6C2.7 2 2 2.7 2 3.6v16.8c0 .9.7 1.6 1.6 1.6h16.8c.9 0 1.6-.7 1.6-1.6V3.6c0-.9-.7-1.6-1.6-1.6ZM8 19H5V9.5h3V19ZM6.5 8.2a1.7 1.7 0 1 1 0-3.5 1.7 1.7 0 0 1 0 3.5ZM19 19h-3v-4.6c0-1.1 0-2.5-1.5-2.5S12.7 13 12.7 14.3V19h-3V9.5h2.8v1.3h.1c.4-.7 1.4-1.5 2.8-1.5 3 0 3.6 2 3.6 4.6V19Z',
+};
+export const CYBERHX_SOCIALS = [
+  { key: 'li' as const, label: 'LinkedIn', handle: 'CyberHx', href: 'https://www.linkedin.com/company/cyberhx' },
+  { key: 'ig' as const, label: 'Instagram', handle: '@cyberhx__', href: 'https://www.instagram.com/cyberhx__' },
+  { key: 'xx' as const, label: 'X', handle: '@cyberhxofficial', href: 'https://x.com/cyberhxofficial' },
+];
+
+/** "Follow CyberHx" row with the brand icons in their own colours. Used in the pass popup, success page and verify page. */
+export const FollowCyberHx = ({ title = 'Make sure to follow CyberHx', sub = 'Start times, hints and results are posted here first.' }: { title?: string; sub?: string }) => (
+  <div className="fx">
+    <style>{FX_CSS}</style>
+    <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden><defs><linearGradient id="bp-ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#FEDA75" /><stop offset=".3" stopColor="#FA7E1E" /><stop offset=".55" stopColor="#D62976" /><stop offset=".8" stopColor="#962FBF" /><stop offset="1" stopColor="#4F5BD5" /></linearGradient></defs></svg>
+    <p className="fx-t">{title}</p>
+    <p className="fx-s">{sub}</p>
+    <div className="fx-row">
+      {CYBERHX_SOCIALS.map((s) => (
+        <a key={s.key} href={s.href} target="_blank" rel="noopener noreferrer" className={s.key} aria-label={`Follow CyberHx on ${s.label}`}>
+          <svg viewBox="0 0 24 24" aria-hidden><path fill="currentColor" d={ICONS[s.key]} /></svg>
+          <span><b>Follow</b><small>{s.label}</small></span>
+        </a>
+      ))}
+    </div>
+  </div>
+);
+
+const FX_CSS = `
+.fx{border-radius:18px;border:1px solid #ececf0;padding:16px;background:#fff;text-align:left}
+.fx-t{margin:0;font-size:15px;font-weight:750;letter-spacing:-.01em;color:#1d1d1f}
+.fx-s{margin:3px 0 12px;font-size:13px;color:#86868b}
+.fx-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fx-row a{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:12px;background:#f5f5f7;text-decoration:none;color:#1d1d1f;transition:background .15s,transform .12s}
+.fx-row a:hover{background:#ececf0;transform:translateY(-1px)}
+.fx-row svg{width:22px;height:22px;flex:none}
+.fx-row span{display:flex;flex-direction:column;line-height:1.15;min-width:0}.fx-row b{font-size:13.5px}.fx-row small{font-size:12px;color:#6e6e73}
+.fx .wa svg{color:#25D366}.fx .li svg{color:#0A66C2}.fx .xx svg{color:#000}.fx .ig svg path{fill:url(#bp-ig)}
+@media(max-width:420px){.fx-row a{flex-direction:column;text-align:center;gap:6px}.fx-row span{align-items:center}}
+`;
 
 const CSS = `
 .bp-scrim{position:fixed;inset:0;z-index:100;background:rgba(10,10,12,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:16px;
@@ -217,6 +260,7 @@ const CSS = `
 .bp-socials button,.bp-socials a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:14px;border:1px solid #ececf0;background:#fff;font:inherit;font-size:12.5px;font-weight:600;color:#1d1d1f;text-decoration:none;cursor:pointer}
 .bp-socials button:hover,.bp-socials a:hover{background:#f5f5f7}
 .bp-socials svg{width:22px;height:22px}
+.bp-socials .wa svg,.fx .wa svg{color:#25D366}.bp-socials .li svg,.fx .li svg{color:#0A66C2}.bp-socials .xx svg,.fx .xx svg{color:#000}.bp-socials .ig svg path,.fx .ig svg path{fill:url(#bp-ig)}
 .bp-cap{border-radius:16px;background:#f5f5f7;padding:14px 16px}
 .bp-cap-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .bp-cap-head span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#86868b}

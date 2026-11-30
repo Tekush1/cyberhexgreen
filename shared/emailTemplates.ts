@@ -641,6 +641,17 @@ function registrationHtml(v: RegistrationVars, team: string, who: string, player
     <a href="${esc(v.eventUrl)}" style="display:inline-block;padding:16px 34px;border-radius:14px;background:#111317;color:#ffffff;font-size:15.5px;font-weight:700;text-decoration:none;">Event details &rarr;</a>
   </td></tr>
 
+  <tr><td style="padding:28px 0 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #ececf0;border-radius:20px;"><tr><td style="padding:20px 22px;">
+      <p style="margin:0;font-size:15px;font-weight:750;color:#1d1d1f;">Make sure to follow CyberHx</p>
+      <p style="margin:3px 0 14px;font-size:13px;color:#86868b;">Start times, hints and results are posted here first.</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+        ${([['LinkedIn', '#0A66C2', 'https://www.linkedin.com/company/cyberhx'], ['Instagram', '#D62976', 'https://www.instagram.com/cyberhx__'], ['X', '#000000', 'https://x.com/cyberhxofficial']] as const)
+          .map(([l, c, u], i) => `<td width="33%" style="${i ? 'padding-left:8px;' : ''}"><a href="${u}" style="display:block;padding:11px 4px;border-radius:12px;background:#f5f5f7;text-align:center;font-size:13.5px;font-weight:700;color:${c};text-decoration:none;">Follow on ${l}</a></td>`).join('')}
+      </tr></table>
+    </td></tr></table>
+  </td></tr>
+
   <tr><td style="padding:36px 6px 0;border-bottom:0;">
     <p style="margin:0;padding-top:20px;border-top:1px solid #ececf0;font-size:12.5px;line-height:1.6;color:#86868b;">CyberHx &middot; Global cybersecurity community &middot; <a href="https://cyberhx.com" style="color:#6e6e73;">cyberhx.com</a><br>You're getting this because your team registered for ${esc(v.event)}.</p>
   </td></tr>

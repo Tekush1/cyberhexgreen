@@ -6,7 +6,7 @@ import { eventBySlug } from '../data/events';
 import { Seo } from '../features/seo/Seo';
 import NotFoundPage from './NotFoundPage';
 import { COUNTRIES as WORLD } from '../data/countries';
-import { BoardingPassModal } from '../components/events/BoardingPass';
+import { BoardingPassModal, FollowCyberHx } from '../components/events/BoardingPass';
 
 /* cyberhx.com/<event>?registrationform  (optionally &ref=CODE)
    Team registration with referral codes. The database (supabase/event_registrations.sql)
@@ -277,6 +277,7 @@ const Success = ({ slug, eventTitle, date, done }: { slug: string; eventTitle: s
         </div>
       </div>
 
+      <div className="rg-follow"><FollowCyberHx /></div>
       <Link to={`/events/${slug}`} className="rg-back">Event details and rules <ArrowRight size={15} aria-hidden /></Link>
     </section>
   );
@@ -391,6 +392,7 @@ const CSS = `
 .rg-lb:hover{background:#ececf0}
 @media(min-width:640px){.rg-stats{grid-template-columns:auto auto 1fr}.rg-lb{grid-column:auto;margin:0;justify-self:end;padding:0 18px}}
 .rg-back{margin-top:22px}
+.rg-follow{width:100%;margin-top:16px}.rg-follow .fx{border-radius:24px;padding:22px 24px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 48px -28px rgba(0,0,0,.18)}
 .rg-passcta{margin-top:30px;width:100%;display:flex;align-items:center;gap:16px;text-align:left;padding:14px 18px 14px 14px;border-radius:22px;border:0;cursor:pointer;color:#fff;font:inherit;
   background:linear-gradient(160deg,#1c1f26,#0b0c0f);box-shadow:0 20px 40px -24px rgba(0,0,0,.6);transition:transform .15s}
 .rg-passcta:hover{transform:translateY(-2px)}
