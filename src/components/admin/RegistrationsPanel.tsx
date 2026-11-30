@@ -9,7 +9,7 @@ import { eventBySlug } from '../../data/events';
 const EVENTS = ['beyond-the-earth'];
 const SITE = 'https://cyberhx.com';
 
-type Reg = { id: string; team_name: string; country: string; organization: string; captain_name: string; captain_email: string; captain_phone: string; members: { name: string; email: string }[]; referral_code: string; referred_by: string | null; created_at: string };
+type Reg = { id: string; team_name: string; country: string; organization: string; captain_name: string; captain_email: string; captain_phone: string; members: { name: string; email: string }[]; referral_code: string; referred_by: string | null; created_at: string; mail_status?: string };
 type Code = { code: string; owner_name: string; organization: string; kind: 'player' | 'ambassador' | 'partner'; created_at: string; opens: number; teams: number; players: number };
 
 async function rpc<T>(fn: string, body: object): Promise<{ data: T | null; error: string }> {
@@ -40,7 +40,7 @@ const refLink = (slug: string, code: string) => `${SITE}/${slug}?registrationfor
 
 export const RegistrationsPanel = () => {
   const [event, setEvent] = useState(EVENTS[0]);
-  const [view, setView] = useState<'referrals' | 'teams'>('referrals');
+  const [view, setView] = useState<'referrals' | 'teams' | 'people'>('referrals');
   const [regs, setRegs] = useState<Reg[]>([]);
   const [codes, setCodes] = useState<Code[]>([]);
   const [loading, setLoading] = useState(true);
@@ -82,8 +82,15 @@ export const RegistrationsPanel = () => {
   }, [codes, q, kind]);
   const shownRegs = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return regs.filter((r) => !s || `${r.team_name} ${r.captain_name} ${r.captain_email} ${r.organization} ${r.referred_by || ''}`.toLowerCase().includes(s));
+    return regs.filter((r) => !s || `${r.team_name} ${r.captain_name} ${r.captain_email} ${r.captain_phone} ${r.organization} ${r.country} ${r.referral_code} ${r.referred_by || ''} ${(r.members || []).map((m) => `${m.name} ${m.email}`).join(' ')}`.toLowerCase().includes(s));
   }, [regs, q]);
+
+  // One row per player: the captain and every teammate.
+  const people = useMemo(() => shownRegs.flatMap((r) => [
+    { key: `${r.id}-c`, name: r.captain_name, role: 'Captain', email: r.captain_email, phone: r.captain_phone, r },
+    ...(r.members || []).map((m, i) => ({ key: `${r.id}-${i}`, name: m.name, role: 'Teammate', email: m.email, phone: '', r })),
+  ]), [shownRegs]);
+  const fullDate = (iso: string) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
   // Last 14 days, split into referral and direct sign-ups.
   const days = useMemo(() => {
@@ -117,6 +124,8 @@ export const RegistrationsPanel = () => {
   const exportCsv = () => {
     if (view === 'referrals') {
       download(`${event}-referrals.csv`, csv([['Code', 'Referrer', 'Organisation', 'Type', 'Link opens', 'Teams', 'Players', 'Link'], ...shownCodes.map((c) => [c.code, c.owner_name, c.organization, c.kind, c.opens, c.teams, c.players, refLink(event, c.code)])]));
+    } else if (view === 'people') {
+      download(`${event}-participants.csv`, csv([['Name', 'Role', 'Email', 'Phone', 'Team', 'College/company', 'Country', 'Team code', 'Referred by', 'Registered'], ...people.map((p) => [p.name, p.role, p.email, p.phone, p.r.team_name, p.r.organization, p.r.country, p.r.referral_code, p.r.referred_by || '', p.r.created_at])]));
     } else {
       download(`${event}-teams.csv`, csv([['Registered', 'Team', 'Captain', 'Email', 'Phone', 'Country', 'College/company', 'Teammates', 'Own code', 'Referred by'], ...shownRegs.map((r) => [r.created_at, r.team_name, r.captain_name, r.captain_email, r.captain_phone, r.country, r.organization, (r.members || []).map((m) => `${m.name} <${m.email}>`).join('; '), r.referral_code, r.referred_by || ''])]));
     }
@@ -136,6 +145,7 @@ export const RegistrationsPanel = () => {
           <div role="group" aria-label="View" className="flex gap-0.5 rounded-[11px] bg-[#1c1c1e]/70 p-0.5">
             <button type="button" aria-pressed={view === 'referrals'} onClick={() => setView('referrals')} className={seg(view === 'referrals')}>Referrals</button>
             <button type="button" aria-pressed={view === 'teams'} onClick={() => setView('teams')} className={seg(view === 'teams')}>Teams</button>
+            <button type="button" aria-pressed={view === 'people'} onClick={() => setView('people')} className={seg(view === 'people')}>Participants</button>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -185,7 +195,7 @@ export const RegistrationsPanel = () => {
 
       <section className="overflow-hidden rounded-2xl border border-white/8 bg-[#0a0f1a]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] px-4 py-3.5">
-          <h2 className="text-[16px] font-semibold text-white">{view === 'referrals' ? 'Referral codes' : 'Registered teams'}</h2>
+          <h2 className="text-[16px] font-semibold text-white">{view === 'referrals' ? 'Referral codes' : view === 'people' ? `Participants (${people.length})` : 'Registered teams'}</h2>
           <div className="flex flex-wrap items-center gap-2">
             {view === 'referrals' && (
               <div role="group" aria-label="Filter by type" className="flex gap-0.5 rounded-[11px] bg-[#1c1c1e]/70 p-0.5">
@@ -196,7 +206,7 @@ export const RegistrationsPanel = () => {
             )}
             <label className="flex min-h-9 items-center gap-2 rounded-[10px] border border-white/10 bg-black/30 px-3 text-gray-500">
               <Search size={14} aria-hidden />
-              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={view === 'referrals' ? 'Search name or code' : 'Search team, captain, email'} aria-label="Search" className="w-48 bg-transparent text-[13px] text-white focus:outline-none" />
+              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={view === 'referrals' ? 'Search name or code' : 'Search team, name, email'} aria-label="Search" className="w-48 bg-transparent text-[13px] text-white focus:outline-none" />
             </label>
           </div>
         </div>
@@ -231,21 +241,50 @@ export const RegistrationsPanel = () => {
                 </tbody>
               </table>
             )
+          ) : view === 'people' ? (
+            people.length === 0 ? <p className="p-6 text-[13px] text-gray-500">No participants yet.</p> : (
+              <table className="w-full min-w-[1100px] text-[13px]">
+                <thead className="text-left text-gray-500"><tr>
+                  <th className="p-3 font-medium">#</th><th className="p-3 font-medium">Name</th><th className="p-3 font-medium">Role</th><th className="p-3 font-medium">Email</th><th className="p-3 font-medium">Phone</th>
+                  <th className="p-3 font-medium">Team</th><th className="p-3 font-medium">College / company</th><th className="p-3 font-medium">Country</th><th className="p-3 font-medium">Registered</th>
+                </tr></thead>
+                <tbody>
+                  {people.map((p, i) => (
+                    <tr key={p.key} className="border-t border-white/[0.06] align-top">
+                      <td className="p-3 tabular-nums text-gray-500">{i + 1}</td>
+                      <td className="p-3 text-[14px] font-medium text-white">{p.name}</td>
+                      <td className="p-3"><span className={`rounded-full px-2 py-0.5 text-[11.5px] ${p.role === 'Captain' ? 'bg-[#0A84FF]/15 text-[#409CFF]' : 'bg-white/10 text-gray-300'}`}>{p.role}</span></td>
+                      <td className="p-3">{p.email ? <a href={`mailto:${p.email}`} className="text-[#0A84FF]">{p.email}</a> : <span className="text-gray-600">—</span>}</td>
+                      <td className="p-3 text-gray-300">{p.phone || <span className="text-gray-600">—</span>}</td>
+                      <td className="p-3"><span className="block text-gray-200">{p.r.team_name}</span><span className="block font-mono text-gray-500">{p.r.referral_code}</span></td>
+                      <td className="p-3 text-gray-300">{p.r.organization || '—'}</td>
+                      <td className="p-3 text-gray-300">{p.r.country || '—'}</td>
+                      <td className="whitespace-nowrap p-3 text-gray-500">{fullDate(p.r.created_at)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )
           ) : (
             shownRegs.length === 0 ? <p className="p-6 text-[13px] text-gray-500">No teams yet. The form is at cyberhx.com/{event}?registrationform</p> : (
-              <table className="w-full min-w-[900px] text-[13px]">
+              <table className="w-full min-w-[1100px] text-[13px]">
                 <thead className="text-left text-gray-500"><tr>
-                  <th className="p-3 font-medium">Team</th><th className="p-3 font-medium">Captain</th><th className="p-3 font-medium">Players</th><th className="p-3 font-medium">Country</th><th className="p-3 font-medium">Referred by</th><th className="p-3 font-medium">Registered</th>
+                  <th className="p-3 font-medium">Team</th><th className="p-3 font-medium">Captain</th><th className="p-3 font-medium">Teammates</th><th className="p-3 font-medium">Country</th><th className="p-3 font-medium">Codes</th><th className="p-3 font-medium">Email</th><th className="p-3 font-medium">Registered</th>
                 </tr></thead>
                 <tbody>
                   {shownRegs.map((r) => (
                     <tr key={r.id} className="border-t border-white/[0.06] align-top">
                       <td className="p-3"><span className="block text-[14px] font-medium text-white">{r.team_name}</span><span className="block text-gray-500">{r.organization || '—'}</span></td>
                       <td className="p-3"><span className="block text-gray-200">{r.captain_name}</span><a href={`mailto:${r.captain_email}`} className="block text-[#0A84FF]">{r.captain_email}</a>{r.captain_phone && <span className="block text-gray-500">{r.captain_phone}</span>}</td>
-                      <td className="p-3 text-gray-300">{1 + (r.members?.length || 0)}{r.members?.length ? <span className="block text-gray-500">{r.members.map((m) => m.name).join(', ')}</span> : null}</td>
+                      <td className="p-3 text-gray-300">
+                        {r.members?.length ? r.members.map((m, i) => (
+                          <span key={i} className="block pb-1"><span className="text-gray-200">{m.name}</span>{m.email ? <a href={`mailto:${m.email}`} className="block text-[#0A84FF]">{m.email}</a> : <span className="block text-gray-600">no email</span>}</span>
+                        )) : <span className="text-gray-500">Solo</span>}
+                      </td>
                       <td className="p-3 text-gray-300">{r.country || '—'}</td>
-                      <td className="p-3 font-mono text-gray-300">{r.referred_by || <span className="font-sans text-gray-500">Direct</span>}</td>
-                      <td className="whitespace-nowrap p-3 text-gray-500">{timeAgo(r.created_at)}</td>
+                      <td className="p-3"><span className="block font-mono text-gray-300">{r.referral_code}</span><span className="block text-gray-500">via {r.referred_by ? <span className="font-mono">{r.referred_by}</span> : 'direct'}</span></td>
+                      <td className="p-3"><span className={`rounded-full px-2 py-0.5 text-[11.5px] ${r.mail_status === 'sent' ? 'bg-[#30D158]/15 text-[#30D158]' : r.mail_status === 'failed' ? 'bg-[#FF453A]/15 text-[#ff8a82]' : 'bg-white/10 text-gray-300'}`}>{r.mail_status || '—'}</span></td>
+                      <td className="whitespace-nowrap p-3 text-gray-500" title={fullDate(r.created_at)}>{fullDate(r.created_at)}<span className="block">{timeAgo(r.created_at)}</span></td>
                     </tr>
                   ))}
                 </tbody>

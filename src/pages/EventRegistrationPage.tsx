@@ -38,7 +38,7 @@ export const EventSlugRoute = () => {
 };
 
 type Member = { name: string; email: string };
-type Done = { team: string; code: string; name: string; country: string; players: string[] };
+export type Done = { team: string; code: string; name: string; country: string; players: string[] };
 const COUNTRIES = [...EVENT_COUNTRIES.map((c) => c.name), 'Other'];
 
 const EventRegistrationPage = ({ slug }: { slug: string }) => {
@@ -463,5 +463,17 @@ const CSS = `
 .rg-passcta span{flex:1;display:flex;flex-direction:column;gap:3px}.rg-passcta b{font-size:17px;letter-spacing:-.01em}.rg-passcta small{font-size:13.5px;color:#a1a1a6}
 .rg-share{margin-top:16px!important}
 `;
+
+/** The registered team's dashboard (referral link, stats, boarding pass popup), shown again via "Already registered?". */
+export const RegisteredView = ({ slug, done }: { slug: string; done: Done }) => {
+  const event = eventBySlug(slug)!;
+  return (
+    <div className="rg">
+      <style>{CSS}</style>
+      <Seo title={`${done.team} · ${event.title} | CyberHx`} description={`${done.team} is registered for ${event.title}.`} path={`/${slug}/pass`} noindex />
+      <Success slug={slug} eventTitle={event.title} date={event.date} done={done} />
+    </div>
+  );
+};
 
 export default EventSlugRoute;
