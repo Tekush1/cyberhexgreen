@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
-import { Check, Copy, Gift, Loader2, Plus, X } from 'lucide-react';
+import { ArrowRight, Calendar, Check, Clock, Copy, Gift, Globe2, Loader2, Plus, Trophy, Users, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { eventBySlug } from '../data/events';
 import { Seo } from '../features/seo/Seo';
@@ -15,10 +15,6 @@ export const REGISTRATION_EVENTS = ['beyond-the-earth'];
 
 const SITE = 'https://cyberhx.com';
 const COUNTRIES = ['India', 'Bangladesh', 'Nepal', 'Sri Lanka', 'Pakistan', 'United Arab Emirates', 'Saudi Arabia', 'Singapore', 'Malaysia', 'Indonesia', 'Philippines', 'Vietnam', 'Japan', 'South Korea', 'Australia', 'United Kingdom', 'Germany', 'France', 'Netherlands', 'Italy', 'Spain', 'Poland', 'Romania', 'Turkey', 'Egypt', 'Nigeria', 'Kenya', 'South Africa', 'United States', 'Canada', 'Brazil', 'Mexico', 'Other'];
-
-const inputCls = 'h-12 w-full rounded-xl border border-white/12 bg-black/40 px-4 text-[15px] text-white placeholder:text-white/35 focus:border-lime/70 focus:outline-none focus:ring-2 focus:ring-lime/25';
-const labelCls = 'flex flex-col gap-1.5 text-[14px] text-white/75';
-const legendCls = 'mb-3 font-mono text-[12px] tracking-[0.08em] text-lime';
 
 /** A random id for this browser, so the database can allow one registration per browser every 5 minutes. */
 const deviceId = () => {
@@ -87,104 +83,124 @@ const EventRegistrationPage = ({ slug }: { slug: string }) => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const filled = [
+    !!(form.team.trim() && form.org.trim()),
+    !!(form.name.trim() && form.email.trim()),
+    members.some((m) => m.name.trim()),
+    !!form.ref.trim(),
+  ];
+
   return (
-    <div className="min-h-screen bg-ink pt-24 pb-20 text-white">
+    <div className="rg">
+      <style>{CSS}</style>
       <Seo title={`Register · ${event.title} | CyberHx`} description={`Register your team for ${event.title}: ${event.subtitle}.`} path={`/events/${slug}`} noindex />
       {done ? <Success slug={slug} eventTitle={event.title} done={done} /> : (
-        <section className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.15fr] lg:items-start">
-          <div className="flex flex-col gap-5">
-            <p className="font-mono text-[13px] tracking-[0.08em] text-lime">REGISTRATION OPEN · {event.entry?.toUpperCase() || 'FREE'}</p>
-            <h1 className="font-display text-[44px] leading-[1] tracking-[-0.03em] sm:text-[60px]">{event.title}</h1>
-            <p className="max-w-md text-[17px] leading-relaxed text-white/65">{event.subtitle}. {event.highlights?.[1] ? `${event.highlights[1]}.` : ''}</p>
-            <div className="grid max-w-md grid-cols-2 gap-2.5">
-              {[['When', event.date], ['Duration', event.duration], ['Where', event.location], ['Team size', '1 to 4 players']].map(([k, v]) => (
-                <div key={k} className="rounded-xl border border-white/10 px-4 py-3">
-                  <p className="text-[13px] text-white/50">{k}</p>
-                  <p className="mt-1 font-semibold">{v}</p>
-                </div>
-              ))}
+        <section className="rg-wrap rg-grid">
+          <aside className="rg-side">
+            <div className="rg-ticket">
+              <div className="rg-cover" aria-hidden><img src="/events/bte-astronaut.jpg" alt="" width={1672} height={941} /></div>
+              <p className="rg-pill"><span className="rg-dot" />Registration open · {event.entry || 'Free'}</p>
+              <h1 className="rg-h1">{event.title}</h1>
+              <p className="rg-sub">{event.subtitle}.{event.highlights?.[1] ? ` ${event.highlights[1]}.` : ''}</p>
+              <dl className="rg-facts">
+                {([[Calendar, 'When', event.date], [Clock, 'Duration', event.duration], [Globe2, 'Where', event.location], [Users, 'Team size', '1 to 4 players']] as const).map(([Icon, k, v]) => (
+                  <div key={k}><dt><Icon size={14} aria-hidden />{k}</dt><dd>{v}</dd></div>
+                ))}
+              </dl>
             </div>
             {inviter && (
-              <div className="flex max-w-md items-center gap-3 rounded-xl border border-lime/30 bg-lime/[0.07] px-4 py-3">
-                <Gift size={20} className="shrink-0 text-lime" aria-hidden />
-                <p className="text-[15px] text-lime-300">Invited by <strong className="text-white">{inviter}</strong> · code <span className="font-mono">{refParam}</span></p>
+              <div className="rg-invite">
+                <span className="rg-invite-ic"><Gift size={18} aria-hidden /></span>
+                <p>Invited by <strong>{inviter}</strong><br /><span>Code <b>{refParam}</b> is applied to your team</span></p>
               </div>
             )}
-            <Link to={`/events/${slug}`} className="text-[15px] text-white/60 underline-offset-4 hover:text-white hover:underline">Event details and rules</Link>
-          </div>
-
-          <form onSubmit={submit} className="flex flex-col gap-6 rounded-[20px] border border-white/10 bg-white/[0.03] p-5 sm:p-8" noValidate>
-            <div>
-              <h2 className="text-[26px] font-bold">Register your team</h2>
-              <p className="mt-1.5 text-[15px] text-white/55">Takes about two minutes.</p>
+            <div className="rg-links">
+              <Link to={`/events/${slug}`}>Event details and rules <ArrowRight size={15} aria-hidden /></Link>
+              <Link to={`/${slug}/leaderboard`}>Referral leaderboard <Trophy size={15} aria-hidden /></Link>
             </div>
+          </aside>
 
-            <fieldset className="flex flex-col gap-3.5">
-              <legend className={legendCls}>01 · TEAM</legend>
-              <label className={labelCls}>Team name<input className={inputCls} required maxLength={40} value={form.team} onChange={set('team')} placeholder="e.g. Orbit Breakers" /></label>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className={labelCls}>Country
-                  <select className={inputCls} value={form.country} onChange={set('country')}>{COUNTRIES.map((c) => <option key={c} className="bg-ink">{c}</option>)}</select>
+          <form onSubmit={submit} className="rg-card" noValidate>
+            <header className="rg-card-head">
+              <h2>Register your team</h2>
+              <p>Takes about two minutes. Every field marked as required must be filled in.</p>
+              <ol className="rg-steps" aria-label="Sections">
+                {['Team', 'Captain', 'Teammates', 'Referral'].map((t, i) => (
+                  <li key={t} className={filled[i] ? 'on' : ''}><span>{filled[i] ? <Check size={11} strokeWidth={3.5} aria-hidden /> : i + 1}</span>{t}</li>
+                ))}
+              </ol>
+            </header>
+
+            <fieldset className="rg-set">
+              <legend><span>01</span>Team</legend>
+              <label className="rg-field">Team name<input className="rg-in" required maxLength={40} value={form.team} onChange={set('team')} placeholder="e.g. Orbit Breakers" /></label>
+              <div className="rg-two">
+                <label className="rg-field">Country
+                  <select className="rg-in rg-select" value={form.country} onChange={set('country')}>{COUNTRIES.map((c) => <option key={c}>{c}</option>)}</select>
                 </label>
-                <label className={labelCls}>College or organisation<input className={inputCls} required minLength={2} maxLength={120} autoComplete="organization" value={form.org} onChange={set('org')} placeholder="e.g. IIT Delhi, Acme Security" /></label>
+                <label className="rg-field">College or organisation<input className="rg-in" required minLength={2} maxLength={120} autoComplete="organization" value={form.org} onChange={set('org')} placeholder="e.g. IIT Delhi, Acme Security" /></label>
               </div>
             </fieldset>
 
-            <fieldset className="flex flex-col gap-3.5">
-              <legend className={legendCls}>02 · CAPTAIN</legend>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className={labelCls}>Full name<input className={inputCls} required maxLength={80} autoComplete="name" value={form.name} onChange={set('name')} placeholder="Your name" /></label>
-                <label className={labelCls}>Email<input className={inputCls} required type="email" maxLength={120} autoComplete="email" value={form.email} onChange={set('email')} placeholder="you@example.com" /></label>
+            <fieldset className="rg-set">
+              <legend><span>02</span>Captain</legend>
+              <div className="rg-two">
+                <label className="rg-field">Full name<input className="rg-in" required maxLength={80} autoComplete="name" value={form.name} onChange={set('name')} placeholder="Your name" /></label>
+                <label className="rg-field">Email<input className="rg-in" required type="email" maxLength={120} autoComplete="email" value={form.email} onChange={set('email')} placeholder="you@example.com" /></label>
               </div>
-              <label className={labelCls}>Phone (WhatsApp)<input className={inputCls} type="tel" maxLength={30} autoComplete="tel" value={form.phone} onChange={set('phone')} placeholder="+91 98765 43210" /></label>
+              <label className="rg-field">Phone (WhatsApp)<input className="rg-in" type="tel" maxLength={30} autoComplete="tel" value={form.phone} onChange={set('phone')} placeholder="+91 98765 43210" /></label>
+              <p className="rg-hint">The confirmation and login details go to this email.</p>
             </fieldset>
 
-            <fieldset className="flex flex-col gap-3">
-              <legend className={legendCls}>03 · TEAMMATES (UP TO 3)</legend>
+            <fieldset className="rg-set">
+              <legend><span>03</span>Teammates <em>up to 3</em></legend>
               {members.map((m, i) => (
-                <div key={i} className="grid grid-cols-[1fr_1.3fr_auto] gap-2.5">
-                  <input className={inputCls} aria-label={`Teammate ${i + 2} name`} maxLength={80} value={m.name} onChange={(e) => setMember(i, 'name', e.target.value)} placeholder={`Teammate ${i + 2} name`} />
-                  <input className={inputCls} aria-label={`Teammate ${i + 2} email`} type="email" maxLength={120} value={m.email} onChange={(e) => setMember(i, 'email', e.target.value)} placeholder="Email" />
-                  <button type="button" onClick={() => setMembers((ms) => ms.filter((_, j) => j !== i))} aria-label={`Remove teammate ${i + 2}`}
-                    className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 text-white/50 hover:text-white"><X size={16} /></button>
+                <div key={i} className="rg-mate">
+                  <span className="rg-av" aria-hidden>{(m.name.trim()[0] || String(i + 2)).toUpperCase()}</span>
+                  <input className="rg-in" aria-label={`Teammate ${i + 2} name`} maxLength={80} value={m.name} onChange={(e) => setMember(i, 'name', e.target.value)} placeholder={`Teammate ${i + 2} name`} />
+                  <input className="rg-in" aria-label={`Teammate ${i + 2} email`} type="email" maxLength={120} value={m.email} onChange={(e) => setMember(i, 'email', e.target.value)} placeholder="Email" />
+                  <button type="button" className="rg-x" onClick={() => setMembers((ms) => ms.filter((_, j) => j !== i))} aria-label={`Remove teammate ${i + 2}`}><X size={15} /></button>
                 </div>
               ))}
               {members.length < 3 && (
-                <button type="button" onClick={() => setMembers((ms) => [...ms, { name: '', email: '' }])}
-                  className="flex min-h-11 items-center gap-2 self-start rounded-xl border border-dashed border-white/20 px-4 text-[14px] text-white/75 hover:text-white">
-                  <Plus size={16} aria-hidden />Add teammate</button>
+                <button type="button" className="rg-add" onClick={() => setMembers((ms) => [...ms, { name: '', email: '' }])}><Plus size={15} aria-hidden />Add teammate</button>
               )}
-              <p className="text-[13px] text-white/50">Playing solo is fine too.</p>
+              <p className="rg-hint">Playing solo is fine too.</p>
             </fieldset>
 
-            <fieldset className="flex flex-col gap-2.5">
-              <legend className={legendCls}>04 · REFERRAL</legend>
-              <label className={labelCls}>Referral code
-                <span className={`flex h-12 items-center gap-3 rounded-xl border px-4 ${inviter ? 'border-lime/35 bg-lime/[0.07]' : 'border-white/12 bg-black/40'}`}>
-                  <input className="min-w-0 flex-1 bg-transparent font-mono text-[15px] uppercase text-white placeholder:normal-case placeholder:text-white/35 focus:outline-none"
-                    maxLength={20} value={form.ref} onChange={set('ref')} placeholder="Optional" />
-                  {inviter && form.ref === refParam && <span className="text-[13px] font-semibold text-lime">Applied</span>}
+            <fieldset className="rg-set">
+              <legend><span>04</span>Referral <em>optional</em></legend>
+              <label className="rg-field">Referral code
+                <span className={`rg-in rg-ref ${inviter ? 'ok' : ''}`}>
+                  <input maxLength={20} value={form.ref} onChange={set('ref')} placeholder="e.g. ORBIT7" />
+                  {inviter && form.ref === refParam && <b><Check size={13} strokeWidth={3} aria-hidden />Applied</b>}
                 </span>
               </label>
-              <p className="text-[13px] text-white/50">{refParam ? 'Filled in from your invite link.' : 'Leave it empty if nobody referred you.'}</p>
+              <p className="rg-hint">{refParam ? 'Filled in from your invite link.' : 'Leave it empty if nobody referred you.'}</p>
             </fieldset>
 
-            <label className="flex items-start gap-2.5 text-[14px] leading-relaxed text-white/75">
-              <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-[18px] w-[18px] accent-lime" />
-              <span>I agree to the <Link to="/terms" className="text-lime hover:underline">rules and terms</Link> and the <Link to="/privacy" className="text-lime hover:underline">privacy policy</Link>. One account per player; shared flags get the team banned.</span>
+            <label className="rg-agree">
+              <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+              <span>I agree to the <Link to="/terms">rules and terms</Link> and the <Link to="/privacy">privacy policy</Link>. One account per player; shared flags get the team banned.</span>
             </label>
 
-            {error && <p role="alert" className="rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-[14px] text-red-200">{error}</p>}
+            {error && <p role="alert" className="rg-err">{error}</p>}
 
-            <button type="submit" disabled={busy} className="btn btn-lime w-full disabled:opacity-60">
-              {busy ? <><Loader2 size={18} className="animate-spin" aria-hidden />Registering…</> : 'Register team'}
+            <button type="submit" disabled={busy} className="rg-btn">
+              {busy ? <><Loader2 size={18} className="animate-spin" aria-hidden />Registering…</> : <>Register team<ArrowRight size={18} aria-hidden /></>}
             </button>
+            <p className="rg-fine">Free to enter. You'll get a referral link right after you register.</p>
           </form>
         </section>
       )}
     </div>
   );
 };
+
+const Icon = ({ d, fill }: { d: string; fill: string }) => <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden><path d={d} fill={fill} /></svg>;
+const WA = 'M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .3-3.3-.7-2.8-1.2-4.5-4.1-4.7-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.4Z';
+const LI = 'M20.4 2H3.6C2.7 2 2 2.7 2 3.6v16.8c0 .9.7 1.6 1.6 1.6h16.8c.9 0 1.6-.7 1.6-1.6V3.6c0-.9-.7-1.6-1.6-1.6ZM8 19H5V9.5h3V19ZM6.5 8.2a1.7 1.7 0 1 1 0-3.5 1.7 1.7 0 0 1 0 3.5ZM19 19h-3v-4.6c0-1.1 0-2.5-1.5-2.5S12.7 13 12.7 14.3V19h-3V9.5h2.8v1.3h.1c.4-.7 1.4-1.5 2.8-1.5 3 0 3.6 2 3.6 4.6V19Z';
+const XX = 'M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z';
 
 const Success = ({ slug, eventTitle, done }: { slug: string; eventTitle: string; done: Done }) => {
   const link = refLink(slug, done.code);
@@ -199,9 +215,9 @@ const Success = ({ slug, eventTitle, done }: { slug: string; eventTitle: string;
 
   const text = `We're playing ${eventTitle}, a free 24-hour space security CTF by CyberHx. Register your team here:`;
   const shares = useMemo(() => [
-    { label: 'Share on WhatsApp', href: `https://wa.me/?text=${encodeURIComponent(`${text} ${link}`)}` },
-    { label: 'Share on LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}` },
-    { label: 'Share on X', href: `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(link)}` },
+    { label: 'WhatsApp', cls: 'wa', d: WA, href: `https://wa.me/?text=${encodeURIComponent(`${text} ${link}`)}` },
+    { label: 'LinkedIn', cls: 'li', d: LI, href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}` },
+    { label: 'X', cls: 'xx', d: XX, href: `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(link)}` },
   ], [text, link]);
 
   const copy = async () => {
@@ -209,45 +225,161 @@ const Success = ({ slug, eventTitle, done }: { slug: string; eventTitle: string;
   };
 
   return (
-    <section className="mx-auto flex max-w-3xl flex-col gap-7 px-4 sm:px-6">
-      <div className="flex flex-col items-start gap-3.5">
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-lime text-ink"><Check size={28} strokeWidth={3} aria-hidden /></span>
-        <h1 className="font-display text-[40px] leading-[1.05] tracking-[-0.03em] sm:text-[52px]">{done.team} is registered.</h1>
-        <p className="text-[17px] leading-relaxed text-white/65">You're in for {eventTitle}. We've emailed a confirmation to the captain, and we'll send the start time and login details before the CTF.</p>
+    <section className="rg-wrap rg-done">
+      <div className="rg-badge" aria-hidden>
+        <img src="/leaderboard/frame-gold.png" alt="" width={200} height={179} />
+        <span><Check size={46} strokeWidth={3} /></span>
       </div>
+      <p className="rg-pill"><span className="rg-dot" />You're in · {eventTitle}</p>
+      <h1 className="rg-h1 center">{done.team} is registered.</h1>
+      <p className="rg-sub center">We've emailed a confirmation to the captain, and we'll send the start time and login details before the CTF.</p>
 
-      <div className="flex flex-col gap-5 rounded-[20px] border border-white/10 bg-white/[0.03] p-5 sm:p-8">
-        <div>
-          <p className="font-mono text-[12px] tracking-[0.08em] text-lime">YOUR REFERRAL LINK</p>
-          <h2 className="mt-2 text-[26px] font-bold">Bring more teams to the CTF</h2>
-          <p className="mt-1.5 text-[15px] leading-relaxed text-white/55">Every team that registers through your link is counted under {done.team}. Your code: <span className="font-mono text-white">{done.code}</span></p>
+      <div className="rg-card rg-share">
+        <div className="rg-share-head">
+          <div>
+            <p className="rg-eyebrow">Your referral link</p>
+            <h2>Bring more teams to the CTF</h2>
+            <p>Every team that registers through your link is counted under {done.team} on the referral leaderboard.</p>
+          </div>
+          <div className="rg-code"><span>Code</span><b>{done.code}</b></div>
         </div>
-        <div className="flex flex-wrap gap-2.5">
-          <label className="flex h-[52px] min-w-0 flex-[1_1_320px] items-center rounded-xl border border-white/12 bg-black/40 px-4">
+        <div className="rg-linkrow">
+          <label className="rg-in rg-link">
             <span className="sr-only">Your referral link</span>
-            <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} className="w-full bg-transparent font-mono text-[14px] text-white focus:outline-none" />
+            <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} />
           </label>
-          <button type="button" onClick={copy} className="btn btn-lime">
-            {copied ? <><Check size={18} aria-hidden />Copied</> : <><Copy size={18} aria-hidden />Copy link</>}
+          <button type="button" onClick={copy} className={`rg-btn rg-copy ${copied ? 'ok' : ''}`}>
+            {copied ? <><Check size={17} aria-hidden />Copied</> : <><Copy size={17} aria-hidden />Copy link</>}
           </button>
         </div>
-        <div className="flex flex-wrap gap-2.5">
+        <div className="rg-socials">
           {shares.map((s) => (
-            <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer"
-              className="flex min-h-11 items-center rounded-xl border border-white/12 px-4 text-[15px] text-white/90 hover:border-white/30 hover:text-white">{s.label}</a>
+            <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className={`rg-soc ${s.cls}`}>
+              <Icon d={s.d} fill="currentColor" />Share on {s.label}
+            </a>
           ))}
         </div>
-        <div className="grid grid-cols-2 gap-3 border-t border-white/10 pt-5">
-          <div><p className="text-[32px] font-extrabold tabular-nums">{stats?.opens ?? 0}</p><p className="text-[14px] text-white/50">link opens</p></div>
-          <div><p className="text-[32px] font-extrabold tabular-nums">{stats?.teams ?? 0}</p><p className="text-[14px] text-white/50">teams registered with your link</p></div>
+        <div className="rg-stats">
+          <div><b>{stats?.opens ?? 0}</b><span>link opens</span></div>
+          <div><b>{stats?.teams ?? 0}</b><span>teams registered with your link</span></div>
+          <Link to={`/${slug}/leaderboard`} className="rg-lb"><Trophy size={16} aria-hidden />See the leaderboard<ArrowRight size={15} aria-hidden /></Link>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        <Link to={`/events/${slug}`} className="btn btn-ghost">Event details</Link>
-      </div>
+      <Link to={`/events/${slug}`} className="rg-back">Event details and rules <ArrowRight size={15} aria-hidden /></Link>
     </section>
   );
 };
+
+/* Scoped styles. Plain class names (not Tailwind) so the auto light/dark swap leaves this page as designed. */
+const CSS = `
+.rg{--bg:#ffffff;--ink:#1d1d1f;--mute:#6e6e73;--faint:#86868b;--line:#e8e8ed;--fill:#f5f5f7;--green:#1d1d1f;--lime:#a3e635;
+  background:var(--bg);color:var(--ink);min-height:100vh;padding:112px 0 96px;
+  font-family:Inter,'Archivo',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.rg *{box-sizing:border-box}
+.rg-wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+.rg-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:36px;align-items:start}
+@media(min-width:1024px){.rg-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:48px}.rg-side{position:sticky;top:104px}}
+.rg-side{display:flex;flex-direction:column;gap:16px}
+.rg-ticket{position:relative;overflow:hidden;border-radius:28px;padding:0 28px 28px;color:#fff;background:#000;
+  box-shadow:0 30px 60px -30px rgba(16,20,28,.55),0 1px 0 rgba(255,255,255,.06) inset}
+.rg-cover{position:relative;margin:0 -28px -64px;aspect-ratio:16/10;overflow:hidden}.rg-cover img{width:100%;height:100%;object-fit:cover;object-position:28% 40%;display:block}.rg-cover:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,#000 100%)}
+.rg-pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600;letter-spacing:.01em;
+  background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.18);margin:0;position:relative;backdrop-filter:blur(8px)}
+.rg-done .rg-pill{background:#f5f5f7;color:var(--ink);border-color:var(--line)}
+.rg-dot{width:7px;height:7px;border-radius:50%;background:#34c759;box-shadow:0 0 0 4px rgba(52,199,89,.2)}
+.rg-h1{position:relative;font-size:clamp(40px,6vw,62px);line-height:.98;letter-spacing:-.045em;font-weight:800;margin:18px 0 12px}
+.rg-sub{position:relative;font-size:16.5px;line-height:1.55;color:rgba(255,255,255,.66);margin:0;max-width:440px}
+.rg-done .rg-sub{color:var(--mute)}
+.center{text-align:center;margin-left:auto;margin-right:auto}
+.rg-facts{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:26px 0 0;border-radius:18px;overflow:hidden;background:rgba(255,255,255,.08)}
+.rg-facts div{background:#0d0d0f;padding:14px 16px}
+.rg-facts dt{display:flex;align-items:center;gap:6px;font-size:12.5px;color:rgba(255,255,255,.5)}
+.rg-facts dd{margin:5px 0 0;font-size:15px;font-weight:600}
+.rg-invite{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px 16px;box-shadow:0 8px 24px -16px rgba(0,0,0,.25)}
+.rg-invite-ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#1d1d1f;color:#fff}
+.rg-invite p{margin:0;font-size:14.5px;line-height:1.4}.rg-invite p span{color:var(--mute);font-size:13px}.rg-invite b{font-weight:700;color:var(--ink)}
+.rg-links{display:flex;flex-wrap:wrap;gap:8px 18px;padding:2px 6px}
+.rg-links a,.rg-back{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;font-weight:600;color:var(--green);text-decoration:none}
+.rg-links a:hover,.rg-back:hover{text-decoration:underline;text-underline-offset:4px}
+.rg-card{background:#fff;border:1px solid #ececf0;border-radius:28px;padding:28px 22px;display:flex;flex-direction:column;gap:26px;
+  box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 48px -28px rgba(0,0,0,.18)}
+@media(min-width:640px){.rg-card{padding:36px}}
+.rg-card-head h2,.rg-share h2{font-size:28px;letter-spacing:-.03em;font-weight:750;margin:0}
+.rg-card-head p,.rg-share-head p{margin:6px 0 0;font-size:15px;color:var(--mute);line-height:1.5}
+.rg-steps{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 0;padding:4px;background:var(--fill);border-radius:14px;width:fit-content;max-width:100%}
+.rg-steps li{display:flex;align-items:center;gap:7px;padding:7px 11px 7px 8px;border-radius:10px;font-size:13px;font-weight:600;color:var(--faint)}
+.rg-steps li span{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:#e3e3e8;color:var(--mute)}
+.rg-steps li.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.rg-steps li.on span{background:var(--green);color:#fff}
+.rg-set{border:0;margin:0;padding:24px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:14px;min-width:0}
+.rg-set legend{float:left;width:100%;display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;letter-spacing:-.01em;margin-bottom:2px}
+.rg-set legend span{font-size:12px;font-weight:700;color:#fff;background:#1d1d1f;border-radius:8px;padding:3px 7px;font-variant-numeric:tabular-nums}
+.rg-set legend em{font-style:normal;font-weight:500;font-size:13px;color:var(--faint)}
+.rg-set legend+*{clear:both}
+.rg-two{display:grid;gap:14px}@media(min-width:640px){.rg-two{grid-template-columns:1fr 1fr}}
+.rg-field{display:flex;flex-direction:column;gap:7px;font-size:13.5px;font-weight:600;color:#3a3a3c;min-width:0}
+.rg-in{height:50px;width:100%;border-radius:14px;border:1px solid transparent;background:var(--fill);padding:0 16px;font:inherit;font-size:15.5px;font-weight:450;color:var(--ink);
+  transition:background .15s,border-color .15s,box-shadow .15s;outline:none}
+.rg-in::placeholder{color:#a1a1a6}
+.rg-in:hover{background:#efeff2}
+.rg-in:focus,.rg-ref:focus-within{background:#fff;border-color:#1d1d1f;box-shadow:0 0 0 4px rgba(0,0,0,.08)}
+.rg-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%236e6e73' stroke-width='2'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:40px}
+.rg-hint{margin:-4px 0 0;font-size:13px;color:var(--faint)}
+.rg-mate{display:grid;grid-template-columns:1fr 44px;gap:8px;align-items:center}
+.rg-mate .rg-av{display:none}
+.rg-mate .rg-in:nth-of-type(2){grid-column:1}
+.rg-mate .rg-x{grid-row:1/span 2;grid-column:2}
+@media(min-width:640px){.rg-mate{grid-template-columns:40px 1fr 1.25fr 44px}.rg-mate .rg-av{display:grid}.rg-mate .rg-in:nth-of-type(2){grid-column:auto}.rg-mate .rg-x{grid-row:auto;grid-column:auto}}
+.rg-av{width:40px;height:40px;border-radius:50%;place-items:center;font-weight:700;font-size:15px;color:var(--ink);background:#ececf0}
+.rg-x{height:44px;width:44px;border-radius:12px;border:0;background:transparent;color:var(--faint);display:grid;place-items:center;cursor:pointer}
+.rg-x:hover{background:#fff1f0;color:#d70015}
+.rg-add{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 16px;border-radius:999px;border:1px dashed #c7c7cc;background:#fff;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+.rg-add:hover{border-color:var(--green);color:var(--green)}
+.rg-ref{display:flex;align-items:center;gap:10px}
+.rg-ref input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:inherit;font-size:15.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.rg-ref input::placeholder{text-transform:none;letter-spacing:0;font-weight:450;color:#a1a1a6}
+.rg-ref.ok{background:#fff;border-color:#d2d2d7}
+.rg-ref b{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:#fff;background:var(--green);border-radius:999px;padding:4px 10px}
+.rg-agree{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:16px;background:var(--fill);font-size:14px;line-height:1.5;color:#3a3a3c;cursor:pointer}
+.rg-agree input{margin-top:2px;width:18px;height:18px;accent-color:#1d1d1f;flex:none}
+.rg-agree a{color:var(--green);font-weight:600;text-decoration:none}.rg-agree a:hover{text-decoration:underline}
+.rg-err{margin:0;border-radius:14px;padding:12px 16px;background:#fff1f0;border:1px solid #ffd4d0;color:#b3261e;font-size:14px}
+.rg-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:56px;width:100%;border:0;border-radius:16px;cursor:pointer;
+  font:inherit;font-size:16.5px;font-weight:700;letter-spacing:-.01em;color:#fff;background:linear-gradient(180deg,#24282f,#111317);
+  box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 12px 24px -12px rgba(17,19,23,.6);transition:transform .12s,box-shadow .2s}
+.rg-btn:hover{transform:translateY(-1px);box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 16px 30px -12px rgba(17,19,23,.65)}
+.rg-btn:disabled{opacity:.6;transform:none;cursor:default}
+.rg-fine{margin:-12px 0 0;text-align:center;font-size:13px;color:var(--faint)}
+.rg-done{display:flex;flex-direction:column;align-items:center;max-width:820px}
+.rg-badge{position:relative;width:200px;height:179px;margin-bottom:10px}
+.rg-badge img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.rg-badge span{position:absolute;left:41px;top:20px;width:116px;height:116px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:radial-gradient(circle at 35% 30%,#3a3a3c,#000);box-shadow:inset 0 2px 6px rgba(255,255,255,.2)}
+.rg-done .rg-h1{color:var(--ink)}
+.rg-share{width:100%;margin-top:34px;text-align:left}
+.rg-share-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:18px;align-items:flex-start}
+.rg-share-head>div:first-child{flex:1 1 320px}
+.rg-eyebrow{margin:0 0 6px!important;font-size:12.5px!important;font-weight:700;color:var(--faint)!important;letter-spacing:.06em;text-transform:uppercase}
+.rg-code{border-radius:18px;padding:12px 18px;background:linear-gradient(160deg,#fffaf0,#fdf1d6);border:1px solid #f0dcaa;text-align:center;min-width:140px}
+.rg-code span{display:block;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9a6b12}
+.rg-code b{display:block;margin-top:3px;font-size:24px;letter-spacing:.06em;color:#5c3d05}
+.rg-linkrow{display:flex;flex-wrap:wrap;gap:10px}
+.rg-link{flex:1 1 320px;display:flex;align-items:center;height:56px}
+.rg-link input{width:100%;border:0;background:transparent;outline:none;font:inherit;font-size:14.5px;color:var(--ink)}
+.rg-copy{width:auto;padding:0 24px;flex:none}
+.rg-copy.ok{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px #d2d2d7}
+.rg-socials{display:grid;gap:10px}@media(min-width:640px){.rg-socials{grid-template-columns:repeat(3,1fr)}}
+.rg-soc{display:flex;align-items:center;justify-content:center;gap:9px;height:50px;border-radius:14px;font-size:14.5px;font-weight:650;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:#fff;transition:transform .12s,box-shadow .2s}
+.rg-soc:hover{transform:translateY(-1px);box-shadow:0 10px 20px -14px rgba(0,0,0,.35)}
+.rg-soc.wa svg{color:#25D366}.rg-soc.li svg{color:#0A66C2}.rg-soc.xx svg{color:#000}
+.rg-stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;padding-top:22px;border-top:1px solid var(--line);align-items:end}
+.rg-stats b{display:block;font-size:40px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+.rg-stats span{font-size:13.5px;color:var(--mute)}
+.rg-lb{grid-column:1/-1;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:14px;background:var(--fill);color:var(--ink);font-weight:650;font-size:14.5px;text-decoration:none}
+.rg-lb:hover{background:#ececf0}
+@media(min-width:640px){.rg-stats{grid-template-columns:auto auto 1fr}.rg-lb{grid-column:auto;margin:0;justify-self:end;padding:0 18px}}
+.rg-back{margin-top:22px}
+`;
 
 export default EventSlugRoute;
