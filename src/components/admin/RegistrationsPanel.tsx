@@ -9,7 +9,7 @@ import { eventBySlug } from '../../data/events';
 const EVENTS = ['beyond-the-earth'];
 const SITE = 'https://cyberhx.com';
 
-type Reg = { id: string; team_name: string; country: string; organization: string; captain_name: string; captain_email: string; captain_phone: string; members: { name: string; email: string }[]; referral_code: string; referred_by: string | null; created_at: string; mail_status?: string };
+type Reg = { id: string; team_name: string; country: string; organization: string; captain_name: string; captain_email: string; captain_phone: string; members: { name: string; email: string }[]; referral_code: string; referred_by: string | null; created_at: string; mail_status?: string; team_no?: number | null; team_changes?: number; codes_sent?: number };
 type Code = { code: string; owner_name: string; organization: string; kind: 'player' | 'ambassador' | 'partner'; created_at: string; opens: number; teams: number; players: number };
 
 async function rpc<T>(fn: string, body: object): Promise<{ data: T | null; error: string }> {
@@ -282,7 +282,7 @@ export const RegistrationsPanel = () => {
                         )) : <span className="text-gray-500">Solo</span>}
                       </td>
                       <td className="p-3 text-gray-300">{r.country || '—'}</td>
-                      <td className="p-3"><span className="block font-mono text-gray-300">{r.referral_code}</span><span className="block text-gray-500">via {r.referred_by ? <span className="font-mono">{r.referred_by}</span> : 'direct'}</span></td>
+                      <td className="p-3"><span className="block font-mono text-gray-300">{r.team_no ? `HX-${String(r.team_no).padStart(4, '0')} · ` : ''}{r.referral_code}</span><span className="block text-gray-500">via {r.referred_by ? <span className="font-mono">{r.referred_by}</span> : 'direct'}</span>{!!r.team_changes && <span className="block text-[#ff9f0a]">{r.team_changes}/2 player changes</span>}</td>
                       <td className="p-3"><span className={`rounded-full px-2 py-0.5 text-[11.5px] ${r.mail_status === 'sent' ? 'bg-[#30D158]/15 text-[#30D158]' : r.mail_status === 'failed' ? 'bg-[#FF453A]/15 text-[#ff8a82]' : 'bg-white/10 text-gray-300'}`}>{r.mail_status || '—'}</span></td>
                       <td className="whitespace-nowrap p-3 text-gray-500" title={fullDate(r.created_at)}>{fullDate(r.created_at)}<span className="block">{timeAgo(r.created_at)}</span></td>
                     </tr>

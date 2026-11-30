@@ -26,3 +26,8 @@ AS $$
 $$;
 REVOKE ALL ON FUNCTION public.pass_team_no(text, text) FROM public;
 GRANT EXECUTE ON FUNCTION public.pass_team_no(text, text) TO anon, authenticated;
+
+-- Helpers are not API calls: only the trigger and other functions use them.
+REVOKE EXECUTE ON FUNCTION public.set_team_no() FROM anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.mask_email(text) FROM anon, authenticated;
+ALTER FUNCTION public.mask_email(text) SET search_path TO 'public';

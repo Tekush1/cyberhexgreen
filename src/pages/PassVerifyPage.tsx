@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase';
 import { eventBySlug } from '../data/events';
 import { flagUrl } from '../data/countries';
 import { Seo } from '../features/seo/Seo';
-import { codeFromMissionId, countryCode, FollowCyberHx, refUrl } from '../components/events/BoardingPass';
+import { codeFromMissionId, countryCode, flightNo, FollowCyberHx, refUrl } from '../components/events/BoardingPass';
 import NotFoundPage from './NotFoundPage';
 
 /* cyberhx.com/<event>/verify?id=BTE27-IND-CODE&n=Name : what the QR on a boarding pass opens.
@@ -23,6 +23,7 @@ const PassVerifyPage = () => {
   const [row, setRow] = useState<Row | null>(null);
   const [state, setState] = useState<'loading' | 'ok' | 'bad'>('loading');
   const [copied, setCopied] = useState(false);
+  const [teamNo, setTeamNo] = useState<number | null>(null);
 
   useEffect(() => {
     if (!code) { setState('bad'); return; }
@@ -30,11 +31,15 @@ const PassVerifyPage = () => {
       const r = Array.isArray(data) ? (data[0] as Row | undefined) : undefined;
       if (r) { setRow(r); setState('ok'); } else setState('bad');
     });
+    supabase.rpc('pass_team_no', { p_event: eventSlug, p_code: code }).then(({ data }) => setTeamNo(typeof data === 'number' ? data : null));
   }, [eventSlug, code]);
 
   if (!event) return <NotFoundPage />;
   const players = row?.players || [];
-  const holder = players.find((p) => p.toLowerCase() === wanted.toLowerCase()) || row?.captain_name || '';
+  // The pass names one player (?n=). If that player was removed from the team, say so instead of verifying.
+  const named = wanted ? players.find((p) => p.toLowerCase() === wanted.toLowerCase()) : undefined;
+  const removed = !!(row && wanted && !named);
+  const holder = named || row?.captain_name || '';
   const link = refUrl(eventSlug, code);
   const iso = row ? countryCode(row.country) : '';
   const copy = async () => { try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* blocked */ } };
@@ -55,7 +60,16 @@ const PassVerifyPage = () => {
           </div>
         )}
 
-        {state === 'ok' && row && (
+        {state === 'ok' && row && removed && (
+          <div className="pv-card center">
+            <span className="pv-ic warn"><ShieldAlert size={30} aria-hidden /></span>
+            <h1>This pass is no longer valid.</h1>
+            <p className="pv-sub"><b>{wanted}</b> is not in the team <b>{row.team_name}</b> anymore. Ask the team captain for help.</p>
+            <Link to={`/${eventSlug}?registrationform`} className="pv-btn">Register a team<ArrowRight size={17} aria-hidden /></Link>
+          </div>
+        )}
+
+        {state === 'ok' && row && !removed && (
           <>
             <div className="pv-card">
               <div className="pv-top">
@@ -69,6 +83,8 @@ const PassVerifyPage = () => {
                 <div><dt>Country</dt><dd>{flagUrl(iso) && <img src={flagUrl(iso)} alt="" width={22} height={15} />}{row.country || '—'}</dd></div>
                 <div><dt>College / organisation</dt><dd>{row.organization || '—'}</dd></div>
                 <div><dt>Mission date</dt><dd>{event.date}</dd></div>
+                <div><dt>Flight</dt><dd>{teamNo ? flightNo(teamNo) : '—'}</dd></div>
+                <div><dt>Players</dt><dd>{players.length} of 4</dd></div>
               </dl>
             </div>
 
@@ -94,7 +110,7 @@ const CSS = `
 .pv-card{background:#fff;border:1px solid #ececf0;border-radius:28px;padding:28px 24px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 48px -28px rgba(0,0,0,.18)}
 @media(min-width:640px){.pv-card{padding:36px}}
 .pv-card.center{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
-.pv-ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin-bottom:8px}.pv-ic.bad{background:#fff1f0;color:#d70015}
+.pv-ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin-bottom:8px}.pv-ic.bad{background:#fff1f0;color:#d70015}.pv-ic.warn{background:#fff8e6;color:#b25e00}
 .pv-top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
 .pv-badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:7px 13px;background:#1d1d1f;color:#fff;font-size:13px;font-weight:650}
 .pv-badge svg{color:#34c759}

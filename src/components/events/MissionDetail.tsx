@@ -15,9 +15,9 @@ export const MissionDetail = ({ e, writeups }: { e: Event; writeups: Card[] }) =
   const others = events.filter((x) => x.slug !== e.slug);
   const steps = [
     { Icon: Users, t: 'Register your team', d: 'Free, 1 to 4 players from any college or company. Each email can be in one team only.', to: reg, cta: 'Open the form' },
-    { Icon: QrCode, t: 'Get your boarding pass', d: 'Every player gets a mission pass with a QR code that proves they are registered. Save it and post it.', to: reg, cta: 'View your pass' },
+    { Icon: QrCode, t: 'Get your boarding pass', d: 'Every player gets a mission pass with a QR code that proves they are registered. Save it and post it.', to: `${reg}&find=1`, cta: 'View your pass' },
     { Icon: Trophy, t: 'Bring more teams', d: 'Your team gets its own referral link. Teams that join through it put you on the referral leaderboard.', to: `/${e.slug}/leaderboard`, cta: 'See the leaderboard' },
-    { Icon: Mail, t: 'Get ready to play', d: 'The captain gets the start time and login details by email before the CTF, and can add or remove teammates.', to: reg, cta: 'Manage your team' },
+    { Icon: Mail, t: 'Get ready to play', d: 'The captain gets the start time and login details by email before the CTF, and can add or remove teammates.', to: `${reg}&find=1`, cta: 'Manage your team' },
   ];
 
   return (
@@ -31,7 +31,7 @@ export const MissionDetail = ({ e, writeups }: { e: Event; writeups: Card[] }) =
         </nav>
       </div>
 
-      <MissionBanner className="md-hero" asH1 secondary={{ to: reg, label: 'Already registered? View your team' }} />
+      <MissionBanner className="md-hero" asH1 secondary={{ to: `${reg}&find=1`, label: 'Already registered? View your team' }} />
 
       <div className="md-wrap">
         <section aria-labelledby="how-h" className="md-sec">

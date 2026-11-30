@@ -128,7 +128,7 @@ export default function EventDetailPage() {
                 {ownReg ? (
                   <>
                     <Link to={regPath} className="btn btn-mono">Register your team <ArrowRight size={16} /></Link>
-                    <Link to={regPath} className="btn btn-ghost">Already registered? View your team</Link>
+                    <Link to={`${regPath}&find=1`} className="btn btn-ghost">Already registered? View your team</Link>
                   </>
                 ) : (
                   <>

@@ -217,7 +217,9 @@ const EventRegistrationPage = ({ slug }: { slug: string }) => {
 /** "Already registered? View your boarding pass": captain or teammate email -> their pass. Rate-limited in the database (public.pass_find). */
 const FindPass = ({ slug }: { slug: string }) => {
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
+  const [params] = useSearchParams();
+  // ?find=1 (from "Already registered? View your team" links) opens the email box straight away.
+  const [open, setOpen] = useState(params.has('find'));
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
