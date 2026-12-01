@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { HomeReferralBoard } from './HomeReferralBoard';
+import { HomeAttendingBand } from './HomeAttendingBand';
 
 /* Home: registration call for Null Origin: Beyond the Earth (took the ambassador section's place).
    Same poster style: an outlined word over a solid one; three sample boarding passes on the right. */
@@ -42,6 +43,7 @@ export const EventRegisterSection = () => (
       </Link>
     </div>
   </section>
+  <HomeAttendingBand />
   <HomeReferralBoard />
   </>
 );
