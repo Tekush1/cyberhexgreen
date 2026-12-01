@@ -128,3 +128,19 @@ REVOKE ALL ON FUNCTION public.team_code_check(text, text, text, text) FROM publi
 REVOKE ALL ON FUNCTION public.team_delete_confirm(text, text, text, text) FROM public;
 GRANT EXECUTE ON FUNCTION public.team_code_request(text, text, text) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.team_delete_confirm(text, text, text, text) TO anon, authenticated;
+
+-- Admin -> Registrations -> Teams: delete a team (owner and event roles).
+CREATE OR REPLACE FUNCTION public.admin_team_delete(p_id uuid)
+ RETURNS text LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path TO 'public'
+AS $$
+DECLARE v_team text;
+BEGIN
+  IF NOT can('registrations') THEN RAISE EXCEPTION 'You do not have access to registrations.' USING ERRCODE = '42501'; END IF;
+  SELECT team_name INTO v_team FROM event_registrations WHERE id = p_id;
+  IF v_team IS NULL THEN RAISE EXCEPTION 'This team was already deleted.' USING ERRCODE = 'P0001'; END IF;
+  DELETE FROM referral_codes WHERE registration_id = p_id;
+  DELETE FROM event_registrations WHERE id = p_id;
+  RETURN v_team;
+END $$;
+REVOKE ALL ON FUNCTION public.admin_team_delete(uuid) FROM public, anon;
+GRANT EXECUTE ON FUNCTION public.admin_team_delete(uuid) TO authenticated;

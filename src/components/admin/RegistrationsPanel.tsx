@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Check, Copy, Loader2, Plus, Search, Users, Link2, Percent, Ticket } from 'lucide-react';
+import { Check, Copy, Loader2, Plus, Search, Trash2, Users, Link2, Percent, Ticket } from 'lucide-react';
 import { SUPABASE_KEY, SUPABASE_URL, getAdminToken, sbSelect, timeAgo } from './adminApi';
 import { eventBySlug } from '../../data/events';
 
@@ -51,6 +51,20 @@ export const RegistrationsPanel = () => {
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState({ owner: '', org: '', kind: 'ambassador' as Code['kind'] });
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState('');
+  const [note, setNote] = useState('');
+
+  // Delete a team (public.admin_team_delete): its players can register again; its flight number is not reused.
+  const removeTeam = async (r: Reg) => {
+    const players = 1 + (r.members?.length || 0);
+    if (!window.confirm(`Delete the team "${r.team_name}"?\n\n${players} player${players === 1 ? '' : 's'} will be removed, its boarding passes and referral link stop working, and it leaves the leaderboard. This can't be undone.`)) return;
+    setDeleting(r.id); setNote('');
+    const res = await rpc<string>('admin_team_delete', { p_id: r.id });
+    setDeleting('');
+    if (res.error) { setNote(res.error); return; }
+    setRegs((rs) => rs.filter((x) => x.id !== r.id));
+    setNote(`Deleted the team "${res.data || r.team_name}".`);
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -175,6 +189,7 @@ export const RegistrationsPanel = () => {
       )}
 
       {error && <p role="alert" className="rounded-xl border border-[#FF453A]/30 bg-[#FF453A]/10 px-4 py-2.5 text-[13.5px] text-[#ff8a82]">{error}</p>}
+      {note && <p role="status" className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-[13.5px] text-gray-300">{note}</p>}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
@@ -269,7 +284,7 @@ export const RegistrationsPanel = () => {
             shownRegs.length === 0 ? <p className="p-6 text-[13px] text-gray-500">No teams yet. The form is at cyberhx.com/{event}?registrationform</p> : (
               <table className="w-full min-w-[1100px] text-[13px]">
                 <thead className="text-left text-gray-500"><tr>
-                  <th className="p-3 font-medium">Team</th><th className="p-3 font-medium">Captain</th><th className="p-3 font-medium">Teammates</th><th className="p-3 font-medium">Country</th><th className="p-3 font-medium">Codes</th><th className="p-3 font-medium">Email</th><th className="p-3 font-medium">Registered</th>
+                  <th className="p-3 font-medium">Team</th><th className="p-3 font-medium">Captain</th><th className="p-3 font-medium">Teammates</th><th className="p-3 font-medium">Country</th><th className="p-3 font-medium">Codes</th><th className="p-3 font-medium">Email</th><th className="p-3 font-medium">Registered</th><th className="p-3"><span className="sr-only">Delete</span></th>
                 </tr></thead>
                 <tbody>
                   {shownRegs.map((r) => (
@@ -285,6 +300,7 @@ export const RegistrationsPanel = () => {
                       <td className="p-3"><span className="block font-mono text-gray-300">{r.team_no ? `HX-${String(r.team_no).padStart(4, '0')} · ` : ''}{r.referral_code}</span><span className="block text-gray-500">via {r.referred_by ? <span className="font-mono">{r.referred_by}</span> : 'direct'}</span>{!!r.team_changes && <span className="block text-[#ff9f0a]">{r.team_changes}/2 player changes</span>}</td>
                       <td className="p-3"><span className={`rounded-full px-2 py-0.5 text-[11.5px] ${r.mail_status === 'sent' ? 'bg-[#30D158]/15 text-[#30D158]' : r.mail_status === 'failed' ? 'bg-[#FF453A]/15 text-[#ff8a82]' : 'bg-white/10 text-gray-300'}`}>{r.mail_status || '—'}</span></td>
                       <td className="whitespace-nowrap p-3 text-gray-500" title={fullDate(r.created_at)}>{fullDate(r.created_at)}<span className="block">{timeAgo(r.created_at)}</span></td>
+                      <td className="p-2 text-right"><button type="button" onClick={() => removeTeam(r)} disabled={deleting === r.id} aria-label={`Delete team ${r.team_name}`} title="Delete team" className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-[#FF453A]/15 hover:text-[#FF453A] disabled:opacity-50">{deleting === r.id ? <Loader2 size={15} className="animate-spin" /> : <Trash2 size={15} />}</button></td>
                     </tr>
                   ))}
                 </tbody>
