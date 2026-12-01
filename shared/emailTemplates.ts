@@ -669,22 +669,22 @@ function registrationHtml(v: RegistrationVars, team: string, who: string, player
 </body></html>`;
 }
 
-/* ───────── Team change code (remove a teammate from the team dashboard) ─────────
-   Sent to the captain by api/voucher-queue.ts (team_codes). Plain white layout, like the registration email. */
-export interface TeamCodeVars { captain: string; team: string; member: string; code: string; event: string; dashboardUrl: string }
+/* ───────── Team code (team dashboard: remove a player or delete the team) ─────────
+   Sent to the captain by api/voucher-queue.ts (team_codes). One code per team, valid for 1 hour. */
+export interface TeamCodeVars { captain: string; team: string; until: string; code: string; event: string; dashboardUrl: string }
 
 export function renderTeamCodeEmail(v: TeamCodeVars): { subject: string; html: string; text: string } {
   const who = firstName(v.captain);
   const F = "-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,Helvetica,Arial,sans-serif";
-  const subject = `${v.code} is your code to remove ${v.member} from ${v.team}`.slice(0, 200);
+  const subject = `${v.code} is your team code for ${v.team}`.slice(0, 200);
   const text = [
     who ? `Hi ${who},` : 'Hi,',
     '',
-    `Someone asked to remove ${v.member} from your team ${v.team} for ${v.event}.`,
+    `Someone asked to make a change to your team ${v.team} for ${v.event}: removing a player or deleting the team.`,
     `Your code: ${v.code}`,
     '',
-    'Enter it on your team dashboard within 15 minutes. If this was not you, ignore this email and nothing changes.',
-    'Each team can remove players 2 times.',
+    `It works until ${v.until}, for any change during that time. If this was not you, ignore this email and nothing changes.`,
+    'Each team can remove players 2 times. Deleting a team cannot be undone.',
     '',
     v.dashboardUrl,
     '',
@@ -692,16 +692,17 @@ export function renderTeamCodeEmail(v: TeamCodeVars): { subject: string; html: s
   ].join('\n');
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${esc(subject)}</title></head>
 <body style="margin:0;padding:0;background:#ffffff;font-family:${F};color:#1d1d1f;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Your code to remove ${esc(v.member)} from ${esc(v.team)}.</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Your team code for ${esc(v.team)}, valid until ${esc(v.until)}.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:28px 14px 40px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
   <tr><td style="padding:0 4px 22px;"><span style="font-size:22px;font-weight:800;letter-spacing:-.02em;">cyber<span style="color:#3f6212;">hx</span></span></td></tr>
   <tr><td style="border:1px solid #ececf0;border-radius:24px;padding:30px 26px;">
-    <p style="margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#86868b;">Team change</p>
-    <h1 style="margin:8px 0 10px;font-size:26px;line-height:1.15;letter-spacing:-.03em;font-weight:800;">Remove ${esc(v.member)} from ${esc(v.team)}?</h1>
-    <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#3a3a3c;">${who ? `Hi ${esc(who)}, e` : 'E'}nter this code on your team dashboard to confirm. It works for 15 minutes.</p>
-    <p style="margin:0 0 20px;text-align:center;"><span style="display:inline-block;padding:16px 26px;border-radius:16px;background:#111317;color:#ffffff;font-size:34px;font-weight:800;letter-spacing:.32em;">${esc(v.code)}</span></p>
-    <p style="margin:0;font-size:13.5px;line-height:1.6;color:#6e6e73;">If this was not you, ignore this email and nothing changes. Each team can remove players 2 times.</p>
+    <p style="margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#86868b;">Team code</p>
+    <h1 style="margin:8px 0 10px;font-size:26px;line-height:1.15;letter-spacing:-.03em;font-weight:800;">Confirm a change to ${esc(v.team)}</h1>
+    <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#3a3a3c;">${who ? `Hi ${esc(who)}, e` : 'E'}nter this code on your team dashboard to remove a player or delete the team.</p>
+    <p style="margin:0 0 12px;text-align:center;"><span style="display:inline-block;padding:16px 26px;border-radius:16px;background:#111317;color:#ffffff;font-size:34px;font-weight:800;letter-spacing:.32em;">${esc(v.code)}</span></p>
+    <p style="margin:0 0 20px;text-align:center;font-size:14px;color:#3a3a3c;">Works until <b>${esc(v.until)}</b></p>
+    <p style="margin:0;font-size:13.5px;line-height:1.6;color:#6e6e73;">If this was not you, ignore this email and nothing changes. Each team can remove players 2 times. Deleting a team can't be undone.</p>
     <p style="margin:20px 0 0;"><a href="${esc(v.dashboardUrl)}" style="color:#1d1d1f;font-weight:700;">Open your team dashboard &rarr;</a></p>
   </td></tr>
   <tr><td style="padding:22px 4px 0;font-size:12.5px;color:#86868b;">CyberHx &middot; ${esc(v.event)} &middot; <a href="https://cyberhx.com" style="color:#6e6e73;">cyberhx.com</a></td></tr>

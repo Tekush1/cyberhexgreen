@@ -62,8 +62,36 @@ async function adminSignIn(email: string, password: string): Promise<string> {
     body: '{}',
   });
   if (!chk.ok || (await chk.json()) !== true) { logSignIn({ action: 'failed', email }); throw new Error('This account has no admin access. Ask the owner to add you in Admin → Team.'); }
-  logSignIn({ action: 'login' }, data.access_token);
   return data.access_token as string;
+}
+
+/* Second step: a 6-digit code from an authenticator app (Supabase Auth MFA, TOTP), through the Auth REST API.
+   First sign-in: enroll (scan a QR). Later: challenge + verify. Verifying returns an aal2 access token. */
+const authFetch = async (path: string, token: string, init: RequestInit = {}) => {
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/${path}`, {
+    ...init,
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...(init.headers || {}) },
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.msg || data.message || data.error_description || 'Something went wrong. Try again.');
+  return data;
+};
+type Factor = { id: string; factor_type: string; status: string };
+type MfaStep = { token: string; factorId: string; qr?: string; secret?: string };
+async function mfaStart(token: string): Promise<MfaStep> {
+  const user = await authFetch('user', token);
+  const factors: Factor[] = (user.factors || []).filter((f: Factor) => f.factor_type === 'totp');
+  const ready = factors.find((f) => f.status === 'verified');
+  if (ready) return { token, factorId: ready.id };
+  for (const f of factors) await authFetch(`factors/${f.id}`, token, { method: 'DELETE' }).catch(() => {}); // an unfinished setup
+  const en = await authFetch('factors', token, { method: 'POST', body: JSON.stringify({ factor_type: 'totp', friendly_name: `CyberHx admin ${Date.now()}`, issuer: 'CyberHx' }) });
+  return { token, factorId: en.id, qr: en.totp?.qr_code, secret: en.totp?.secret };
+}
+async function mfaVerify(step: MfaStep, code: string): Promise<string> {
+  const ch = await authFetch(`factors/${step.factorId}/challenge`, step.token, { method: 'POST', body: '{}' });
+  const v = await authFetch(`factors/${step.factorId}/verify`, step.token, { method: 'POST', body: JSON.stringify({ challenge_id: ch.id, code }) });
+  if (!v.access_token) throw new Error('That code is not right. Check the app and try again.');
+  return v.access_token as string;
 }
 
 /** Who is signed in and with which team role (owner / hr / campaign / event). */
@@ -154,14 +182,33 @@ const LoginScreen = ({ onLogin, notice = '' }: { onLogin: () => void; notice?: s
   const [error, setError] = useState(notice);
   const [loading, setLoading] = useState(false);
 
+  const [mfa, setMfa] = useState<MfaStep | null>(null);
+  const [otp, setOtp] = useState('');
+
   const handleLogin = async () => {
     setLoading(true);
     try {
       const token = await adminSignIn(email.trim(), pw);
-      sessionStorage.setItem(TOKEN_KEY, token);
-      onLogin();
+      setMfa(await mfaStart(token));
+      setPw('');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Login failed.');
+    }
+    setLoading(false);
+  };
+
+  const handleCode = async () => {
+    if (!mfa) return;
+    if (!/^\d{6}$/.test(otp)) { setError('Enter the 6-digit code from your authenticator app.'); return; }
+    setLoading(true);
+    try {
+      const token = await mfaVerify(mfa, otp);
+      sessionStorage.setItem(TOKEN_KEY, token);
+      logSignIn({ action: 'login' }, token);
+      onLogin();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'That code is not right.');
+      setOtp('');
     }
     setLoading(false);
   };
@@ -175,6 +222,29 @@ const LoginScreen = ({ onLogin, notice = '' }: { onLogin: () => void; notice?: s
           <h1 className="text-[28px] font-semibold tracking-[-0.02em] text-white">Sign in</h1>
           <p className="text-gray-500 text-[15px] mt-1">CyberHx team</p>
         </div>
+        {mfa ? (
+          <div className="space-y-4">
+            {mfa.qr ? (
+              <>
+                <p className="text-[15px] leading-6 text-gray-300">Set up two-step sign-in once. Scan this with Google Authenticator, Microsoft Authenticator or Authy, then enter the 6-digit code it shows.</p>
+                <div className="flex justify-center rounded-2xl bg-white p-3"><img src={mfa.qr} alt="QR code for your authenticator app" width={180} height={180} /></div>
+                {mfa.secret && <p className="text-center text-xs text-gray-500">Can't scan? Enter this key: <span className="select-all break-all font-mono text-gray-300">{mfa.secret}</span></p>}
+              </>
+            ) : (
+              <p className="text-[15px] leading-6 text-gray-300">Enter the 6-digit code from your authenticator app.</p>
+            )}
+            <input inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={6} value={otp}
+              onChange={(e) => { setOtp(e.target.value.replace(/\D/g, '')); setError(''); }}
+              onKeyDown={(e) => e.key === 'Enter' && handleCode()} placeholder="000000" aria-label="6-digit code"
+              className="w-full bg-[#05080f] border border-white/10 rounded-xl px-4 py-3 text-center text-2xl tracking-[0.4em] text-white placeholder-gray-700 focus:outline-none focus:border-[#a3e635]/50" />
+            {error && <p className="text-red-400 text-sm flex items-center gap-1.5"><AlertTriangle size={14} />{error}</p>}
+            <button onClick={handleCode} disabled={loading}
+              className="w-full py-3 bg-[#a3e635] text-[#05080f] text-[17px] rounded-xl hover:bg-[#bef264] transition-colors flex items-center justify-center gap-2 disabled:opacity-60">
+              {loading && <Loader2 size={18} className="animate-spin" />}{loading ? 'Checking…' : 'Verify'}
+            </button>
+            <button type="button" onClick={() => { setMfa(null); setOtp(''); setError(''); }} className="w-full text-sm text-gray-500 hover:text-gray-300">Use a different account</button>
+          </div>
+        ) : (
         <div className="space-y-4">
           <div>
             <label className="text-gray-400 text-xs font-medium mb-1.5 block">Email</label>
@@ -196,6 +266,7 @@ const LoginScreen = ({ onLogin, notice = '' }: { onLogin: () => void; notice?: s
             {loading ? 'Signing in…' : 'Sign In'}
           </button>
         </div>
+        )}
       </motion.div>
     </div>
   );

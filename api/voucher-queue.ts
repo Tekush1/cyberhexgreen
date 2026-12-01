@@ -218,8 +218,8 @@ async function sendTeamCodes(auth: string, secret: string) {
   const results: Record<string, unknown>[] = [];
   for (const q of rows) {
     const mail = renderTeamCodeEmail({
-      captain: q.captain_name, team: q.team_name, member: q.member_name, code: q.code,
-      event: REG_EVENTS[q.event_slug]?.title || q.event_slug, dashboardUrl: `https://cyberhx.com/${q.event_slug}?registrationform`,
+      captain: q.captain_name, team: q.team_name, until: q.member_name, code: q.code, // team_code_claim puts the expiry time (IST) in member_name
+      event: REG_EVENTS[q.event_slug]?.title || q.event_slug, dashboardUrl: `https://cyberhx.com/${q.event_slug}?registrationform&find=1`,
     });
     try {
       const r = await sendDirect(viaOrder('auto', q.attempts), {

@@ -135,6 +135,7 @@ const EventRegistrationPage = ({ slug }: { slug: string }) => {
           </aside>
 
           <div className="rg-col">
+          {params.has('deleted') && <p role="status" className="rg-ok">Your team has been deleted. Its players can register again, in a new team or another one.</p>}
           <FindPass slug={slug} />
           <form onSubmit={submit} className="rg-card" noValidate>
             <header className="rg-card-head">
@@ -265,31 +266,51 @@ const TeamRoster = ({ slug, code, captain, roster, onChange }: { slug: string; c
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const full = roster.length >= 4;
-  // Remove a teammate: captain email -> 6-digit code by email -> confirm.
-  const [rm, setRm] = useState<{ name: string; step: 'ask' | 'code'; masked: string; otp: string } | null>(null);
+  // Remove a teammate or delete the team: captain email -> one 6-digit team code by email (valid 1 hour) -> confirm.
+  // Asking again while the code is valid sends no new email; we say which inbox to check and until when.
+  type Act = { kind: 'remove' | 'delete'; name: string; step: 'warn' | 'ask' | 'code'; otp: string };
+  const [rm, setRm] = useState<Act | null>(null);
+  const [sent, setSent] = useState<{ masked: string; until: string; reused: boolean } | null>(null);
+  const untilText = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const start = (kind: Act['kind'], name = '') => {
+    setOpen(false); setMsg(null);
+    const fresh = sent && new Date(sent.until) > new Date();
+    setRm({ kind, name, step: kind === 'delete' ? 'warn' : fresh ? 'code' : 'ask', otp: '' });
+  };
   const askCode = async () => {
     if (!rm) return;
     setMsg(null);
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.cap.trim())) { setMsg({ ok: false, text: 'Enter the email the captain registered with.' }); return; }
     setBusy(true);
-    const { data, error } = await supabase.rpc('team_remove_request', { p_event: slug, p_code: code, p_captain_email: f.cap.trim(), p_member: rm.name });
+    const { data, error } = await supabase.rpc('team_code_request', { p_event: slug, p_code: code, p_captain_email: f.cap.trim() });
     setBusy(false);
-    if (error || typeof data !== 'string') { setMsg({ ok: false, text: error?.message || 'Something went wrong. Please try again.' }); return; }
+    const d = data as { masked?: string; expires_at?: string; reused?: boolean } | null;
+    if (error || !d?.masked || !d.expires_at) { setMsg({ ok: false, text: error?.message || 'Something went wrong. Please try again.' }); return; }
     try { sessionStorage.setItem(capKey(slug), f.cap.trim()); } catch { /* private mode */ }
-    setRm({ ...rm, step: 'code', masked: data });
+    setSent({ masked: d.masked, until: d.expires_at, reused: !!d.reused });
+    setRm({ ...rm, step: 'code' });
   };
-  const confirmRemove = async (e: React.FormEvent) => {
+  const confirm = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!rm) return;
     setMsg(null);
     if (!/^\d{6}$/.test(rm.otp.trim())) { setMsg({ ok: false, text: 'Enter the 6-digit code from the email.' }); return; }
     setBusy(true);
+    if (rm.kind === 'delete') {
+      const { data, error } = await supabase.rpc('team_delete_confirm', { p_event: slug, p_code: code, p_captain_email: f.cap.trim(), p_otp: rm.otp.trim() });
+      setBusy(false);
+      if (error) { setMsg({ ok: false, text: error.message }); return; }
+      if (data !== true) { setMsg({ ok: false, text: 'That code is not right. Check the email and try again.' }); return; }
+      try { localStorage.removeItem(`cyberhx-pass:${slug}`); sessionStorage.removeItem(capKey(slug)); } catch { /* private mode */ }
+      window.location.replace(`/${slug}?registrationform&deleted=1`);
+      return;
+    }
     const { data, error } = await supabase.rpc('team_remove_confirm', { p_event: slug, p_code: code, p_captain_email: f.cap.trim(), p_member: rm.name, p_otp: rm.otp.trim() });
     setBusy(false);
     if (error) { setMsg({ ok: false, text: error.message }); return; }
     if (!Array.isArray(data)) { setMsg({ ok: false, text: 'That code is not right. Check the email and try again.' }); return; }
     onChange((data as string[]).filter(Boolean));
-    setMsg({ ok: true, text: `${rm.name} has been removed from your team.` });
+    setMsg({ ok: true, text: `${rm.name} has been removed from your team. The same code works for other changes until ${sent ? untilText(sent.until) : 'it expires'}.` });
     setRm(null);
   };
   const add = async (e: React.FormEvent) => {
@@ -321,7 +342,7 @@ const TeamRoster = ({ slug, code, captain, roster, onChange }: { slug: string; c
         {roster.map((p) => (
           <li key={p}><span className="rg-av" style={{ display: 'grid' }}>{p.trim()[0]?.toUpperCase()}</span><b>{p}</b>
             {p === captain ? <em>Captain</em> : (
-              <button type="button" className="rg-rm" onClick={() => { setOpen(false); setMsg(null); setRm({ name: p, step: 'ask', masked: '', otp: '' }); }} aria-label={`Remove ${p}`}><X size={15} /></button>
+              <button type="button" className="rg-rm" onClick={() => start('remove', p)} aria-label={`Remove ${p}`}><X size={15} /></button>
             )}
           </li>
         ))}
@@ -330,23 +351,42 @@ const TeamRoster = ({ slug, code, captain, roster, onChange }: { slug: string; c
         ))}
       </ul>
       {rm && (
-        <form onSubmit={confirmRemove} className="rg-team-form" noValidate>
-          <p style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>Remove {rm.name} from the team?</p>
-          {rm.step === 'ask' ? (
+        <form onSubmit={confirm} className={`rg-team-form ${rm.kind === 'delete' ? 'rg-danger-zone' : ''}`} noValidate>
+          <p style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{rm.kind === 'delete' ? 'Delete your team?' : `Remove ${rm.name} from the team?`}</p>
+          {rm.step === 'warn' && (
             <>
-              <p className="rg-hint" style={{ margin: 0 }}>For safety we email a 6-digit code to the captain. Each team can remove players 2 times.</p>
+              <ul className="rg-warn">
+                <li>Your team, its boarding passes and its referral link stop working right away.</li>
+                <li>Every player in the team is removed from {`the CTF`}. They can register again in a new team.</li>
+                <li>Your place on the referral leaderboard is lost. Teams that joined through your link stay registered.</li>
+                <li>This can't be undone.</li>
+              </ul>
+              <div className="rg-team-actions">
+                <button type="button" className="rg-btn rg-danger" onClick={() => setRm({ ...rm, step: sent && new Date(sent.until) > new Date() ? 'code' : 'ask' })}>Yes, delete the team</button>
+                <button type="button" className="rg-add" onClick={() => { setRm(null); setMsg(null); }}>Keep my team</button>
+              </div>
+            </>
+          )}
+          {rm.step === 'ask' && (
+            <>
+              <p className="rg-hint" style={{ margin: 0 }}>For safety we email a 6-digit code to the captain. It works for 1 hour, for any change to your team.{rm.kind === 'remove' ? ' Each team can remove players 2 times.' : ''}</p>
               <label className="rg-field">Captain's email<input className="rg-in" type="email" autoComplete="email" maxLength={120} value={f.cap} onChange={(e) => setF({ ...f, cap: e.target.value })} placeholder="The email you registered with" /></label>
               <div className="rg-team-actions">
                 <button type="button" className="rg-btn" disabled={busy} onClick={askCode}>{busy ? <Loader2 size={17} className="animate-spin" aria-hidden /> : 'Email me a code'}</button>
                 <button type="button" className="rg-add" onClick={() => { setRm(null); setMsg(null); }}>Cancel</button>
               </div>
             </>
-          ) : (
+          )}
+          {rm.step === 'code' && (
             <>
-              <p className="rg-hint" style={{ margin: 0 }}>We sent a code to <b>{rm.masked}</b>. It can take a minute to arrive and works for 15 minutes.</p>
+              <p className={sent?.reused ? 'rg-note' : 'rg-hint'} style={{ margin: 0 }}>
+                {sent?.reused
+                  ? <>We already sent a code to <b>{sent.masked}</b>. Check that email: the code works until <b>{untilText(sent.until)}</b>, so no new email is sent.</>
+                  : <>We sent a code to <b>{sent?.masked}</b>. It can take a minute to arrive and works until <b>{sent ? untilText(sent.until) : ''}</b>.</>}
+              </p>
               <label className="rg-field">6-digit code<input className="rg-in rg-otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={rm.otp} onChange={(e) => setRm({ ...rm, otp: e.target.value.replace(/\D/g, '') })} placeholder="000000" /></label>
               <div className="rg-team-actions">
-                <button type="submit" className="rg-btn rg-danger" disabled={busy}>{busy ? <Loader2 size={17} className="animate-spin" aria-hidden /> : `Remove ${rm.name.split(' ')[0]}`}</button>
+                <button type="submit" className="rg-btn rg-danger" disabled={busy}>{busy ? <Loader2 size={17} className="animate-spin" aria-hidden /> : rm.kind === 'delete' ? 'Delete team' : `Remove ${rm.name.split(' ')[0]}`}</button>
                 <button type="button" className="rg-add" onClick={() => { setRm(null); setMsg(null); }}>Cancel</button>
               </div>
             </>
@@ -368,6 +408,7 @@ const TeamRoster = ({ slug, code, captain, roster, onChange }: { slug: string; c
       )}
       {msg && <p role={msg.ok ? 'status' : 'alert'} className={msg.ok ? 'rg-ok' : 'rg-err'}>{msg.text}</p>}
       {full && <p className="rg-hint" style={{ margin: 0 }}>Your team is full. Teams can have up to 4 players.</p>}
+      {!rm && !open && <button type="button" className="rg-del" onClick={() => start('delete')}>Delete team</button>}
     </div>
   );
 };
@@ -510,6 +551,10 @@ const CSS = `
 .rg-rm{margin-left:auto;width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--faint);display:grid;place-items:center;cursor:pointer}.rg-rm:hover{background:#fff1f0;color:#d70015}
 .rg-otp{font-size:24px;font-weight:750;letter-spacing:.4em;max-width:260px}
 .rg-danger{background:linear-gradient(180deg,#e5484d,#c62a2f)!important}
+.rg-del{align-self:flex-start;border:0;background:none;padding:6px 0;font:inherit;font-size:14px;font-weight:600;color:#c62a2f;cursor:pointer}.rg-del:hover{text-decoration:underline;text-underline-offset:3px}
+.rg-danger-zone{border-top-color:#ffd4d0}
+.rg-warn{margin:0;padding:14px 16px 14px 34px;border-radius:14px;background:#fff1f0;border:1px solid #ffd4d0;color:#7a1a16;font-size:14.5px;line-height:1.55;display:grid;gap:6px}
+.rg-note{margin:0;padding:12px 14px;border-radius:14px;background:#fff8e6;border:1px solid #f5dfa6;color:#6b4a00;font-size:14px;line-height:1.5}
 .rg-ok{margin:0;border-radius:14px;padding:12px 16px;background:#f2fbf4;border:1px solid #cdeed6;color:#1e6b34;font-size:14px}
 .rg-links{display:flex;flex-wrap:wrap;gap:8px 18px;padding:2px 6px}
 .rg-links a,.rg-back{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;font-weight:600;color:var(--green);text-decoration:none}
