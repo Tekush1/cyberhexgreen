@@ -279,10 +279,10 @@ const CSS = `
 .at-close{position:absolute;right:14px;top:14px;z-index:3;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.12);display:grid;place-items:center;cursor:pointer;color:#1d1d1f}
 .at-art{position:relative;background:#f5f5f7;padding:18px;display:flex;flex-direction:column;align-items:center;gap:14px}
 @media(min-width:900px){.at-art{padding:28px;justify-content:center}}
-.at-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:#e8e8ed}
+.at-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:#fff;border:1px solid #e5e5ea}
 .at-tabs button{border:0;background:transparent;border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;font-weight:650;color:#6e6e73;cursor:pointer}
 .at-tabs button small{font-size:11.5px;font-weight:600;opacity:.7;margin-left:3px}
-.at-tabs button[aria-selected=true]{background:#fff;color:#1d1d1f;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.at-tabs button[aria-selected=true]{background:linear-gradient(180deg,#24282f,#111317);color:#fff;box-shadow:0 6px 14px -6px rgba(17,19,23,.6)}
 .at-canvas{position:relative;width:100%}
 .at-art.story .at-canvas{max-width:330px}
 @media(min-width:900px){.at-art.story .at-canvas{max-width:340px}}
