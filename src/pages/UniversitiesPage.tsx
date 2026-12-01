@@ -234,7 +234,7 @@ export default function UniversitiesPage() {
           </div>
         </div>
         <dl className="relative mx-auto mt-14 grid max-w-7xl grid-cols-3 gap-4 px-5 sm:px-6 lg:px-8">
-          {[['7,400+', 'learners in our community'], ['90+', 'countries play our CTFs'], ['6,000+', 'hackers at a single CTF']].map(([v, k]) => (
+          {[['8,300+', 'learners in our community'], ['90+', 'countries play our CTFs'], ['6,000+', 'hackers at a single CTF']].map(([v, k]) => (
             <div key={k} className="rounded-2xl border border-white/[0.07] bg-white/[0.02] px-4 py-5 sm:px-6">
               <dt className="sr-only">{k}</dt>
               <dd className="font-display text-3xl text-white sm:text-4xl">{v}</dd>

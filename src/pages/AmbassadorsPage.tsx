@@ -217,7 +217,7 @@ export default function AmbassadorsPage() {
             <Jump className="mx-auto w-64 sm:w-80 lg:w-[26rem]" />
           </div>
           <dl className="mt-14 grid grid-cols-3 gap-6 border-t border-white/[0.08] pt-8">
-            {[['7,400+', 'learners in the community'], ['90+', 'countries play our CTFs'], ['Any', 'college, year or branch']].map(([v, k]) => (
+            {[['8,300+', 'learners in the community'], ['90+', 'countries play our CTFs'], ['Any', 'college, year or branch']].map(([v, k]) => (
               <div key={k}>
                 <dt className="sr-only">{k}</dt>
                 <dd className="font-display text-3xl sm:text-4xl">{v}</dd>

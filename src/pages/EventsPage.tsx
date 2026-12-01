@@ -60,7 +60,7 @@ export const EventsPage = () => {
     <div className="min-h-screen bg-ink pb-24 pt-28 text-white">
       <Seo
         title={`CTF Events by CyberHx — ${names.join(', ')}`}
-        description="What is next and every capture-the-flag CyberHx has run: dates, players, prizes, leaderboards, certificates and write-ups. 7,400+ players from 90+ countries so far."
+        description="What is next and every capture-the-flag CyberHx has run: dates, players, prizes, leaderboards, certificates and write-ups. 8,300+ players from 90+ countries so far."
         path="/events"
         jsonLd={{
           '@context': 'https://schema.org',

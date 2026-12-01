@@ -167,7 +167,7 @@ export default function CompaniesPage() {
     <div className="min-h-screen bg-ink text-white">
       <Seo
         title="CyberHx for Companies — Hiring CTFs, Talent & Security Training"
-        description="Hire cybersecurity practitioners, not resumes. Run a branded hiring CTF, meet verified CTF talent from a 7,400+ learner community, and train your security team. Open to companies worldwide."
+        description="Hire cybersecurity practitioners, not resumes. Run a branded hiring CTF, meet verified CTF talent from a 8,300+ learner community, and train your security team. Open to companies worldwide."
         path="/companies"
         keywords="hiring ctf, cybersecurity hiring, security talent, ctf recruitment, security team training, capt certification"
       />
@@ -188,7 +188,7 @@ export default function CompaniesPage() {
               <img src="/events/nfsu-logo.webp" alt="NFSU logo" width={36} height={36} loading="lazy" decoding="async" className="h-9 w-9 rounded-lg bg-white object-contain p-1" />
               <img src="/events/thapar-logo.webp" alt="TIET logo" width={36} height={36} loading="lazy" decoding="async" className="h-9 w-9 rounded-lg bg-white object-contain p-1" />
             </span>
-            <span>Trusted by NFSU Chennai and Thapar Institute · 7,400+ players from 90+ countries</span>
+            <span>Trusted by NFSU Chennai and Thapar Institute · 8,300+ players from 90+ countries</span>
           </div>
         </div>
       </section>

@@ -222,7 +222,7 @@ export default function PricingPage() {
               </button>
             ))}
           </div>
-          <p className="mt-5 text-[14px] text-white/45">Trusted by NFSU Chennai and Thapar Institute · 7,400+ players from 90+ countries</p>
+          <p className="mt-5 text-[14px] text-white/45">Trusted by NFSU Chennai and Thapar Institute · 8,300+ players from 90+ countries</p>
         </div>
       </section>
 
