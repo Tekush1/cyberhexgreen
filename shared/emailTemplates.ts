@@ -577,6 +577,7 @@ export function renderRegistrationEmail(v: RegistrationVars): { subject: string;
    Table-based with inline styles so Gmail, Outlook and Apple Mail render it the same. */
 function registrationHtml(v: RegistrationVars, team: string, who: string, players: string): string {
   const passUrl = `${v.referralUrl.split('?')[0]}/pass?code=${encodeURIComponent(v.code)}`;
+  const passImg = `${v.referralUrl.split('?')[0]}/pass.png?code=${encodeURIComponent(v.code)}&n=${encodeURIComponent(v.captain)}`;
   const F = "-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,Helvetica,Arial,sans-serif";
   const share = `We're playing ${v.event}, a free 24-hour space security CTF by CyberHx. Register your team here:`;
   const shares: [string, string][] = [
@@ -608,6 +609,12 @@ function registrationHtml(v: RegistrationVars, team: string, who: string, player
         <tr>${fact(...facts[0])}${fact(...facts[1])}</tr><tr>${fact(...facts[2])}${fact(...facts[3])}</tr>
       </table>
     </td></tr></table>
+  </td></tr>
+
+  <tr><td style="padding:28px 0 0;">
+    <p style="margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#86868b;">Your mission boarding pass</p>
+    <a href="${esc(passUrl)}" style="text-decoration:none;"><img src="${esc(passImg)}" width="600" alt="Boarding pass for ${esc(who || team)}, team ${esc(team)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:14px;"></a>
+    <p style="margin:10px 0 0;font-size:13px;line-height:1.5;color:#6e6e73;">Save it and post it with <b style="color:#1d1d1f;">#cyberhx #beyondtheearth</b>. Its QR code proves you're registered. Teammates get their own pass from the link below.</p>
   </td></tr>
 
   <tr><td style="padding:30px 6px 6px;font-size:15.5px;line-height:1.65;color:#3a3a3c;">

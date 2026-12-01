@@ -49,6 +49,10 @@
       "destination": "/api/sitemap"
     },
     {
+      "source": "/:slug/pass.png",
+      "destination": "/api/event-page?view=pass-image&slug=:slug"
+    },
+    {
       "source": "/blog",
       "has": [
         {
@@ -237,5 +241,10 @@
       ]
     }
   ],
-  "trailingSlash": false
+  "trailingSlash": false,
+  "functions": {
+    "api/event-page.ts": {
+      "includeFiles": "{server/fonts/**,public/flags/**,public/events/bte-pass-template.jpg}"
+    }
+  }
 }

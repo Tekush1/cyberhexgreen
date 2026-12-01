@@ -24,6 +24,7 @@ async function writeups(slug: string): Promise<{ title: string; slug: string; au
 export default async function handler(req: any, res: any) {
   const slug = String(req.query?.slug || '').toLowerCase();
   const e = eventBySlug(slug);
+  if (String(req.query?.view || '') === 'pass-image') return passImage(req, res, slug, e?.date || '');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400');
   res.setHeader('Vary', 'User-Agent');
@@ -98,4 +99,35 @@ ${posts.length ? `<h2>${esc(e.title)} write-ups</h2><ul>${posts.map((p) => `<li>
 </body>
 </html>`;
   return res.status(200).send(html);
+}
+
+/* cyberhx.com/<event>/pass.png?code=TEAMCODE[&n=Name]: a team's boarding pass as a PNG (server/passImage.ts).
+   Shown inside the confirmation email. Same public data as the QR check (public.pass_verify): no emails or phones. */
+async function passImage(req: any, res: any, slug: string, date: string) {
+  const code = String(req.query?.code || '').trim().toUpperCase().slice(0, 20);
+  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
+  const anon = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
+  const fail = (n: number) => { res.setHeader('Cache-Control', 'no-store'); res.setHeader('Content-Type', 'text/plain'); return res.status(n).send('Pass not found'); };
+  if (!date || !/^[A-Z0-9-]{3,20}$/.test(code) || !url || !anon) return fail(404);
+  const rpc = async (fn: string) => {
+    const r = await fetch(`${url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: anon, Authorization: `Bearer ${anon}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_event: slug, p_code: code }) });
+    return r.ok ? r.json() : null;
+  };
+  try {
+    const [rows, teamNo] = await Promise.all([rpc('pass_verify'), rpc('pass_team_no')]);
+    const row = Array.isArray(rows) ? rows[0] : null;
+    if (!row) return fail(404);
+    const players: string[] = (row.players || []).filter(Boolean);
+    const want = String(req.query?.n || '').trim().toLowerCase();
+    const name = players.find((p) => p.toLowerCase() === want) || row.captain_name;
+    const { renderPassPng } = await import('../server/passImage.js');
+    const png = await renderPassPng({ slug, team: row.team_name, code, name, country: row.country, teamNo: typeof teamNo === 'number' ? teamNo : null, date });
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400');
+    res.setHeader('Content-Disposition', `inline; filename="${row.team_name.replace(/[^\w-]+/g, '-')}-boarding-pass.png"`);
+    return res.status(200).send(png);
+  } catch (err) {
+    console.error('pass image failed', err);
+    return fail(500);
+  }
 }
