@@ -53,14 +53,15 @@ const place = (img: CanvasImageSource & { width: number; height: number }, cx: n
   return { x: cx - w / 2 + dx, y: cy - h / 2 + dy, w, h };
 };
 
-/** Before a photo is picked: the default masked hacker on a soft backdrop. */
-const DEFAULT_SRC = '/events/attend-default.webp';
-const placeholder = (ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, dark: boolean, img: HTMLImageElement | null) => {
+/** A neutral person shape for before a photo is picked. */
+const placeholder = (ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, dark: boolean) => {
   ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
   const g = ctx.createLinearGradient(0, cy - r, 0, cy + r);
-  g.addColorStop(0, dark ? '#dfe6f0' : '#eef0f3'); g.addColorStop(1, dark ? '#9fb2cc' : '#b9bfc9');
+  g.addColorStop(0, dark ? '#dfe6f0' : '#e9e9ec'); g.addColorStop(1, dark ? '#9fb2cc' : '#b9bcc4');
   ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
-  if (img) ctx.drawImage(img, cx - r, cy - r, 2 * r, 2 * r);
+  ctx.fillStyle = dark ? '#1f2a3a' : '#5b5f68';
+  ctx.beginPath(); ctx.arc(cx, cy - r * 0.18, r * 0.33, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.88, r * 0.7, r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 };
 
@@ -68,11 +69,7 @@ export async function drawAttending(canvas: HTMLCanvasElement, f: Format, p: Pas
   const S = SPEC[f];
   await loadFonts();
   const iso2 = countryCode(p.country);
-  const [tpl, flag, def] = await Promise.all([
-    loadImg(S.src),
-    f === 'square' && flagUrl(iso2) ? loadImg(flagUrl(iso2)).catch(() => null) : Promise.resolve(null),
-    photo ? Promise.resolve(null) : loadImg(DEFAULT_SRC).catch(() => null),
-  ]);
+  const [tpl, flag] = await Promise.all([loadImg(S.src), f === 'square' && flagUrl(iso2) ? loadImg(flagUrl(iso2)).catch(() => null) : Promise.resolve(null)]);
   const W = Math.round(S.w * S.out), H = Math.round(S.h * S.out);
   if (canvas.width !== W) canvas.width = W;
   if (canvas.height !== H) canvas.height = H;
@@ -86,7 +83,7 @@ export async function drawAttending(canvas: HTMLCanvasElement, f: Format, p: Pas
     ctx.save(); ctx.beginPath(); ctx.arc(S.cx, S.cy, S.r, 0, Math.PI * 2); ctx.clip();
     ctx.fillStyle = '#111'; ctx.fillRect(S.cx - S.r, S.cy - S.r, 2 * S.r, 2 * S.r);
     ctx.drawImage(photo, b.x, b.y, b.w, b.h); ctx.restore();
-  } else placeholder(ctx, S.cx, S.cy, S.r, f === 'story', def);
+  } else placeholder(ctx, S.cx, S.cy, S.r, f === 'story');
   ctx.drawImage(tpl, 0, 0, S.w, S.h);
   ctx.textBaseline = 'alphabetic';
 
