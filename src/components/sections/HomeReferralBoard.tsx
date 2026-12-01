@@ -73,15 +73,14 @@ export const HomeReferralBoard = () => {
             <p style={{ margin: 0, fontSize: 15, color: '#3a3a3c' }}>
               <b style={{ color: '#1d1d1f' }}>8,300+ hackers</b> from <b style={{ color: '#1d1d1f' }}>{COMMUNITY.countries} countries</b> have played CyberHx CTFs
             </p>
-            <div aria-hidden style={{ flex: '1 1 240px', minWidth: 0, overflow: 'hidden', WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent)', maskImage: 'linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent)' }}>
-              <div className="hrb-flags" style={{ display: 'flex', gap: 8, width: 'max-content' }}>
-                {[...COMMUNITY_COUNTRIES, ...COMMUNITY_COUNTRIES].map((c, i) => (
-                  <img key={`${c.code}${i}`} src={flagUrl(c.code)} alt="" width={30} height={21} loading="lazy" style={{ width: 30, height: 21, objectFit: 'cover', borderRadius: 4, boxShadow: '0 0 0 1px rgba(0,0,0,.08)' }} />
-                ))}
-              </div>
-            </div>
+            <ul aria-label={`Flags of the ${COMMUNITY.countries} countries`} style={{ flex: '1 1 100%', listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: 7 }}>
+              {COMMUNITY_COUNTRIES.map((c) => (
+                <li key={c.code} title={c.name} style={{ display: 'flex' }}>
+                  <img src={flagUrl(c.code)} alt={c.name} width={28} height={20} loading="lazy" style={{ width: 28, height: 20, objectFit: 'cover', borderRadius: 4, boxShadow: '0 0 0 1px rgba(0,0,0,.08)' }} />
+                </li>
+              ))}
+            </ul>
           </div>
-          <style>{'@keyframes hrbScroll{to{transform:translateX(-50%)}}.hrb-flags{animation:hrbScroll 90s linear infinite}@media (prefers-reduced-motion: reduce){.hrb-flags{animation:none}}'}</style>
         </div>
       </div>
     </section>
