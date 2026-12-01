@@ -17,6 +17,7 @@ import { RegistrationsPanel } from '../components/admin/RegistrationsPanel';
 import { LeaderboardPanel } from '../components/admin/LeaderboardPanel';
 import { ROLES, isRole, type Role, type TabId } from '../components/admin/roles';
 import { sbCount } from '../components/admin/adminApi';
+import QRCode from 'qrcode';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   CheckCircle, XCircle, Clock, Eye, Search,
@@ -85,7 +86,9 @@ async function mfaStart(token: string): Promise<MfaStep> {
   if (ready) return { token, factorId: ready.id };
   for (const f of factors) await authFetch(`factors/${f.id}`, token, { method: 'DELETE' }).catch(() => {}); // an unfinished setup
   const en = await authFetch('factors', token, { method: 'POST', body: JSON.stringify({ factor_type: 'totp', friendly_name: `CyberHx admin ${Date.now()}`, issuer: 'CyberHx' }) });
-  return { token, factorId: en.id, qr: en.totp?.qr_code, secret: en.totp?.secret };
+  // Draw the QR ourselves from the otpauth:// URI: the SVG Supabase sends is not URL-encoded and Safari won't show it.
+  const qr = en.totp?.uri ? await QRCode.toDataURL(en.totp.uri, { margin: 1, width: 360, errorCorrectionLevel: 'M' }) : en.totp?.qr_code;
+  return { token, factorId: en.id, qr, secret: en.totp?.secret };
 }
 async function mfaVerify(step: MfaStep, code: string): Promise<string> {
   const ch = await authFetch(`factors/${step.factorId}/challenge`, step.token, { method: 'POST', body: '{}' });
