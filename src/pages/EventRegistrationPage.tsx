@@ -7,6 +7,7 @@ import { Seo } from '../features/seo/Seo';
 import NotFoundPage from './NotFoundPage';
 import { EVENT_COUNTRIES } from '../data/eventCountries';
 import { BoardingPassModal, FollowCyberHx } from '../components/events/BoardingPass';
+import { AttendingModal } from '../components/events/AttendingPhoto';
 
 /* cyberhx.com/<event>?registrationform  (optionally &ref=CODE)
    Team registration with referral codes. The database (supabase/event_registrations.sql)
@@ -421,6 +422,7 @@ const XX = 'M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.
 const Success = ({ slug, eventTitle, date, done, openPass = true }: { slug: string; eventTitle: string; date: string; done: Done; openPass?: boolean }) => {
   const link = refLink(slug, done.code);
   const [pass, setPass] = useState(openPass);
+  const [attend, setAttend] = useState(false);
   const [roster, setRoster] = useState<string[]>(() => {
     const all = [...new Set([done.captain || done.name, done.name, ...done.players].filter(Boolean))];
     return all;
@@ -456,10 +458,16 @@ const Success = ({ slug, eventTitle, date, done, openPass = true }: { slug: stri
       <h1 className="rg-h1 center">{openPass ? `${done.team} is registered.` : `Welcome back, ${done.team}.`}</h1>
       <p className="rg-sub center">We've emailed a confirmation to the captain, and we'll send the start time and login details before the CTF.</p>
 
-      {pass && <BoardingPassModal info={passInfo} onClose={() => setPass(false)} />}
+      {pass && <BoardingPassModal info={passInfo} onClose={() => setPass(false)} onAttending={() => { setPass(false); setAttend(true); }} />}
+      {attend && <AttendingModal info={passInfo} onClose={() => setAttend(false)} />}
       <button type="button" className="rg-passcta" onClick={() => setPass(true)}>
         <img src="/events/bte-pass-template.jpg" alt="" width={72} height={72} />
         <span><b>Your mission boarding pass</b><small>Verified with a QR code. Save it and post it with #cyberhx</small></span>
+        <ArrowRight size={18} aria-hidden />
+      </button>
+      <button type="button" className="rg-passcta rg-attendcta" onClick={() => setAttend(true)}>
+        <img src="/events/attend-thumb.webp" alt="" width={72} height={72} />
+        <span><b>Your "I'm attending" photo</b><small>Add your photo to the Beyond the Earth frame for posts and stories</small></span>
         <ArrowRight size={18} aria-hidden />
       </button>
 
@@ -644,6 +652,7 @@ const CSS = `
 .rg-passcta img{width:72px;height:72px;border-radius:14px;object-fit:cover;object-position:50% 62%;flex:none;background:#fff}
 .rg-passcta span{flex:1;display:flex;flex-direction:column;gap:3px}.rg-passcta b{font-size:17px;letter-spacing:-.01em}.rg-passcta small{font-size:13.5px;color:#a1a1a6}
 .rg-share{margin-top:16px!important}
+.rg-attendcta{margin-top:12px}.rg-attendcta img{object-position:50% 50%}
 `;
 
 /** The registered team's dashboard (referral link, stats, boarding pass popup), shown again via "Already registered?". */
