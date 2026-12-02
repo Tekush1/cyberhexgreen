@@ -22,6 +22,11 @@
 - [How to host a CTF at your college](https://cyberhx.com/blog/how-to-host-a-ctf-at-your-college): a week-by-week plan, from the format and challenges to the day itself and results.
 - [How to run a CTF for your company](https://cyberhx.com/blog/how-to-run-a-ctf-for-your-company): hiring, training and awareness CTFs, challenges by role, dynamic flags and what to measure.
 - [What is a CTF?](https://cyberhx.com/blog/what-is-a-ctf-beginners-guide): Capture The Flag formats, categories, scoring and how to play your first one.
+- [Cybersecurity certifications for beginners](https://cyberhx.com/blog/cybersecurity-certifications-for-beginners): how to choose a first certification, theory vs hands-on exams, well-known options and CyberHx's CAPT ($149/yr) and CPPT ($199/yr).
+- [How to get into cybersecurity with no experience](https://cyberhx.com/blog/cybersecurity-roadmap-no-experience): a 7-step roadmap from foundations to a first job.
+- [CTF for beginners](https://cyberhx.com/blog/ctf-for-beginners): where to practise (picoCTF, OverTheWire, TryHackMe, Hack The Box, CyberHx), which category to start with and a first-month plan.
+- [CTF tools cheat sheet](https://cyberhx.com/blog/ctf-tools-cheat-sheet): the main tools for web, crypto, forensics, steganography, reverse engineering, pwn, OSINT and pentest machines.
+- [CTF competitions for students](https://cyberhx.com/blog/ctf-competitions-for-students): where to find CTFs, how to prepare as a team, and the free Beyond the Earth 2027 CTF.
 
 ## Other
 - [Partners and collaborations](https://cyberhx.com/collaborations)
