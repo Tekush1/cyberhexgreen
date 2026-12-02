@@ -24,6 +24,23 @@ const esc = (s: string) =>
 // Minimal, safe markdown -> HTML for crawlers. Everything is escaped first, so
 // any HTML/script a writer pasted is shown as text, never executed.
 /** JSON for a <script> block: escape '<' so field values can't close the tag. */
+/** "## FAQ" section of a post ("### Question" then its answer) as schema.org FAQPage, so search and AI answers can quote it. */
+function faqLd(md: string) {
+  const m = md.match(/^##\s+(?:FAQ|FAQs|Frequently asked questions)\s*$([\s\S]*?)(?=^##\s|^-{3,}\s*$|(?![\s\S]))/im);
+  if (!m) return null;
+  const plain = (t: string) => t.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`>#]/g, '').replace(/^-{3,}$/gm, '').replace(/\s+/g, ' ').trim();
+  const items = m[1].split(/^###\s+/m).slice(1).map((b) => {
+    const [q, ...rest] = b.split('\n');
+    return { q: plain(q), a: plain(rest.join('\n')) };
+  }).filter((x) => x.q && x.a);
+  if (items.length < 2) return null;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })),
+  };
+}
+
 const ld = (o: unknown) => JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
 function mdToHtml(md: string): string {
@@ -401,12 +418,15 @@ export default async function handler(req: any, res: any) {
     image: [img],
     datePublished: post.published_at || undefined,
     dateModified: post.updated_at || post.published_at || undefined,
-    author: { '@type': 'Person', name: authorName, ...(authorUrl ? { url: authorUrl } : {}) },
+    author: /^cyberhx( team)?$/i.test(authorName)
+      ? { '@type': 'Organization', name: 'CyberHx', url: SITE }
+      : { '@type': 'Person', name: authorName, ...(authorUrl ? { url: authorUrl } : {}) },
     publisher: { '@type': 'Organization', name: 'CyberHx', logo: { '@type': 'ImageObject', url: `${SITE}/logo-square.png`, width: 600, height: 600 } },
     mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
     articleSection: post.category,
     keywords: (post.tags || []).join(', ') || undefined,
   };
+  const faq = faqLd(post.content);
   const breadcrumb = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -444,6 +464,7 @@ ${(post.tags || []).map((t) => `<meta property="article:tag" content="${esc(t)}"
 <meta name="twitter:image" content="${esc(img)}">
 <script type="application/ld+json">${ld(jsonLd)}</script>
 <script type="application/ld+json">${ld(breadcrumb)}</script>
+${faq ? `<script type="application/ld+json">${ld(faq)}</script>` : ''}
 </head>
 <body>
 <article>
