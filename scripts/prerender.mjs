@@ -13,7 +13,9 @@ const SITE = 'https://cyberhx.com';
 const shell = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8').replace(/\s*<link rel="alternate" hreflang="(?!en"|x-default")[^"]*" href="[^"]*"\s*\/?>/g, '');
 // The app shell serves every route that has no prerendered page, so it must not claim to be the home page:
 // no canonical or og:url here (the Seo component sets the right ones in the browser).
-fs.writeFileSync(path.join(DIST, 'app-shell.html'), shell.replace(/\s*<link rel="canonical" href="[^"]*"\s*\/?>/, '').replace(/\s*<meta property="og:url" content="[^"]*"\s*\/?>/, ''));
+// The general questions in index.html describe the home page; other pages carry only their own structured data.
+const SITE_FAQ = /\s*<script type="application\/ld\+json">\s*\{\s*"@context": "https:\/\/schema.org",\s*"@type": "FAQPage"[\s\S]*?<\/script>/;
+fs.writeFileSync(path.join(DIST, 'app-shell.html'), shell.replace(SITE_FAQ, '').replace(/\s*<link rel="canonical" href="[^"]*"\s*\/?>/, '').replace(/\s*<meta property="og:url" content="[^"]*"\s*\/?>/, ''));
 
 const { render, events, translateTree, LANGS, TRANSLATED_PAGES, LANG_TAGS, OG_LOCALES, RTL, localize } = await import(pathToFileURL(path.resolve('dist-ssr/entry-server.js')).href);
 const { parseHTML } = await import('linkedom');
@@ -63,8 +65,8 @@ for (const route of routes) {
       for (const [k, v] of [['og:title', seo.title], ['og:description', seo.description], ['og:url', url], ['og:image', img], ['og:type', seo.type || 'website']]) page = setMeta(page, 'property', k, v);
       for (const [k, v] of [['twitter:title', seo.title], ['twitter:description', seo.description], ['twitter:image', img]]) page = setMeta(page, 'name', k, v);
       const ld = seo.jsonLd ? (Array.isArray(seo.jsonLd) ? seo.jsonLd : [seo.jsonLd]) : [];
-      // A page with its own FAQ drops the site-wide one from index.html (one FAQPage per page).
-      if (ld.some((b) => b && b['@type'] === 'FAQPage')) page = page.replace(/\s*<script type="application\/ld\+json">\s*\{\s*"@context": "https:\/\/schema.org",\s*"@type": "FAQPage"[\s\S]*?<\/script>/, '');
+      // Only the home page keeps the general FAQ from index.html, and only if it has none of its own (one FAQPage per page).
+      if (clean !== '/' || ld.some((b) => b && b['@type'] === 'FAQPage')) page = page.replace(SITE_FAQ, '');
       if (ld.length) page = page.replace('</head>', ld.map((b) => `  <script type="application/ld+json" data-seo-jsonld="true">${JSON.stringify(b).replace(/</g, '\\u003c')}</script>`).join('\n') + '\n  </head>');
     }
     if (lang) {

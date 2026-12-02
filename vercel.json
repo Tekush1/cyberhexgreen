@@ -49,6 +49,14 @@
       "destination": "/api/sitemap"
     },
     {
+      "source": "/feed.xml",
+      "destination": "/api/feed"
+    },
+    {
+      "source": "/rss.xml",
+      "destination": "/api/feed"
+    },
+    {
       "source": "/:slug/pass.png",
       "destination": "/api/event-page?view=pass-image&slug=:slug"
     },
@@ -119,7 +127,18 @@
       "destination": "/api/event-page?slug=:slug"
     },
     {
-      "source": "/((?!api/|assets/).*)",
+      "source": "/:missing((?!api/|assets/|prizes$|gallery$|register$|admin|become-mentor$|book-session$|book-interview$|meet/|unsubscribe|blog/|[^/]+/(?:pass|verify|leaderboard)$)[^.]*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i).*(bot|crawler|spider|facebookexternalhit|whatsapp|twitterbot|linkedinbot|slackbot|slack-imgproxy|discordbot|telegrambot|embedly|pinterest|redditbot|applebot|bingbot|googlebot|google-inspectiontool|bingpreview|quora|vkshare|skypeuripreview|nuzzel|yandex|baiduspider|duckduckbot|yeti|naver|chatgpt-user|claude-user|perplexity-user|mistralai-user|claude-web|anthropic-ai|cohere-ai).*"
+        }
+      ],
+      "destination": "/api/prerender?missing=:missing"
+    },
+    {
+      "source": "/((?!api/|assets/)[^.]*)",
       "destination": "/app-shell.html"
     }
   ],
@@ -152,6 +171,15 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=86400"
+        }
+      ]
+    },
+    {
+      "source": "/(favicon.ico|apple-touch-icon.png|icon-192.png|icon-512.png|site.webmanifest)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=86400"
         }
       ]
     },

@@ -61,7 +61,7 @@ function mdToHtml(md: string): string {
       .replace(/(!?)\[([^\]]*)\]\(([^\s()[\]<>"']+)[^)]*\)/g, (_m, bang, a, u) => {
         if (/&(quot|#39|lt|gt);/.test(u)) return bang ? '' : a;
         if (bang) return /^https?:\/\//.test(u) ? `<img src="${u}" alt="${a}" loading="lazy">` : '';
-        return /^https?:\/\/|^\//.test(u) && a ? `<a href="${u}" rel="nofollow">${a}</a>` : a;
+        return /^https?:\/\/|^\//.test(u) && a ? `<a href="${u}"${isOwn(u) ? '' : ' rel="nofollow noopener"'}>${a}</a>` : a;
       })
       // Bold/italic/code only in the text between tags, never inside a generated src/href.
       .split(/(<[^>]+>)/)
@@ -136,7 +136,16 @@ type Card = Pick<Post, 'title' | 'slug' | 'excerpt' | 'category' | 'author_name'
 const CARD = 'title,slug,excerpt,category,author_name,author_slug,published_at,read_time,event_slug,cover_image,first_image,views,difficulty';
 /** The picture for a post: its cover, else the first image in its text (absolute URLs only). */
 const imageOf = (p: { cover_image?: string; first_image?: string | null }) => [p.cover_image, p.first_image].find((u) => u && /^https?:\/\//.test(u)) || undefined;
-const inList = (xs: string[]) => `in.(${xs.map((x) => `"${x.replace(/"/g, '')}"`).join(',')})`;
+/** PostgREST in.(…) list, URL-encoded: category names contain "&" ("News & Updates"), which would otherwise end the parameter. */
+const inList = (xs: string[]) => encodeURIComponent(`in.(${xs.map((x) => `"${x.replace(/"/g, '')}"`).join(',')})`);
+/** One line of at most `max` characters, cut at a word: search results show about 155 of a description. */
+const clip = (t: string, max = 158) => {
+  const s = String(t || '').replace(/\s+/g, ' ').trim();
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max - 1);
+  return cut.slice(0, Math.max(cut.lastIndexOf(' '), max - 30)).replace(/[\s,;:.\-–—]+$/, '') + '…';
+};
+const isOwn = (u: string) => /^\//.test(u) || /^https?:\/\/([a-z0-9-]+\.)?cyberhx\.com(\/|$)/i.test(u);
 
 const listCards = (filter: string, limit = 120, order = 'published_at.desc') =>
   sb<Card[]>(`blog_posts?select=${CARD}&status=eq.published&${filter}&order=${order}&limit=${limit}`);
@@ -178,26 +187,33 @@ const sectionsNav = (current?: string) =>
     (s) => `<li>${s.slug === current ? `<strong>${esc(s.name)}</strong>` : `<a href="${SITE}/blog/${s.slug}">${esc(s.name)}</a>`}</li>`,
   ).join('')}<li>${current === 'writers' ? '<strong>Writers</strong>' : `<a href="${SITE}/blog/writers">Writers</a>`}</li></ul></nav>`;
 
-const head = (o: { title: string; desc: string; canonical: string; ld: unknown[]; image?: string; type?: string }) => `<!doctype html>
+const FEED = `<link rel="alternate" type="application/rss+xml" title="CyberHx Blog" href="${SITE}/feed.xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="twitter:site" content="@cyberhxofficial">`;
+
+const head = (o: { title: string; desc: string; canonical: string; ld: unknown[]; image?: string; type?: string; noindex?: boolean }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(o.title)}</title>
-<meta name="description" content="${esc(o.desc)}">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="description" content="${esc(clip(o.desc))}">
+<meta name="robots" content="${o.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'}">
 <link rel="canonical" href="${o.canonical}">
 <link rel="alternate" hreflang="en" href="${o.canonical}">
 <link rel="alternate" hreflang="x-default" href="${o.canonical}">
+${FEED}
 <meta property="og:type" content="${o.type || 'website'}">
 <meta property="og:site_name" content="CyberHx">
 <meta property="og:title" content="${esc(o.title)}">
-<meta property="og:description" content="${esc(o.desc)}">
+<meta property="og:description" content="${esc(clip(o.desc, 200))}">
 <meta property="og:url" content="${o.canonical}">
 <meta property="og:image" content="${esc(o.image || `${SITE}/og-cover.png`)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(o.title)}">
-<meta name="twitter:description" content="${esc(o.desc)}">
+<meta name="twitter:description" content="${esc(clip(o.desc, 200))}">
 <meta name="twitter:image" content="${esc(o.image || `${SITE}/og-cover.png`)}">
 ${o.ld.map((x) => `<script type="application/ld+json">${ld(x)}</script>`).join('\n')}
 </head>
@@ -282,7 +298,7 @@ async function sectionPage(s: BlogSection): Promise<string> {
         .map(([slug, list]) => `<h3><a href="${SITE}/blog/author/${esc(slug)}">${esc(list[0].author_name)}</a> · ${list.length} ${list.length === 1 ? 'write-up' : 'write-ups'}</h3><ul>${list.map(li).join('')}</ul>`)
         .join('')}`;
   }
-  return `${head({ title: s.title, desc: s.description, canonical, ld: [ldList, crumbs(path)] })}
+  return `${head({ title: s.title, desc: s.description, canonical, ld: [ldList, crumbs(path)], noindex: !cards.length })}
 <main>
 ${crumbsHtml(path)}
 <h1>${esc(s.name)}</h1>
@@ -335,7 +351,9 @@ async function authorPage(slug: string, res: any): Promise<string> {
   }
   const canonical = `${SITE}/blog/author/${esc(w.slug)}`;
   const title = `${w.name} — Writer at CyberHx`;
-  const desc = (w.bio || `${w.name}${w.role ? `, ${w.role}` : ''} has published ${w.posts} ${w.posts === 1 ? 'post' : 'posts'} on the CyberHx blog.`).slice(0, 300);
+  const bio = String(w.bio || '').replace(/\s+/g, ' ').trim();
+  const wrote = `${w.name}${w.role ? `, ${w.role},` : ''} has published ${w.posts} ${w.posts === 1 ? 'post' : 'posts'} on the CyberHx blog${cards?.length ? `: ${cards.slice(0, 3).map((c) => c.title).join(', ')}` : ''}.`;
+  const desc = bio.length >= 70 ? bio : wrote;
   const path = [{ name: 'Home', url: SITE + '/' }, { name: 'Blog', url: `${SITE}/blog` }, { name: 'Writers', url: `${SITE}/blog/writers` }, { name: w.name, url: canonical }];
   const profileLd = {
     '@context': 'https://schema.org',
@@ -375,6 +393,19 @@ export default async function handler(req: any, res: any) {
   res.setHeader('Cache-Control', 'public, max-age=600, s-maxage=600, stale-while-revalidate=86400');
   res.setHeader('Vary', 'User-Agent');
 
+  // ?missing=<path>: a crawler asked for a URL that is neither a file nor a known page (vercel.json).
+  if (req.query?.missing !== undefined) {
+    const raw = '/' + String(req.query.missing || '').replace(/^\/+/, '');
+    // /About, /Pricing: the app answers any letter case, so point crawlers at the one real address.
+    if (/[A-Z]/.test(raw) && /^[\w\-/]+$/.test(raw)) { res.setHeader('Cache-Control', 'public, max-age=3600'); res.redirect(308, SITE + raw.toLowerCase()); return; }
+    const one = /^\/([a-z0-9-]+)\/?$/i.exec(raw)?.[1]?.toLowerCase();
+    // cyberhx.com/<event> is the registration link people share: send crawlers to the event's page.
+    if (one && events.some((e) => e.slug === one)) { res.setHeader('Cache-Control', 'public, max-age=3600'); res.redirect(308, `${SITE}/events/${one}`); return; }
+    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300');
+    res.status(404).send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found | CyberHx</title><meta name="robots" content="noindex, follow"></head><body><main><h1>This page doesn't exist.</h1><p>The address may be mistyped, or the page has moved.</p><ul><li><a href="${SITE}/">CyberHx home</a></li><li><a href="${SITE}/events">CTF events</a></li><li><a href="${SITE}/host-your-ctf">Host your CTF</a></li><li><a href="${SITE}/certifications">Certifications</a></li><li><a href="${SITE}/blog">Blog</a></li><li><a href="${SITE}/contact">Contact</a></li></ul></main></body></html>`);
+    return;
+  }
+
   // Listing pages: the hub, a section, every writer, one writer.
   if (page === 'blog') { res.status(200).send(await hubPage()); return; }
   if (author) { res.send(await authorPage(author, res)); return; }
@@ -406,7 +437,9 @@ export default async function handler(req: any, res: any) {
     : `${post.title} · CyberHx Blog`;
   post.content = stripTitle(post.content, post.title);
   if (!post.excerpt || norm(post.excerpt) === norm(post.title)) post.excerpt = firstParagraph(post.content);
-  const desc = (post.excerpt || `${post.title} — a ${post.category} post on the CyberHx cybersecurity blog.`).slice(0, 300);
+  const desc = clip(post.excerpt || `${post.title} — a ${post.category} post on the CyberHx cybersecurity blog.`);
+  // More from the same section, so crawlers (and readers without JavaScript) can move between posts.
+  const related = ((await listCards(`category=${inList([post.category])}&slug=neq.${encodeURIComponent(post.slug)}`, 6)) || []);
   const authorName = isAnon(post.author_name) ? 'Anonymous contributor' : post.author_name;
   const authorUrl = post.author_slug && !isAnon(post.author_name) ? `${SITE}/blog/author/${post.author_slug}` : '';
   const home = sectionForCategory(post.category);
@@ -449,6 +482,7 @@ export default async function handler(req: any, res: any) {
 <link rel="canonical" href="${canonical}">
 <link rel="alternate" hreflang="en" href="${canonical}">
 <link rel="alternate" hreflang="x-default" href="${canonical}">
+${FEED}
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="CyberHx">
 <meta property="og:title" content="${esc(post.title)}">
@@ -457,6 +491,9 @@ export default async function handler(req: any, res: any) {
 <meta property="og:image" content="${esc(img)}">
 <meta property="article:section" content="${esc(post.category)}">
 ${post.published_at ? `<meta property="article:published_time" content="${esc(post.published_at)}">` : ''}
+${post.updated_at ? `<meta property="article:modified_time" content="${esc(post.updated_at)}">` : ''}
+<meta property="article:author" content="${esc(authorUrl || authorName)}">
+<meta name="author" content="${esc(authorName)}">
 ${(post.tags || []).map((t) => `<meta property="article:tag" content="${esc(t)}">`).join('')}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(post.title)}">
@@ -470,13 +507,15 @@ ${faq ? `<script type="application/ld+json">${ld(faq)}</script>` : ''}
 <article>
 <nav><a href="${SITE}/">Home</a> › <a href="${SITE}/blog">Blog</a> › ${home ? `<a href="${SITE}/blog/${home.slug}">${esc(home.name)}</a>` : esc(post.category)}</nav>
 <h1>${esc(post.title)}</h1>
-<p>By ${authorUrl ? `<a href="${authorUrl}">${esc(authorName)}</a>` : esc(authorName)} · ${Number(post.read_time) || 1} min read</p>
+<p>By ${authorUrl ? `<a href="${authorUrl}">${esc(authorName)}</a>` : esc(authorName)}${post.published_at ? ` · <time datetime="${esc(post.published_at)}">${fmtDate(post.published_at)}</time>` : ''} · ${Number(post.read_time) || 1} min read</p>
 ${post.event_slug && /^[a-z0-9-]+$/.test(post.event_slug) ? `<p>About the CTF: <a href="${SITE}/events/${post.event_slug}">${esc(eventTitle(post.event_slug))}</a></p>` : ''}
 ${post.excerpt ? `<p>${esc(post.excerpt)}</p>` : ''}
 <img src="${esc(img)}" alt="${esc(post.title)}" width="1200">
 ${mdToHtml(post.content)}
 <p><a href="${canonical}">Read this post on CyberHx →</a></p>
 </article>
+${related.length ? `<aside><h2>More ${esc((home?.name || post.category).toLowerCase())} from CyberHx</h2><ul>${related.map((c) => `<li><a href="${SITE}/blog/${esc(c.slug)}">${esc(c.title)}</a></li>`).join('')}</ul></aside>` : ''}
+<nav aria-label="CyberHx"><a href="${SITE}/blog">All posts</a> · <a href="${SITE}/events">CTF events</a> · <a href="${SITE}/host-your-ctf">Host your CTF</a> · <a href="${SITE}/certifications">Certifications</a></nav>
 </body>
 </html>`;
 

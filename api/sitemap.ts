@@ -35,7 +35,7 @@ const STATIC: { path: string; priority: number; changefreq: string }[] = [
 const xmlEscape = (s: string) =>
   s.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c] as string));
 
-type Row = { slug: string; published_at: string | null; updated_at: string | null; cover_image: string | null };
+type Row = { slug: string; published_at: string | null; updated_at: string | null; cover_image: string | null; category: string | null };
 
 async function posts(): Promise<Row[]> {
   const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
@@ -43,7 +43,7 @@ async function posts(): Promise<Row[]> {
   if (!url || !key) return [];
   try {
     const res = await fetch(
-      `${url}/rest/v1/blog_posts?select=slug,published_at,updated_at,cover_image&status=eq.published&order=published_at.desc&limit=5000`,
+      `${url}/rest/v1/blog_posts?select=slug,published_at,updated_at,cover_image,category&status=eq.published&order=published_at.desc&limit=5000`,
       { headers: { apikey: key, Authorization: `Bearer ${key}` } },
     );
     if (!res.ok) return [];
@@ -69,6 +69,16 @@ async function authors(): Promise<{ slug: string; last_post: string | null }[]> 
 export default async function handler(_req: any, res: any) {
   const rows = await posts();
   const today = new Date().toISOString().slice(0, 10);
+  // <lastmod> only where the date is real. Stamping every page with today's date teaches search engines to ignore it.
+  const day = (iso?: string | null) => (iso || '').slice(0, 10);
+  const newest = rows.reduce((d, p) => (day(p.updated_at || p.published_at) > d ? day(p.updated_at || p.published_at) : d), '');
+  const newestIn = (cats: string[]) => rows.reduce((d, p) => (p.category && cats.includes(p.category) && day(p.updated_at || p.published_at) > d ? day(p.updated_at || p.published_at) : d), '');
+  const lastmodOf = (path: string): string | null => {
+    if (path === '/blog') return newest || null;
+    const sec = BLOG_SECTIONS.find((s) => path === `/blog/${s.slug}`);
+    return sec ? newestIn(sec.categories) || null : null;
+  };
+  const mod = (d: string | null) => (d ? `<lastmod>${d}</lastmod>` : '');
 
   // Translated pages (/es/pricing, …): every version lists all the others, English being the default.
   const alternates = (path: string) =>
@@ -77,14 +87,18 @@ export default async function handler(_req: any, res: any) {
       .join('');
   const urls: string[] = [];
   for (const p of STATIC) {
+    // A blog section with nothing published yet is left out (its page says "noindex" until it has a post).
+    const sec = BLOG_SECTIONS.find((s) => p.path === `/blog/${s.slug}`);
+    if (sec && rows.length && !newestIn(sec.categories)) continue;
     const alt = isTranslated(p.path) ? alternates(p.path) : '';
-    urls.push(`  <url><loc>${SITE}${p.path}</loc><lastmod>${today}</lastmod><changefreq>${p.changefreq}</changefreq><priority>${p.priority}</priority>${alt}</url>`);
-    if (alt) for (const l of LANGS) urls.push(`  <url><loc>${SITE}${localize(p.path, l)}</loc><lastmod>${today}</lastmod><changefreq>${p.changefreq}</changefreq><priority>${Math.max(0.5, p.priority - 0.1).toFixed(1)}</priority>${alt}</url>`);
+    const lm = mod(lastmodOf(p.path));
+    urls.push(`  <url><loc>${SITE}${p.path}</loc>${lm}<changefreq>${p.changefreq}</changefreq><priority>${p.priority}</priority>${alt}</url>`);
+    if (alt) for (const l of LANGS) urls.push(`  <url><loc>${SITE}${localize(p.path, l)}</loc>${lm}<changefreq>${p.changefreq}</changefreq><priority>${Math.max(0.5, p.priority - 0.1).toFixed(1)}</priority>${alt}</url>`);
   }
 
   // One page per CTF (/events/<slug>): searching an event's name should land on it.
   for (const e of events) {
-    urls.push(`  <url><loc>${SITE}/events/${xmlEscape(e.slug)}</loc><lastmod>${today}</lastmod><changefreq>${e.status === 'completed' ? 'monthly' : 'daily'}</changefreq><priority>${e.status === 'completed' ? 0.7 : 0.9}</priority></url>`);
+    urls.push(`  <url><loc>${SITE}/events/${xmlEscape(e.slug)}</loc>${e.status === 'completed' ? '' : `<lastmod>${today}</lastmod>`}<changefreq>${e.status === 'completed' ? 'monthly' : 'daily'}</changefreq><priority>${e.status === 'completed' ? 0.7 : 0.9}</priority></url>`);
     // Live referral leaderboard while registration is open (cyberhx.com/<event>/leaderboard).
     if (e.slug === 'beyond-the-earth' && e.status !== 'completed') urls.push(`  <url><loc>${SITE}/${xmlEscape(e.slug)}/leaderboard</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>`);
   }
