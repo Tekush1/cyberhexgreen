@@ -72,8 +72,22 @@ function mdToHtml(md: string): string {
         .replace(/_([^_]+)_/g, '<em>$1</em>')))
       .join('');
 
+  // Markdown tables: "| a | b |" rows, the second one "|---|---|", become a real <table>.
+  let table: string[] = [];
+  const cells = (row: string) => row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+  const flushTable = () => {
+    if (!table.length) return;
+    const sep = table.length > 1 && /^\|?\s*:?-{2,}/.test(table[1].trim());
+    const head = sep ? `<thead><tr>${cells(table[0]).map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead>` : '';
+    const body = (sep ? table.slice(2) : table).map((r) => `<tr>${cells(r).map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`).join('');
+    out.push(`<table>${head}<tbody>${body}</tbody></table>`);
+    table = [];
+  };
+
   for (const raw of lines) {
     const line = raw;
+    if (!inCode && line.trim().startsWith('|')) { closeList(); table.push(line); continue; }
+    flushTable();
     if (/^```/.test(line.trim())) {
       closeList();
       if (!inCode) { out.push('<pre><code>'); inCode = true; } else { out.push('</code></pre>'); inCode = false; }
@@ -90,6 +104,7 @@ function mdToHtml(md: string): string {
     closeList();
     out.push(`<p>${inline(line)}</p>`);
   }
+  flushTable();
   if (inCode) out.push('</code></pre>');
   closeList();
   return out.join('\n');

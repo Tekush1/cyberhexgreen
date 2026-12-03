@@ -260,7 +260,25 @@
       ]
     },
     {
-      "source": "/(admin|book-interview|meet|unsubscribe|blog/write|blog/edit|register)(.*)",
+      "source": "/(admin|book-interview|meet|unsubscribe|register)(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/blog/(write|edit)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/blog/edit/(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

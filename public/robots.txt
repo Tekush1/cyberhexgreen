@@ -2,7 +2,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin
-Disallow: /blog/write
+Disallow: /blog/write$
 Disallow: /blog/edit
 Disallow: /register
 Disallow: /book-session
