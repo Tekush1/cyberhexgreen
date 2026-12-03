@@ -271,6 +271,9 @@ export function textVersion(o: Layout) {
     .join('\n');
 }
 
+/** "12 hours" -> "12-hour" (as in "a 12-hour CTF"). */
+const hourly = (d: string) => d.replace(/^(\d+)\s*hours?$/i, '$1-hour');
+
 export function renderEmail(id: TemplateId, v: EmailVars): { subject: string; html: string; text: string } {
   const who = firstName(v.name);
   const hi = who ? `Hi ${who},` : 'Hi there,';
@@ -559,7 +562,7 @@ export function renderRegistrationEmail(v: RegistrationVars): { subject: string;
     heading: `${team} is registered.`,
     paragraphs: [
       who ? `Hi ${who},` : 'Hi there,',
-      `Your team is registered for ${v.event}, the CyberHx international 24-hour Capture The Flag. We will email you the exact start time and the login details before the CTF begins.`,
+      `Your team is registered for ${v.event}, the CyberHx international ${hourly(v.duration)} Capture The Flag on ${v.date}. We will email you the login details before the CTF begins.`,
       'Teammates you added are part of the team already. If anything needs to change, just reply to this email.',
     ],
     details: [
@@ -583,7 +586,7 @@ function registrationHtml(v: RegistrationVars, team: string, who: string, player
   const passUrl = `${v.referralUrl.split('?')[0]}/pass?code=${encodeURIComponent(v.code)}`;
   const passImg = `${v.referralUrl.split('?')[0]}/pass.png?code=${encodeURIComponent(v.code)}&n=${encodeURIComponent(v.captain)}`;
   const F = "-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,Helvetica,Arial,sans-serif";
-  const share = `We're playing ${v.event}, a free 24-hour space security CTF by CyberHx. Register your team here:`;
+  const share = `We're playing ${v.event}, a free ${hourly(v.duration)} space security CTF by CyberHx. Register your team here:`;
   const shares: [string, string][] = [
     ['WhatsApp', `https://wa.me/?text=${encodeURIComponent(`${share} ${v.referralUrl}`)}`],
     ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(v.referralUrl)}`],
@@ -608,7 +611,7 @@ function registrationHtml(v: RegistrationVars, team: string, who: string, player
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:6px 28px 28px;">
       <p style="margin:0;"><span style="display:inline-block;padding:6px 12px;border-radius:999px;background:#1c1c1e;border:1px solid #2c2c2e;font-size:12px;font-weight:600;color:#ffffff;"><span style="color:#34c759;">&#9679;</span>&nbsp; Registration confirmed</span></p>
       <h1 style="margin:16px 0 8px;font-size:36px;line-height:1.05;letter-spacing:-.04em;font-weight:800;color:#ffffff;">${esc(team)} is registered.</h1>
-      <p style="margin:0;font-size:15.5px;line-height:1.55;color:#a1a1a6;">${esc(v.event)} &middot; the CyberHx international 24-hour Capture The Flag.</p>
+      <p style="margin:0;font-size:15.5px;line-height:1.55;color:#a1a1a6;">${esc(v.event)} &middot; the CyberHx international ${esc(hourly(v.duration))} Capture The Flag.</p>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:22px;border-collapse:collapse;">
         <tr>${fact(...facts[0])}${fact(...facts[1])}</tr><tr>${fact(...facts[2])}${fact(...facts[3])}</tr>
       </table>

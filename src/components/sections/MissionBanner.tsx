@@ -18,10 +18,10 @@ export const MissionBanner = ({ className = '', asH1 = false, secondary = { to: 
         <p className="mb-pill"><span className="mb-dot" />Registrations open · Free to play</p>
         <p className="mb-kicker">Null Origin</p>
         <H id="mb-h" className="mb-h">Beyond the Earth <span>2027</span></H>
-        <p className="mb-sub">The CyberHx International Cybersecurity Space Challenge. 24 hours of satellites, ground stations and telemetry, plus web, crypto, forensics, OSINT and pwn.</p>
+        <p className="mb-sub">The CyberHx International Cybersecurity Space Challenge. 12 hours of satellites, ground stations and telemetry, plus web, crypto, forensics, OSINT and pwn.</p>
         <ul className="mb-facts">
-          <li><b>February 2027</b><span>Mission date</span></li>
-          <li><b>24 hours</b><span>Online</span></li>
+          <li><b>27 Feb 2027</b><span>Mission date</span></li>
+          <li><b>12 hours</b><span>Online</span></li>
           <li><b>1 to 4</b><span>Players a team</span></li>
           <li><b>Worldwide</b><span>Any country</span></li>
         </ul>

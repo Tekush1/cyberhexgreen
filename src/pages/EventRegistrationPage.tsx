@@ -437,7 +437,7 @@ const Success = ({ slug, eventTitle, date, done, openPass = true }: { slug: stri
     });
   }, [done.code]);
 
-  const text = `We're playing ${eventTitle}, a free 24-hour space security CTF by CyberHx. Register your team here:`;
+  const text = `We're playing ${eventTitle}, a free 12-hour space security CTF by CyberHx on 27 February 2027. Register your team here:`;
   const shares = useMemo(() => [
     { label: 'WhatsApp', cls: 'wa', d: WA, href: `https://wa.me/?text=${encodeURIComponent(`${text} ${link}`)}` },
     { label: 'LinkedIn', cls: 'li', d: LI, href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}` },

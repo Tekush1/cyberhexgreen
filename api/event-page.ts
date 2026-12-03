@@ -38,7 +38,7 @@ export default async function handler(req: any, res: any) {
   const open = e.status !== 'completed' && !!e.register && e.entry !== 'Private';
   const title = view === 'register' ? `Register your team · ${e.title} ${e.startDate.slice(0, 4)} | CyberHx`
     : view === 'leaderboard' ? `Referral Leaderboard · ${e.title} | CyberHx` : eventTitle(e);
-  const desc = view === 'register' ? `Free registration for ${e.title}: a 24-hour online space security CTF in ${e.date} for teams of 1 to 4 from any country. Every player gets a verified boarding pass.`
+  const desc = view === 'register' ? `Free registration for ${e.title}: a ${e.duration.toLowerCase()} online space security CTF on ${e.date} for teams of 1 to 4 from any country. Every player gets a verified boarding pass.`
     : view === 'leaderboard' ? `The students, faculty and universities bringing the most teams to ${e.title}.` : eventDescription(e);
   const url = view === 'leaderboard' ? `${SITE}/${e.slug}/leaderboard` : eventUrl(e);
   const robots = view === 'register' ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1';

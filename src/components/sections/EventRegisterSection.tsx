@@ -11,12 +11,12 @@ export const EventRegisterSection = () => (
   <section aria-labelledby="bte-h" className="border-t border-white/[0.06] bg-[#070b15]">
     <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-20 sm:px-6 sm:py-24 lg:grid-cols-[1.2fr_1fr] lg:px-8">
       <div className="min-w-0">
-        <p className="text-[15px] text-white/55">Null Origin: Beyond the Earth · February 2027 · Registrations open</p>
+        <p className="text-[15px] text-white/55">Null Origin: Beyond the Earth · 27 February 2027 · Registrations open</p>
         <p aria-hidden="true" className="font-display mt-5 text-[3.4rem] leading-[0.86] min-[420px]:text-[4.5rem] sm:text-[6.5rem]">
           <span className="block text-transparent [-webkit-text-stroke:2px_rgba(255,255,255,0.9)]">REGISTER</span>
           <span className="block text-white">NOW.</span>
         </p>
-        <h2 id="bte-h" className="font-display mt-7 max-w-xl text-2xl leading-tight sm:text-3xl">A 24-hour space security CTF, open to the world.</h2>
+        <h2 id="bte-h" className="font-display mt-7 max-w-xl text-2xl leading-tight sm:text-3xl">A 12-hour space security CTF, open to the world.</h2>
         <p className="mt-4 max-w-xl text-lg leading-8 text-white/60">
           Satellites, ground stations and telemetry, plus web, crypto, forensics, OSINT and pwn. Online and free to play, for teams of 1 to 4 from anywhere on Earth.
         </p>

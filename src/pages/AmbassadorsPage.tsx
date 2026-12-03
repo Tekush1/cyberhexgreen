@@ -301,7 +301,7 @@ export default function AmbassadorsPage() {
             ))}
           </ol>
           <p className="mt-12 max-w-2xl text-lg leading-8 text-white/70">
-            <span className="font-semibold text-white">Your first mission:</span> bring your campus to our next global event, a 24-hour space security CTF in February 2027.
+            <span className="font-semibold text-white">Your first mission:</span> bring your campus to our next global event, a 12-hour space security CTF on 27 February 2027.
             <Link to="/events" className="ml-2 text-lime underline underline-offset-4">See our events</Link>
           </p>
         </div>
