@@ -376,7 +376,7 @@ async function accessToken(): Promise<string> {
     }),
   });
   const data = await res.json();
-  if (!res.ok || !data.access_token) throw new Error('Google auth failed');
+  if (!res.ok || !data.access_token) throw new Error(`Google auth failed${data?.error ? ` (${String(data.error)})` : ''}`);
   cachedAccess = { token: data.access_token, exp: Date.now() + data.expires_in * 1000 };
   return cachedAccess.token;
 }
@@ -391,7 +391,7 @@ async function gcal(path: string, init?: RequestInit) {
     },
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(`Google Calendar error ${res.status}`);
+  if (!res.ok) throw new Error(`Google Calendar error ${res.status}${data?.error?.message ? ` (${String(data.error.message).slice(0, 140)})` : ''}`);
   return data;
 }
 
@@ -614,6 +614,7 @@ async function outreachPerson(auth: string, id: string): Promise<Who | null> {
 // ---------- Handler ----------
 export default async function handler(req: any, res: any) {
   res.setHeader('Cache-Control', 'no-store');
+  let adminOk = false; // signed-in admins get the real error text back (no secrets in it), so failures can be fixed
   try {
     if (!process.env.GOOGLE_REFRESH_TOKEN || !process.env.INTERVIEW_LINK_SECRET) {
       return res.status(500).json({ error: 'Booking is not configured yet.' });
@@ -629,6 +630,7 @@ export default async function handler(req: any, res: any) {
       // The Outreach role only handles "CTF hosting call" links: see free slots, list, create and delete them.
       const outreachOnly = !fullMeetings && (await canAny(authz, ['outreach']));
       if (!fullMeetings && !outreachOnly) return res.status(401).json({ error: 'Unauthorized' });
+      adminOk = true;
       if (outreachOnly && req.method === 'POST' && !['create-link', 'delete-link', 'book-now'].includes(String(req.body?.action))) {
         return res.status(403).json({ error: 'Not allowed for the Outreach role.' });
       }
@@ -940,6 +942,7 @@ export default async function handler(req: any, res: any) {
     return res.status(405).json({ error: 'Method not allowed' });
   } catch (err) {
     console.error('interview api error:', err instanceof Error ? err.message : err);
-    return res.status(500).json({ error: 'Something went wrong. Please try again.' });
+    const detail = err instanceof Error ? err.message.slice(0, 200) : '';
+    return res.status(500).json({ error: adminOk && detail ? `Something went wrong: ${detail}` : 'Something went wrong. Please try again.' });
   }
 }
