@@ -254,7 +254,7 @@ const group = (cards: Card[], key: (c: Card) => string | null) => {
 
 /** /blog — the hub: the newest posts, every section, the top writers. */
 async function hubPage(): Promise<string> {
-  const [cards, writers] = await Promise.all([listCards('', 60), listWriters('', 12)]);
+  const [cards, writers] = await Promise.all([listCards('', 500), listWriters('', 12)]);
   const canonical = `${SITE}/blog`;
   const title = 'CyberHx Blog — CTF Write-ups, News, Tutorials and Security Research';
   const desc = 'Write-ups, news, tutorials, scam alerts and research from the CyberHx community in 90+ countries. Learn, practice and stay ahead.';

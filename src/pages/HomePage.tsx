@@ -13,7 +13,7 @@ import { Seo } from '../features/seo/Seo';
 export const HomePage = () => (
   <>
     <Seo
-      title="CyberHx — Global Cybersecurity Community | CTF, Pentest Lab, Scam Alerts"
+      title="CyberHx — CTF Hosting, Pentest Lab & Cybersecurity Community"
       description="CyberHx runs capture-the-flag events for the global security community, builds custom CTFs for universities and companies worldwide from $49, and trains you on the Pentest Lab with the CAPT ($149) and CPPT ($199) certifications."
       path="/"
     />
