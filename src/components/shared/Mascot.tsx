@@ -57,6 +57,7 @@ export const Mascot = ({ pose, className = '', alt = '', eager = false, still = 
       src={`/mascots/${pose}.webp`}
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={eager ? 'high' : undefined}
       decoding="async"
       draggable={false}
       className={`mascot-reveal ${shown ? 'is-in' : ''} pointer-events-none select-none drop-shadow-[0_24px_40px_rgba(0,0,0,0.55)] ${className}`}

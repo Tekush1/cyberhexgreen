@@ -116,6 +116,8 @@
         @keyframes fadeUp { to { opacity:1; transform:translateY(0); } }
         @keyframes fill { 0%{width:0%;margin-left:0} 50%{width:100%;margin-left:0} 100%{width:0%;margin-left:100%} }
         .loaded #loader { opacity:0; pointer-events:none; }
+        /* Pre-rendered pages already have their content: no full-screen loader over it. */
+        #root:not(:empty) ~ #loader { display:none; }
         @media (prefers-color-scheme: light) {
           body { background:#f6f6f3 !important; }
           #loader { background:#f6f6f3; }

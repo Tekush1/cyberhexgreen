@@ -51,7 +51,8 @@ export const HeroSection = () => {
   };
 
   const rise = (delay: number, y = 26) =>
-    reduce ? {} : { initial: { opacity: 0, y }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, delay, ease } };
+    // Slide only, no fade from 0: text that starts invisible delays the page's first meaningful paint (LCP).
+    reduce ? {} : { initial: { y }, animate: { y: 0 }, transition: { duration: 0.9, delay, ease } };
 
   return (
     <section
@@ -155,8 +156,8 @@ export const HeroSection = () => {
           {/* mascot */}
           <motion.div style={{ x: mascotX, y: mascotY }} className="absolute inset-x-0 bottom-[7%] flex justify-center">
             <motion.div
-              initial={reduce ? false : { opacity: 0, y: 70, scale: 0.94 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
+              initial={reduce ? false : { y: 70, scale: 0.94 }}
+              animate={{ y: 0, scale: 1 }}
               transition={{ duration: 1.3, delay: 0.35, ease }}
               className="relative"
             >
