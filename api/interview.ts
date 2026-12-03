@@ -563,7 +563,8 @@ function candidateSlots(now: Date, av: Availability): number[] {
     // a date override (even an empty one = day off) beats the weekly schedule
     const windows = av.dates[dateKey] ?? av.weekly[String(day.getUTCDay())] ?? [];
     for (const w of windows) {
-      for (let m = toMin(w.s); m + av.slotMinutes <= toMin(w.e); m += av.slotMinutes) {
+      const end = w.e === '23:59' ? 1440 : toMin(w.e); // 23:59 = end of the day (a time box can't show 24:00)
+      for (let m = toMin(w.s); m + av.slotMinutes <= end; m += av.slotMinutes) {
         const startUtc = day.getTime() + m * 60_000 - IST_OFFSET_MIN * 60_000;
         if (startUtc >= earliest) out.push(startUtc);
       }
