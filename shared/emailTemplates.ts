@@ -17,6 +17,8 @@ export interface EmailVars {
   bookingLink?: string;
   /** Optional personal note shown in its own box. */
   note?: string;
+  /** Confirmation only: false when Google could not send its calendar invite, so this email is the invite. */
+  inviteSent?: boolean;
   /** Custom template only. */
   subject?: string;
   body?: string;
@@ -316,7 +318,9 @@ export function renderEmail(id: TemplateId, v: EmailVars): { subject: string; ht
         preheader: `${Title}${date ? ` · ${date}, ${time}` : ''}`,
         eyebrow: 'Meeting confirmed',
         heading: who ? `You're booked, ${who}.` : "You're booked.",
-        paragraphs: [hi, `Your ${title} with CyberHx is confirmed. The details are below, and the calendar invite is already in your inbox.`],
+        paragraphs: [hi, v.inviteSent === false
+          ? `Your ${title} with CyberHx is confirmed. The details are below. Join with the Google Meet button at the meeting time.`
+          : `Your ${title} with CyberHx is confirmed. The details are below, and the calendar invite is already in your inbox.`],
         details,
         cta: meet ? { label: 'Join Google Meet', url: meet } : undefined,
         note: v.note,

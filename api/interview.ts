@@ -381,18 +381,35 @@ async function accessToken(): Promise<string> {
   return cachedAccess.token;
 }
 
+class GcalError extends Error {
+  constructor(message: string, readonly status: number, readonly reason: string) { super(message); }
+}
+/** Google's "slow down" answers: worth a short wait and another try. */
+const isRateLimit = (e: unknown) =>
+  e instanceof GcalError && (e.status === 429 || (e.status === 403 && /rateLimit|userRateLimit|quotaExceeded/i.test(e.reason)));
+
 async function gcal(path: string, init?: RequestInit) {
-  const res = await fetch(`https://www.googleapis.com/calendar/v3${path}`, {
-    ...init,
-    headers: {
-      Authorization: `Bearer ${await accessToken()}`,
-      'Content-Type': 'application/json',
-      ...(init?.headers || {}),
-    },
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(`Google Calendar error ${res.status}${data?.error?.message ? ` (${String(data.error.message).slice(0, 140)})` : ''}`);
-  return data;
+  const waits = [700, 1600, 3200]; // Google asks for exponential backoff on rate limits and 5xx
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(`https://www.googleapis.com/calendar/v3${path}`, {
+      ...init,
+      headers: {
+        Authorization: `Bearer ${await accessToken()}`,
+        'Content-Type': 'application/json',
+        ...(init?.headers || {}),
+      },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) return data;
+    const reason = String(data?.error?.errors?.[0]?.reason || data?.error?.status || '');
+    const err = new GcalError(
+      `Google Calendar error ${res.status}${data?.error?.message ? ` (${String(data.error.message).slice(0, 140)})` : ''}`,
+      res.status, reason,
+    );
+    const retry = res.status >= 500 || res.status === 429 || (res.status === 403 && /rateLimit|userRateLimit/i.test(reason + ' ' + (data?.error?.message || '')));
+    if (!retry || attempt >= waits.length) throw err;
+    await new Promise((r) => setTimeout(r, waits[attempt] + Math.random() * 400));
+  }
 }
 
 /** Busy times for ONE outreach person: only their own CTF calls count (each person runs their own diary). */
@@ -471,6 +488,7 @@ async function listBookings() {
 async function createEvent(o: {
   inviteId: string; kind: Kind; topic: string; name: string; emails: string[]; hide: boolean;
   startMs: number; endMs: number; admin?: boolean; allowOverlap?: boolean; owner?: string; ownerEmail?: string;
+  auth?: string;
 }) {
   const cal = encodeURIComponent(CALENDAR_ID);
   const group = o.emails.length > 1;
@@ -534,20 +552,38 @@ async function createEvent(o: {
   }
 
   // we own the slot -> now invite everyone (this is the moment the invite emails go out)
-  try {
-    const done = await gcal(`/calendars/${cal}/events/${encodeURIComponent(event.id)}?conferenceDataVersion=1&sendUpdates=all`, {
+  const attendees = [
+    ...o.emails.map((email) => (group ? { email } : { email, displayName: o.name })),
+    ...(o.ownerEmail && !o.emails.includes(o.ownerEmail) ? [{ email: o.ownerEmail }] : []),
+  ];
+  const patch = (send: 'all' | 'none') =>
+    gcal(`/calendars/${cal}/events/${encodeURIComponent(event.id)}?conferenceDataVersion=1&sendUpdates=${send}`, {
       method: 'PATCH',
-      body: JSON.stringify({
-        attendees: [
-          ...o.emails.map((email) => (group ? { email } : { email, displayName: o.name })),
-          ...(o.ownerEmail && !o.emails.includes(o.ownerEmail) ? [{ email: o.ownerEmail }] : []),
-        ],
-      }),
+      body: JSON.stringify({ attendees }),
     });
-    return { ...event, ...done, hangoutLink: done.hangoutLink || event.hangoutLink };
+  try {
+    const done = await patch('all');
+    return { ...event, ...done, hangoutLink: done.hangoutLink || event.hangoutLink, invitedBy: 'google' as const };
   } catch (e) {
-    await remove();
-    throw e;
+    if (!isRateLimit(e)) {
+      await remove();
+      throw e;
+    }
+    // Google won't send invitations right now (its sending limit). Keep the booking, add the guests quietly,
+    // and send the invitation ourselves: the guest still gets the time and the Meet link.
+    let done: any = {};
+    try { done = await patch('none'); } catch { /* the event stays without a guest list; the email still goes out */ }
+    const meetLink = done.hangoutLink || event.hangoutLink || null;
+    const mail = await sendMeetingMail(o.auth || '', 'confirmation', {
+      title: o.kind === 'other' && o.topic ? o.topic : MAIL_TITLE[o.kind],
+      start: new Date(o.startMs).toISOString(), end: new Date(o.endMs).toISOString(),
+      meetLink, inviteSent: false,
+    }, o.emails.map((email) => ({ email, name: group ? '' : o.name })));
+    if (!mail.sent) {
+      await remove();
+      throw new Error(`Google could not send the invitation (rate limit) and the backup email failed too${mail.error ? `: ${mail.error}` : ''}`);
+    }
+    return { ...event, ...done, hangoutLink: meetLink, invitedBy: 'email' as const };
   }
 }
 
@@ -736,8 +772,13 @@ export default async function handler(req: any, res: any) {
             emails: guestList, hide: !!hideGuests, startMs, endMs: startMs + mins * 60_000, admin: true,
             allowOverlap: !!(custom && force), // admin knowingly double-books
             ...(owner && who ? { owner, ownerEmail: who.email } : {}),
+            auth: authz,
           });
-          return res.status(200).json({ eventId: event.id, meetLink: event.hangoutLink || null, start: new Date(startMs).toISOString(), guests: guestList.length });
+          return res.status(200).json({
+            eventId: event.id, meetLink: event.hangoutLink || null, start: new Date(startMs).toISOString(), guests: guestList.length,
+            invitedBy: event.invitedBy,
+            ...(event.invitedBy === 'email' ? { notice: 'Google is limiting calendar invitations right now, so the invite went out as a CyberHx email with the Meet link.' } : {}),
+          });
         } catch (e) {
           if (e instanceof SlotTakenError) return res.status(409).json({ error: 'That slot was just taken. Pick another.' });
           throw e;
@@ -925,6 +966,7 @@ export default async function handler(req: any, res: any) {
           inviteId: invite.id, kind, topic: invite.tp || '', name: invite.n,
           emails: attendeesOf(invite), hide: !!invite.hg, startMs, endMs,
           ...(kind === 'ctf' && invite.o ? { owner: invite.o, ownerEmail: invite.oe } : {}),
+          auth: `Bearer ${process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || ''}`,
         });
       } catch (e) {
         if (e instanceof SlotTakenError) return res.status(409).json({ error: 'Sorry, that slot was just taken. Please pick another.' });

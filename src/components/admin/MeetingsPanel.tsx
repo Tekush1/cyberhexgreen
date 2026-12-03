@@ -278,7 +278,7 @@ export const MeetingsPanel: React.FC<{ prefill?: MeetingPrefill | null }> = ({ p
         ...(mode === 'group' ? { emails: guests } : { email }),
       };
       const d = await api({ method: 'POST', body: JSON.stringify(body) });
-      setOkMsg({ text: `Booked ${istDayLabel(d.start)}, ${istTime(d.start)} IST. Invite sent to ${d.guests} ${d.guests > 1 ? 'people' : 'person'}.`, meet: d.meetLink });
+      setOkMsg({ text: `Booked ${istDayLabel(d.start)}, ${istTime(d.start)} IST. Invite sent to ${d.guests} ${d.guests > 1 ? 'people' : 'person'}${d.invitedBy === 'email' ? ' by CyberHx email (Google is limiting calendar invites right now)' : ''}.`, meet: d.meetLink });
       await Promise.all([load(), when === 'now' ? loadSlotPicker() : Promise.resolve()]);
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Failed.';
