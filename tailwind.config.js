@@ -4,7 +4,7 @@ export default {
   theme: {
     extend: {
       // Site-wide content width: on a 1920px screen about 64px stays empty at each edge (was 1280px / 1152px).
-      maxWidth: { '7xl': '1856px', '6xl': '1664px' },
+      maxWidth: { '7xl': '1600px', '6xl': '1408px' },
       colors: {
         primary: '#c6f135',       // Lime from the H> mark
         secondary: '#3bd3ff',     // Mascot rim cyan
