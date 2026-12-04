@@ -41,9 +41,8 @@ export const HeroSection = () => {
 
   return (
     <section className="relative isolate overflow-hidden bg-ink pb-16 pt-28 sm:pb-20 sm:pt-32 lg:pb-24 lg:pt-[156px]">
-      {/* Backdrop: a fine grid fading out from behind the window, and a soft lime light */}
+      {/* Backdrop: a soft lime light behind the window */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_70%_70%_at_72%_42%,#000_0%,transparent_75%)]" />
         <div className="absolute right-[-8%] top-[12%] h-[560px] w-[680px] rounded-full bg-[radial-gradient(closest-side,rgba(198,241,53,0.16),transparent)] blur-2xl" />
       </div>
 
@@ -85,15 +84,9 @@ export const HeroSection = () => {
             </Link>
           </motion.div>
 
-          <motion.div {...rise(0.38)} className="mt-12 max-w-[600px] border-t border-white/[0.08] pt-6">
-            <p className="text-[13px] text-muted">
-              Played by {n(stats[0])} hackers from {n(stats[1])} countries. Universities run their CTFs with us:
-            </p>
-            <p className="mt-3 flex flex-wrap gap-x-7 gap-y-1 text-[15px] font-bold text-white/80">
-              <span>NFSU Chennai Campus</span>
-              <span>Thapar Institute of Engineering &amp; Technology</span>
-            </p>
-          </motion.div>
+          <motion.p {...rise(0.38)} className="mt-12 max-w-[600px] border-t border-white/[0.08] pt-6 text-[15px] text-muted">
+            Played by <strong className="font-bold text-white/85">{n(stats[0])} hackers</strong> from <strong className="font-bold text-white/85">{n(stats[1])} countries</strong>.
+          </motion.p>
         </div>
 
         {/* ── The product: pick a package ─────────────────── */}
