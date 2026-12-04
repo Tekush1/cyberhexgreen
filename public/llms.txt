@@ -18,6 +18,7 @@
 - [Contact](https://cyberhx.com/contact): questions, partnerships and careers.
 
 ## Guides
+- [The 10 best CTF hosting platforms](https://cyberhx.com/blog/best-ctf-hosting-platforms): CyberHx, CTFd, Hack The Box, TryHackMe, rCTF, Cyber Skyline, MetaCTF, CyberTalents, Root the Box and kCTF compared by type, included challenges, starting price and best use.
 - [How much does it cost to host a CTF?](https://cyberhx.com/blog/how-much-does-it-cost-to-host-a-ctf): what you pay for (platform, servers, challenges, people), self-hosting vs hosted, CyberHx prices and three example budgets from $89 to $125.
 - [How to host a CTF at your college](https://cyberhx.com/blog/how-to-host-a-ctf-at-your-college): a week-by-week plan, from the format and challenges to the day itself and results.
 - [How to run a CTF for your company](https://cyberhx.com/blog/how-to-run-a-ctf-for-your-company): hiring, training and awareness CTFs, challenges by role, dynamic flags and what to measure.

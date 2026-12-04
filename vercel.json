@@ -1,6 +1,26 @@
 {
   "redirects": [
     {
+      "source": "/best",
+      "destination": "/blog/best-ctf-hosting-platforms",
+      "permanent": true
+    },
+    {
+      "source": "/best-ctf-platform",
+      "destination": "/blog/best-ctf-hosting-platforms",
+      "permanent": true
+    },
+    {
+      "source": "/best-ctf-hosting-platforms",
+      "destination": "/blog/best-ctf-hosting-platforms",
+      "permanent": true
+    },
+    {
+      "source": "/best-ctf-platforms",
+      "destination": "/blog/best-ctf-hosting-platforms",
+      "permanent": true
+    },
+    {
       "source": "/",
       "has": [
         {
