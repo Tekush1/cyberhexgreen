@@ -62,7 +62,7 @@ export const HomeReferralBoard = () => {
           ) : (
             <div style={{ marginTop: 24, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16, padding: '18px 20px', borderRadius: 18, background: '#f5f5f7' }}>
               <span aria-hidden style={{ width: 46, height: 46, borderRadius: 14, display: 'grid', placeItems: 'center', background: '#fbefcf', color: '#8a6110', fontWeight: 800, fontSize: 16, flex: 'none' }}>#1</span>
-              <p style={{ margin: 0, flex: '1 1 260px', fontSize: 15.5, lineHeight: 1.5 }}>
+              <p style={{ margin: 0, flex: '1 1 260px', maxWidth: 680, fontSize: 15.5, lineHeight: 1.5 }}>
                 <b>The #1 spot is open.</b> Register your team, share your referral link, and every team that joins through it puts you higher on the board.
               </p>
               <Link to={`/${EVENT}?registrationform`} style={{ color: '#1d1d1f', fontWeight: 700, fontSize: 15, textDecoration: 'none', whiteSpace: 'nowrap' }}>Get your link →</Link>

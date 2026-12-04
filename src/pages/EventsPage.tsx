@@ -166,8 +166,8 @@ export const EventsPage = () => {
                     <h3 className="font-display text-2xl leading-tight text-white sm:text-3xl">
                       <Link to={`/events/${e.slug}`} className="transition hover:text-lime">{e.title}</Link>
                     </h3>
-                    <p className="mt-2 leading-7 text-white/60">{e.subtitle}. {e.location}.</p>
-                    {e.note && <p className="mt-2 text-[15px] leading-7 text-white/45">{e.note}</p>}
+                    <p className="mt-2 max-w-[680px] leading-7 text-white/60">{e.subtitle}. {e.location}.</p>
+                    {e.note && <p className="mt-2 max-w-[680px] text-[15px] leading-7 text-white/45">{e.note}</p>}
                     <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
                       <TextLink to={`/events/${e.slug}`}>Event page</TextLink>
                       {e.social?.leaderboard && <TextLink href={e.social.leaderboard}>Leaderboard</TextLink>}

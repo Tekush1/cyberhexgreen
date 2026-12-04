@@ -242,7 +242,7 @@ export default function AmbassadorsPage() {
                 <span className="font-display text-xl text-lime">{String(i + 1).padStart(2, '0')}</span>
                 <div>
                   <h3 className="text-xl font-semibold">{d.title}</h3>
-                  <p className="mt-2 leading-7 text-white/55">{d.text}</p>
+                  <p className="mt-2 max-w-[680px] leading-7 text-white/55">{d.text}</p>
                 </div>
               </li>
             ))}

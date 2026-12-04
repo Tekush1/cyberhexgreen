@@ -8,7 +8,7 @@ export const ReviewCard = ({ r, size = 'md' }: { r: Review; size?: 'md' | 'lg' }
         {r.rating}/5 <span className="text-white/30">· rated the CTF</span>
       </p>
     ) : null}
-    <blockquote className={`mt-4 text-white/90 ${size === 'lg' ? 'text-[22px] font-medium leading-[1.55] sm:text-[26px]' : 'text-[17px] leading-8'}`}>
+    <blockquote className={`mt-4 max-w-[900px] text-white/90 ${size === 'lg' ? 'text-[22px] font-medium leading-[1.55] sm:text-[26px]' : 'text-[17px] leading-8'}`}>
       “{r.quote}”
     </blockquote>
     <figcaption className="mt-6 border-t border-white/[0.06] pt-4">

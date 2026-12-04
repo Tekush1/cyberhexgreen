@@ -123,7 +123,7 @@ export const WhatWeDoSection = () => {
                     <span className="absolute -left-[9px] -top-[9px] h-4 w-4 rounded-full border border-white/[0.08] bg-[#0a0f1d] [clip-path:inset(50%_0_0_0)]" />
                     <span className="absolute -bottom-[9px] -left-[9px] h-4 w-4 rounded-full border border-white/[0.08] bg-[#0a0f1d] [clip-path:inset(0_0_50%_0)]" />
                   </div>
-                  <div className="w-24 shrink-0 px-4 py-3 text-right">
+                  <div className="min-w-[6rem] shrink-0 px-4 py-3 text-right">
                     {hasCount(e) ? (
                       <>
                         <p className="font-display text-lg leading-6 text-lime">{compact(e.participants)}</p>

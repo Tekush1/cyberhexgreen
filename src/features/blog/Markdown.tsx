@@ -33,18 +33,18 @@ const makeComponents = (tone: Tone): Components => {
 
   return {
     // A "# heading" inside a post is shown as a section heading: the page has one h1, the post title.
-    h1: ({ node: _n, ...p }) => <h2 className={`font-display mt-14 scroll-mt-28 text-2xl sm:text-3xl ${heading}`} {...p} />,
-    h2: ({ node: _n, ...p }) => <h2 className={`font-display mt-14 scroll-mt-28 text-2xl sm:text-3xl ${heading}`} {...p} />,
-    h3: ({ node: _n, ...p }) => <h3 className={`mt-10 scroll-mt-28 text-xl font-bold ${heading}`} {...p} />,
-    h4: ({ node: _n, ...p }) => <h4 className={`mt-8 text-lg font-semibold ${heading}`} {...p} />,
-    p: ({ node: _n, ...p }) => <p className={`mt-5 leading-8 ${body}`} {...p} />,
+    h1: ({ node: _n, ...p }) => <h2 className={`font-display mt-14 max-w-[760px] scroll-mt-28 text-2xl sm:text-3xl ${heading}`} {...p} />,
+    h2: ({ node: _n, ...p }) => <h2 className={`font-display mt-14 max-w-[760px] scroll-mt-28 text-2xl sm:text-3xl ${heading}`} {...p} />,
+    h3: ({ node: _n, ...p }) => <h3 className={`mt-10 max-w-[760px] scroll-mt-28 text-xl font-bold ${heading}`} {...p} />,
+    h4: ({ node: _n, ...p }) => <h4 className={`mt-8 max-w-[760px] text-lg font-semibold ${heading}`} {...p} />,
+    p: ({ node: _n, ...p }) => <p className={`mt-5 max-w-[760px] leading-8 ${body}`} {...p} />,
     a: ({ node: _n, href, ...p }) => (
       <a href={href} className={link} {...(isExternal(href) ? { target: '_blank', rel: 'noopener noreferrer nofollow ugc' } : {})} {...p} />
     ),
-    ul: ({ node: _n, ...p }) => <ul className={`mt-5 list-disc space-y-2 pl-6 ${body} ${marker}`} {...p} />,
-    ol: ({ node: _n, ...p }) => <ol className={`mt-5 list-decimal space-y-2 pl-6 ${body} ${markerNum}`} {...p} />,
+    ul: ({ node: _n, ...p }) => <ul className={`mt-5 max-w-[760px] list-disc space-y-2 pl-6 ${body} ${marker}`} {...p} />,
+    ol: ({ node: _n, ...p }) => <ol className={`mt-5 max-w-[760px] list-decimal space-y-2 pl-6 ${body} ${markerNum}`} {...p} />,
     li: ({ node: _n, ...p }) => <li className="pl-1 leading-7" {...p} />,
-    blockquote: ({ node: _n, ...p }) => <blockquote className={`mt-6 border-l-4 py-1 pl-5 pr-4 italic [&>p]:mt-3 ${quote}`} {...p} />,
+    blockquote: ({ node: _n, ...p }) => <blockquote className={`mt-6 max-w-[760px] border-l-4 py-1 pl-5 pr-4 italic [&>p]:mt-3 ${quote}`} {...p} />,
     hr: () => <hr className={`my-12 border-t-2 ${line}`} />,
     strong: ({ node: _n, ...p }) => <strong className={`font-semibold ${heading}`} {...p} />,
     img: ({ node: _n, src, alt }) => (
