@@ -67,8 +67,6 @@ for (const route of routes) {
       const ld = seo.jsonLd ? (Array.isArray(seo.jsonLd) ? seo.jsonLd : [seo.jsonLd]) : [];
       // Only the home page keeps the general FAQ from index.html, and only if it has none of its own (one FAQPage per page).
       if (clean !== '/' || ld.some((b) => b && b['@type'] === 'FAQPage')) page = page.replace(SITE_FAQ, '');
-      // The hero mascot is the home page's largest image: start fetching it with the HTML.
-      if (clean === '/') page = page.replace('</head>', '  <link rel="preload" as="image" href="/mascots/flag.webp" fetchpriority="high" />\n  </head>');
       if (ld.length) page = page.replace('</head>', ld.map((b) => `  <script type="application/ld+json" data-seo-jsonld="true">${JSON.stringify(b).replace(/</g, '\\u003c')}</script>`).join('\n') + '\n  </head>');
     }
     if (lang) {

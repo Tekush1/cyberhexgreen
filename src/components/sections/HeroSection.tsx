@@ -1,206 +1,179 @@
-import { type CSSProperties, type PointerEvent } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { Mascot } from '../shared/Mascot';
-import { CountUp } from '../shared/CountUp';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, Check, Lock } from 'lucide-react';
+import { Local } from '../shared/Local';
 import { builderPricing, plans } from '../../data/hosting';
 import { stats } from '../../data/stats';
 
 /* ─────────────────────────────────────────────────────────────
-   The Arena: a CTF stage. A perspective grid floor runs to a
-   glowing horizon and the mascot plants its flag on it. The two
-   floating cards show our real events, pulled from the events data.
+   Home hero, "product split": the offer on the left, and on the
+   right the real thing a visitor buys, a package picker in a
+   browser window. Picking a package and pressing Continue opens
+   the checkout for it on /host-your-ctf (?buy=<id>).
    ───────────────────────────────────────────────────────────── */
 
-// Sparks that drift up around the mascot. x = start position, d = delay, drift = sideways sway.
-const SPARKS = [
-  { x: '14%', d: '0s', dur: '5.2s', drift: '-14px' },
-  { x: '28%', d: '1.7s', dur: '4.6s', drift: '10px', lime: true },
-  { x: '42%', d: '3.1s', dur: '5.8s', drift: '-8px' },
-  { x: '61%', d: '0.9s', dur: '4.9s', drift: '12px' },
-  { x: '74%', d: '2.4s', dur: '5.4s', drift: '-10px', lime: true },
-  { x: '86%', d: '4s', dur: '4.4s', drift: '8px' },
-  { x: '50%', d: '4.6s', dur: '6s', drift: '-6px', lime: true },
+type Option = { id: string; name: string; usd: number; line: string; featured?: boolean; dashed?: boolean };
+
+const host = builderPricing.hosting;
+const OPTIONS: Option[] = [
+  ...plans.map((p) => ({
+    id: p.id,
+    name: p.name,
+    usd: p.usd,
+    featured: p.featured,
+    // Beginner and Pro: their challenge count. Max: what it adds on top of Pro.
+    line: p.id === 'max' ? 'Adds a 3D event website and custom challenges' : p.features[1],
+  })),
+  { id: 'hosting', name: 'Hosting only', usd: host.usd, dashed: true, line: `Your challenges · ${host.hours} hours, up to ${host.players.toLocaleString('en-US')} players` },
 ];
 
 const ease = [0.16, 1, 0.3, 1] as const;
+const n = (s: (typeof stats)[number]) => `${s.prefix ?? ''}${s.to.toLocaleString('en-US')}${s.suffix ?? ''}`;
 
 export const HeroSection = () => {
   const reduce = !!useReducedMotion();
+  const [pick, setPick] = useState(OPTIONS.find((o) => o.featured)?.id ?? OPTIONS[0].id);
+  const chosen = OPTIONS.find((o) => o.id === pick)!;
 
-  /* pointer parallax */
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const sx = useSpring(mx, { stiffness: 60, damping: 18 });
-  const sy = useSpring(my, { stiffness: 60, damping: 18 });
-  const mascotX = useTransform(sx, (v) => v * -14);
-  const mascotY = useTransform(sy, (v) => v * -8);
-  const nearX = useTransform(sx, (v) => v * 22);
-  const glowX = useTransform(sx, (v) => v * 30);
-
-  const onMove = (e: PointerEvent<HTMLElement>) => {
-    if (reduce || e.pointerType !== 'mouse') return;
-    const r = e.currentTarget.getBoundingClientRect();
-    mx.set(((e.clientX - r.left) / r.width) * 2 - 1);
-    my.set(((e.clientY - r.top) / r.height) * 2 - 1);
-  };
-  const onLeave = () => {
-    mx.set(0);
-    my.set(0);
-  };
-
-  const rise = (delay: number, y = 26) =>
-    // Slide only, no fade from 0: text that starts invisible delays the page's first meaningful paint (LCP).
-    reduce ? {} : { initial: { y }, animate: { y: 0 }, transition: { duration: 0.9, delay, ease } };
+  // Slide only, no fade from 0: text that starts invisible delays the page's first meaningful paint (LCP).
+  const rise = (delay: number, y = 22) => (reduce ? {} : { initial: { y }, animate: { y: 0 }, transition: { duration: 0.85, delay, ease } });
 
   return (
-    <section
-      onPointerMove={onMove}
-      onPointerLeave={onLeave}
-      className="relative isolate overflow-hidden bg-ink pb-16 pt-24 sm:pb-20 sm:pt-28 lg:flex lg:min-h-[min(100svh,820px)] lg:flex-col lg:justify-center lg:pb-8"
-    >
-      {/* ── Backdrop ───────────────────────────────────────── */}
+    <section className="relative isolate overflow-hidden bg-ink pb-16 pt-28 sm:pb-20 sm:pt-32 lg:pb-24 lg:pt-[156px]">
+      {/* Backdrop: a fine grid fading out from behind the window, and a soft lime light */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        {/* horizon light */}
-        <motion.div
-          style={{ x: glowX }}
-          className="absolute left-1/2 top-[38%] h-[34rem] w-[62rem] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(59,211,255,0.22),rgba(59,211,255,0.06)_55%,transparent)] lg:left-[64%]"
-        />
-        <div className="absolute left-[64%] top-[52%] hidden h-40 w-[40rem] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(198,241,53,0.12),transparent)] lg:block" />
-        {/* perspective floor */}
-        <motion.div
-          initial={reduce ? false : { opacity: 0, rotateX: 78 }}
-          animate={{ opacity: 1, rotateX: 64 }}
-          transition={{ duration: 1.6, ease }}
-          style={{ transformPerspective: 1200 }}
-          className="arena-floor absolute -left-1/2 bottom-0 h-[180%] w-[200%] origin-bottom"
-        />
-        {/* top vignette + fine noise */}
-        <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-ink to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-ink to-transparent" />
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_70%_70%_at_72%_42%,#000_0%,transparent_75%)]" />
+        <div className="absolute right-[-8%] top-[12%] h-[560px] w-[680px] rounded-full bg-[radial-gradient(closest-side,rgba(198,241,53,0.16),transparent)] blur-2xl" />
       </div>
 
-      <div className="mx-auto grid w-full max-w-7xl items-center gap-4 px-5 sm:gap-12 sm:px-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-4 lg:px-8">
-        {/* ── Copy ─────────────────────────────────────────── */}
-        <div className="relative z-10 min-w-0">
+      <div className="mx-auto grid w-full max-w-7xl items-center gap-14 px-5 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] lg:gap-16 lg:px-8 xl:grid-cols-[minmax(0,1fr)_600px]">
+        {/* ── The offer ───────────────────────────────────── */}
+        <div className="min-w-0">
           <motion.div {...rise(0.05, 12)}>
             <Link
               to="/beyond-the-earth?registrationform"
-              className="group inline-flex max-w-full items-center gap-3 rounded-full border border-white/[0.1] bg-white/[0.04] py-[5px] pl-[5px] pr-4 text-sm text-white/80 shadow-[0_6px_20px_-12px_rgba(0,0,0,0.5)] backdrop-blur transition hover:border-white/25 hover:text-white"
+              className="group inline-flex max-w-full items-center gap-2.5 rounded-full border border-white/[0.12] bg-white/[0.03] py-[5px] pl-[5px] pr-3.5 text-sm text-white/75 transition hover:border-white/25 hover:text-white"
             >
-              {/* Orbit badge: a planet with its ring on a night-sky disc (inline colours, so it stays dark in the light theme too) */}
-              <span aria-hidden="true" className="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full" style={{ background: '#060a16' }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#c6f135" /><ellipse cx="12" cy="12" rx="10.5" ry="3.6" stroke="#ffffff" strokeWidth="1.4" transform="rotate(-20 12 12)" /></svg>
+              <span className="shrink-0 rounded-full bg-lime px-2.5 py-0.5 text-xs font-bold text-ink">New</span>
+              <span className="truncate">
+                <span className="hidden sm:inline">Beyond the Earth, 27 Feb 2027: registrations open</span>
+                <span className="sm:hidden">Beyond the Earth: register now</span>
               </span>
-              <span className="shrink-0 font-mono text-[11px] font-bold tracking-[0.08em] text-lime">SPACE CTF</span>
-              <span aria-hidden="true" className="h-4 w-px shrink-0 bg-white/15" />
-              <span className="truncate"><span className="hidden sm:inline">Beyond the Earth · <strong className="font-semibold text-white">registrations open</strong></span><span className="sm:hidden"><strong className="font-semibold text-white">Register now</strong></span></span>
               <ArrowRight size={14} className="shrink-0 transition-transform group-hover:translate-x-0.5" />
             </Link>
           </motion.div>
 
-          <h1 className="font-display mt-7 text-[clamp(2.1rem,10.6vw,2.6rem)] leading-[0.98] tracking-[-0.01em] text-white sm:text-6xl lg:text-[3.7rem] xl:text-[4.25rem] lg:[&>span]:whitespace-nowrap">
-            <span className="block overflow-hidden pb-1">
-              <motion.span className="block" {...rise(0.15, 60)}>
-                Hack our CTFs.
-              </motion.span>
-            </span>
-            <span className="block overflow-hidden pb-2">
-              <motion.span
-                className="hero-accent block bg-clip-text text-transparent"
-                {...rise(0.27, 60)}
-              >
-                Host your own.
-              </motion.span>
-            </span>
-          </h1>
+          <motion.h1
+            {...rise(0.12, 40)}
+            className="mt-7 text-[clamp(2.6rem,11vw,3.6rem)] font-[760] leading-[1.0] tracking-[-0.035em] text-white sm:text-[64px] lg:text-[72px] xl:text-[80px] lg:[&>span]:whitespace-nowrap"
+          >
+            <span className="block">Hack our CTFs.</span>
+            <span className="block text-white/45">Host your own.</span>
+          </motion.h1>
 
-          <motion.p {...rise(0.4)} className="mt-6 max-w-[34rem] text-lg leading-8 text-muted">
-            CyberHx runs capture-the-flag events for the global security community, and builds them for universities and companies worldwide.
-            Ready-made CTFs from ${Math.min(...plans.map((p) => p.usd))}, or hosting only from ${builderPricing.hosting.usd} if you bring your own challenges.
+          <motion.p {...rise(0.22)} className="mt-6 max-w-[600px] text-[17px] leading-[28px] text-muted sm:text-[19px] sm:leading-[30px]">
+            Pick a ready-made CTF or bring your own challenges. CyberHx hosts it, runs the scoreboard and supports you on the day, for universities and companies worldwide.
           </motion.p>
 
-          <motion.div {...rise(0.5)} className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-            <Link to="/host-your-ctf#packages" className="btn btn-red group">
+          <motion.div {...rise(0.3)} className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link to="/host-your-ctf#packages" className="btn btn-lime group min-h-[54px] px-7 text-[16px]">
               Build your CTF <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
             </Link>
-            <Link to="/events" className="btn btn-ghost">
+            <Link to="/events" className="btn btn-ghost min-h-[54px] px-7 text-[16px]">
               View our CTFs
             </Link>
           </motion.div>
 
-          <motion.dl {...rise(0.62)} className="mt-12 flex max-w-lg divide-x divide-white/[0.08] border-t border-white/[0.08] pt-6">
-            {stats.map((s) => (
-              <div key={s.label} className="flex-1 px-4 first:pl-0 last:pr-0">
-                <dt className="font-display text-2xl text-white sm:text-[1.7rem]">
-                  <CountUp to={s.to} prefix={s.prefix} suffix={s.suffix} decimals={s.decimals} />
-                </dt>
-                <dd className="mt-1 text-xs leading-4 text-muted">{s.label}</dd>
-              </div>
-            ))}
-          </motion.dl>
+          <motion.div {...rise(0.38)} className="mt-12 max-w-[600px] border-t border-white/[0.08] pt-6">
+            <p className="text-[13px] text-muted">
+              Played by {n(stats[0])} hackers from {n(stats[1])} countries. Universities run their CTFs with us:
+            </p>
+            <p className="mt-3 flex flex-wrap gap-x-7 gap-y-1 text-[15px] font-bold text-white/80">
+              <span>NFSU Chennai Campus</span>
+              <span>Thapar Institute of Engineering &amp; Technology</span>
+            </p>
+          </motion.div>
         </div>
 
-        {/* ── Stage ────────────────────────────────────────── */}
-        <div className="relative order-first mx-auto -mt-6 h-[17rem] w-full max-w-[30rem] sm:order-none sm:mt-0 sm:h-[30rem] sm:max-w-[34rem] lg:h-[38rem] lg:max-w-none">
-          {/* ground shadow */}
-          <motion.div
+        {/* ── The product: pick a package ─────────────────── */}
+        <motion.div {...rise(0.2, 30)} className="relative min-w-0">
+          <img
+            src="/mascots/flag.webp"
+            alt=""
             aria-hidden="true"
-            initial={reduce ? false : { opacity: 0, scaleX: 0.4 }}
-            animate={{ opacity: 1, scaleX: 1 }}
-            transition={{ duration: 1.2, delay: 0.5, ease }}
-            className="absolute bottom-[5%] left-1/2 h-10 w-[58%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(59,211,255,0.55),rgba(59,211,255,0.12)_60%,transparent)] blur-[2px]"
+            width={1024}
+            height={1209}
+            decoding="async"
+            className="pointer-events-none absolute -top-[44px] right-3 z-10 h-[96px] w-auto rotate-[8deg] drop-shadow-[0_14px_18px_rgba(0,0,0,0.45)] sm:-top-[46px] sm:right-5 sm:h-[104px] lg:-top-[70px] lg:h-[124px]"
           />
-
-          {/* mascot */}
-          <motion.div style={{ x: mascotX, y: mascotY }} className="absolute inset-x-0 bottom-[7%] flex justify-center">
-            <motion.div
-              initial={reduce ? false : { y: 70, scale: 0.94 }}
-              animate={{ y: 0, scale: 1 }}
-              transition={{ duration: 1.3, delay: 0.35, ease }}
-              className="relative"
-            >
-              {/* energy around the mascot: aura, spawn ring at the feet, rising sparks */}
-              <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-                <span className="hero-aura" />
-                <span className="hero-aura hero-aura-lime" />
-                <span className="hero-portal-anchor">
-                  <span className="hero-portal" />
-                  <span className="hero-portal hero-portal-wave" />
-                  <span className="hero-portal hero-portal-wave [animation-delay:1.6s]" />
-                </span>
-                {SPARKS.map((s, i) => (
-                  <span
-                    key={i}
-                    className={`hero-spark ${s.lime ? 'is-lime' : ''}`}
-                    style={{ '--x': s.x, '--d': s.d, '--dur': s.dur, '--drift': s.drift } as CSSProperties}
-                  />
-                ))}
-              </div>
-              <div className={reduce ? 'relative' : 'hero-breathe relative'}>
-                <Mascot pose="flag" still eager alt="CyberHx mascot planting a CTF flag" className="h-[16.5rem] w-auto sm:h-[23rem] lg:h-[31rem]" />
-              </div>
-            </motion.div>
-          </motion.div>
-
-          {/* build price chip */}
-          <motion.div
-            style={{ x: nearX }}
-            initial={reduce ? false : { opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 1.2, ease }}
-            className="absolute right-[4%] top-[4%] hidden sm:block lg:right-[6%] lg:top-[8%]"
-          >
-            <Link to="/host-your-ctf#packages" className="glass-card group flex items-center gap-3 px-3.5 py-2.5 transition hover:border-white/25">
-              <span className="font-mono text-[11px] leading-4 text-white/55">
-                ready-made CTF
-                <span className="block font-display text-lg leading-6 text-white">from ${Math.min(...plans.map((p) => p.usd))}</span>
+          <div className="overflow-hidden rounded-[18px] border border-white/[0.1] bg-[#0b1020] shadow-[0_40px_90px_-40px_rgba(0,0,0,0.9)]">
+            <div className="flex h-[42px] items-center gap-3 border-b border-white/[0.08] bg-white/[0.04] px-3.5">
+              <span aria-hidden="true" className="flex gap-[7px]">
+                <span className="h-[11px] w-[11px] rounded-full bg-[#ff5f57]" />
+                <span className="h-[11px] w-[11px] rounded-full bg-[#febc2e]" />
+                <span className="h-[11px] w-[11px] rounded-full bg-[#28c840]" />
               </span>
-              <ArrowUpRight size={16} className="text-lime transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </Link>
-          </motion.div>
-        </div>
+              <span className="flex flex-1 items-center justify-center gap-1.5 pr-10 text-xs text-white/55">
+                <Lock size={11} aria-hidden="true" /> cyberhx.com/host-your-ctf
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-2.5 p-4 sm:p-6">
+              <p className="text-[20px] font-[760] tracking-[-0.02em] text-white">Choose your package</p>
+              <p className="-mt-1.5 mb-1 text-[13px] text-muted">Single-round CTFs with hosting included. Prices in USD.</p>
+
+              <div role="radiogroup" aria-label="Package" className="flex flex-col gap-2.5">
+                {OPTIONS.map((o) => {
+                  const on = o.id === pick;
+                  return (
+                    <button
+                      key={o.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => setPick(o.id)}
+                      className={`flex items-center gap-3.5 rounded-[14px] border px-4 py-3 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-lime/70 ${
+                        on ? 'border-lime/70 bg-lime/[0.07]' : `${o.dashed ? 'border-dashed' : ''} border-white/[0.1] bg-white/[0.02] hover:border-white/25`
+                      }`}
+                    >
+                      <span aria-hidden="true" className={`h-[18px] w-[18px] shrink-0 rounded-full ${on ? 'border-[5px] border-lime' : 'border-2 border-white/25'}`} />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className="text-[15px] font-semibold text-white">{o.name}</span>
+                          {o.featured && <span className="rounded-full bg-lime/[0.15] px-2 py-0.5 text-[11px] font-bold tracking-[0.04em] text-lime">MOST PICKED</span>}
+                        </span>
+                        <span className="mt-0.5 block text-[13px] leading-5 text-muted">{o.line}</span>
+                      </span>
+                      <span className="text-[20px] font-bold text-white">${o.usd}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <p className="flex flex-wrap gap-x-4 gap-y-1 px-0.5 py-1 text-[13px] text-white/70">
+                {['Dynamic flags', 'Live scoreboard', 'Support on the day'].map((t) => (
+                  <span key={t} className="inline-flex items-center gap-1.5">
+                    <Check size={14} strokeWidth={3} aria-hidden="true" className="text-lime" /> {t}
+                  </span>
+                ))}
+              </p>
+
+              <div className="mt-1 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-white/[0.08] bg-white/[0.05] px-4 py-3">
+                <p className="text-[14px] text-white/70">
+                  Total <strong className="ml-1.5 text-[20px] text-white">${chosen.usd}</strong> · no extra fees
+                  <Local usd={chosen.usd} className="block text-xs text-muted" />
+                </p>
+                <Link
+                  to={`/host-your-ctf?buy=${chosen.id}`}
+                  className="btn btn-lime group min-h-[44px] px-5 text-[14px]"
+                >
+                  Continue <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </motion.div>
       </div>
     </section>
   );
