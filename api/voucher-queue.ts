@@ -165,8 +165,16 @@ async function sendOutreach(auth: string, secret: string) {
   return { claimed: rows.length, sent: results.filter((r) => r.ok).length };
 }
 
+/* Registration and team-code mail always comes from ONE address on the main domain, so Gmail and others learn one
+   sender (mail that hops between services and n1/n3-style subdomains builds no reputation and lands in spam).
+   All four services below sign mail for cyberhx.com itself (DKIM on the root domain), so it passes DMARC; the next
+   one only takes over when the one before is not connected or at its limit. */
+const EVENT_FROM = 'events@cyberhx.com';
+const EVENT_FROM_NAME = 'CyberHx Events';
+const EVENT_ORDER: ProviderId[] = ['mailtrap', 'maileroo', 'sender', 'mailjet'];
+
 /* ───────── Registration confirmations (event_registrations.mail_status) ─────────
-   One email to each team captain after cyberhx.com/<event>?registrationform. Any service but Resend, from CyberHx,
+   One email to each team captain after cyberhx.com/<event>?registrationform, from events@cyberhx.com (above),
    replies to mail@cyberhx.com. */
 const REG_EVENTS: Record<string, { title: string; date: string; duration: string; where: string }> = {
   'beyond-the-earth': { title: 'Null Origin: Beyond the Earth', date: 'Saturday 27 February 2027, 10:00 AM to 10:00 PM IST', duration: '12 hours', where: 'Online, worldwide' },
@@ -188,10 +196,10 @@ async function sendRegistrations(auth: string, secret: string) {
       eventUrl: `https://cyberhx.com/events/${q.event_slug}`,
     });
     try {
-      const r = await sendDirect(viaOrder('auto', q.attempts), {
+      const r = await sendDirect(EVENT_ORDER, {
         to: q.captain_email, name: q.captain_name, subject: mail.subject, html: mail.html, text: mail.text, tracking: false,
         headers: { 'Message-ID': `<${crypto.randomUUID()}@cyberhx.com>` },
-      }, 'CyberHx');
+      }, EVENT_FROM_NAME, EVENT_FROM);
       if (r.ok) results.push({ id: q.id, ok: true });
       else {
         const error = Object.entries(r.errors).map(([k, e]) => `${k}: ${e}`).join('; ').slice(0, 480) || 'Could not send.';
@@ -222,10 +230,10 @@ async function sendTeamCodes(auth: string, secret: string) {
       event: REG_EVENTS[q.event_slug]?.title || q.event_slug, dashboardUrl: `https://cyberhx.com/${q.event_slug}?registrationform&find=1`,
     });
     try {
-      const r = await sendDirect(viaOrder('auto', q.attempts), {
+      const r = await sendDirect(EVENT_ORDER, {
         to: q.captain_email, name: q.captain_name, subject: mail.subject, html: mail.html, text: mail.text, tracking: false,
         headers: { 'Message-ID': `<${crypto.randomUUID()}@cyberhx.com>` },
-      }, 'CyberHx');
+      }, EVENT_FROM_NAME, EVENT_FROM);
       results.push(r.ok ? { id: q.id, ok: true } : { id: q.id, ok: false, error: Object.entries(r.errors).map(([k, e]) => `${k}: ${e}`).join('; ').slice(0, 480) || 'Could not send.' });
     } catch (e) {
       results.push({ id: q.id, ok: false, error: e instanceof Error ? e.message.slice(0, 300) : 'failed' });
