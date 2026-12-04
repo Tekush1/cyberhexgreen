@@ -204,7 +204,7 @@ export default function BlogListPage({ section: sectionSlug }: { section?: strin
     <div className="min-h-screen bg-ink pb-24 pt-28 text-white">
       <Seo title={title} description={description} path={path} noindex={!!(q || tag || difficulty || (section && category))} jsonLd={jsonLd}
         keywords={section ? `${section.categories.join(', ').toLowerCase()}, cyberhx` : 'cybersecurity blog, ctf writeups, scam alert, ethical hacking tutorials, malware analysis, bug bounty'} />
-      <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         {/* Header */}
         <header className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="min-w-0">

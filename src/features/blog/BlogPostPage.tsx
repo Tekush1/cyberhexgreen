@@ -280,7 +280,7 @@ export default function BlogPostPage() {
       </div>
 
       <article>
-        <header className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 pt-12 xl:pl-[280px]">
+        <header className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10 pt-12 xl:pl-[280px]">
           <div className="flex items-center justify-between gap-4">
             <Link to="/blog" className="flex items-center gap-1.5 text-sm text-white/50 transition hover:text-white">
               <ArrowLeft size={16} /> All posts
@@ -312,14 +312,14 @@ export default function BlogPostPage() {
         </header>
 
         {post.cover_image && (
-          <div className="mx-auto mt-10 max-w-[1400px] px-5 sm:px-8 lg:px-10 xl:pl-[280px]">
+          <div className="mx-auto mt-10 max-w-7xl px-5 sm:px-8 lg:px-10 xl:pl-[280px]">
             <div className="aspect-[1200/630] overflow-hidden rounded-3xl border border-white/10 shadow-sm">
               <Cover src={post.cover_image} alt={post.title} eager seed={post.slug} label={post.category} />
             </div>
           </div>
         )}
 
-        <div className="mx-auto mt-6 grid max-w-[1400px] px-5 sm:px-8 lg:px-10 gap-10 xl:grid-cols-[210px_minmax(0,1fr)]">
+        <div className="mx-auto mt-6 grid max-w-7xl px-5 sm:px-8 lg:px-10 gap-10 xl:grid-cols-[210px_minmax(0,1fr)]">
           {/* Contents */}
           <nav className="hidden xl:block" aria-label="On this page">
             {toc.length >= 2 && (
@@ -414,7 +414,7 @@ export default function BlogPostPage() {
       </article>
 
       {/* What next: the event, the lab, the newsletter */}
-      <section aria-labelledby="next-h" className="mx-auto mt-24 max-w-[1400px] px-5 sm:px-8 lg:px-10">
+      <section aria-labelledby="next-h" className="mx-auto mt-24 max-w-7xl px-5 sm:px-8 lg:px-10">
         <h2 id="next-h" className="font-display text-3xl leading-tight text-white sm:text-4xl">
           Liked this? <span className="text-white/40">Go hands-on.</span>
         </h2>
@@ -454,7 +454,7 @@ export default function BlogPostPage() {
 
       {/* Related */}
       {related.length > 0 && (
-        <section className="mx-auto mt-20 max-w-[1400px] px-5 sm:px-8 lg:px-10">
+        <section className="mx-auto mt-20 max-w-7xl px-5 sm:px-8 lg:px-10">
           <h2 className="font-display text-2xl text-white">Keep reading</h2>
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((p) => <PostCard key={p.id} post={p} />)}
@@ -463,7 +463,7 @@ export default function BlogPostPage() {
       )}
 
       {/* Write CTA */}
-      <section className="mx-auto mt-20 max-w-[1400px] px-5 sm:px-8 lg:px-10">
+      <section className="mx-auto mt-20 max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="relative isolate flex flex-col gap-6 overflow-hidden rounded-[28px] bg-ink p-7 sm:flex-row sm:items-center sm:p-10">
           <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-lime/20 blur-[90px]" />
           <div className="relative flex-1">
