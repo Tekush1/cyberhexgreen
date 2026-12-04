@@ -3,8 +3,8 @@ export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
-      // No site-wide wrapper: page sections run the full width of the screen (were capped at 1280px / 1152px).
-      maxWidth: { '7xl': 'none', '6xl': 'none' },
+      // Site-wide content width: wide screens are filled, with about 10% left at each edge on a 1920px screen (was 1280px / 1152px).
+      maxWidth: { '7xl': '96rem', '6xl': '84rem' },
       colors: {
         primary: '#c6f135',       // Lime from the H> mark
         secondary: '#3bd3ff',     // Mascot rim cyan
