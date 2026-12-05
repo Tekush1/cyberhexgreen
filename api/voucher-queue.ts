@@ -177,7 +177,7 @@ const EVENT_ORDER: ProviderId[] = ['mailtrap', 'maileroo', 'sender', 'mailjet'];
    One email to each team captain after cyberhx.com/<event>?registrationform, from events@cyberhx.com (above),
    replies to mail@cyberhx.com. */
 const REG_EVENTS: Record<string, { title: string; date: string; duration: string; where: string }> = {
-  'beyond-the-earth': { title: 'Null Origin: Beyond the Earth', date: 'Saturday 27 February 2027, 10:00 AM to 10:00 PM IST', duration: '12 hours', where: 'Online, worldwide' },
+  'beyond-the-earth': { title: 'Null Origin: Beyond the Earth', date: 'Qualifier round: Saturday 27 February 2027, 04:30 to 16:30 UTC (10:00 AM to 10:00 PM IST)', duration: '12 hours', where: 'Online, worldwide' },
 };
 interface RegRow { id: string; event_slug: string; team_name: string; organization: string; captain_name: string; captain_email: string; members: { name: string }[]; referral_code: string; attempts: number }
 async function sendRegistrations(auth: string, secret: string) {

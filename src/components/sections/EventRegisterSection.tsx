@@ -16,7 +16,7 @@ export const EventRegisterSection = () => (
           <span className="block text-transparent [-webkit-text-stroke:2px_rgba(255,255,255,0.9)]">REGISTER</span>
           <span className="block text-white">NOW.</span>
         </p>
-        <h2 id="bte-h" className="font-display mt-7 max-w-xl text-2xl leading-tight sm:text-3xl">A 12-hour space security CTF, open to the world.</h2>
+        <h2 id="bte-h" className="font-display mt-7 max-w-xl text-2xl leading-tight sm:text-3xl">A 12-hour space security CTF qualifier round, open to the world. 04:30 to 16:30 UTC.</h2>
         <p className="mt-4 max-w-xl text-lg leading-8 text-white/60">
           Satellites, ground stations and telemetry, plus web, crypto, forensics, OSINT and pwn. Online and free to play, for teams of 1 to 4 from anywhere on Earth.
         </p>
