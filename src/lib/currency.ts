@@ -6,7 +6,7 @@ import { useEffect, useSyncExternalStore } from 'react';
    - Rates come from the free fawazahmed0 currency API (no key), cached for 12 hours.
    - Visitors can override the currency; the choice is remembered. */
 
-const TZ_REGION: Record<string, string> = {
+export const TZ_REGION: Record<string, string> = {
   'Asia/Kolkata': 'IN', 'Asia/Calcutta': 'IN',
   'America/New_York': 'US', 'America/Chicago': 'US', 'America/Denver': 'US', 'America/Los_Angeles': 'US',
   'America/Phoenix': 'US', 'America/Anchorage': 'US', 'Pacific/Honolulu': 'US', 'America/Detroit': 'US',

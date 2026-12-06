@@ -9,6 +9,7 @@ import { Byline, CardSkeleton, Cover, PostCard, WriterCard } from './PostCard';
 import { authorLabel, DIFFICULTY, isAnonymous, sameText } from './utils';
 import { Seo, breadcrumbLd, SITE } from '../seo/Seo';
 import { BlogCompanion } from './BlogCompanion';
+import { BookBanner } from './BookBanner';
 import { BLOG_SECTIONS, blogSection, sectionForCategory } from '../../../shared/blogSections';
 import { eventBySlug } from '../../data/events';
 
@@ -205,6 +206,7 @@ export default function BlogListPage({ section: sectionSlug }: { section?: strin
       <Seo title={title} description={description} path={path} noindex={!!(q || tag || difficulty || (section && category))} jsonLd={jsonLd}
         keywords={section ? `${section.categories.join(', ').toLowerCase()}, cyberhx` : 'cybersecurity blog, ctf writeups, scam alert, ethical hacking tutorials, malware analysis, bug bounty'} />
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        {!section && <BookBanner />}
         {/* Header */}
         <header className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="min-w-0">
