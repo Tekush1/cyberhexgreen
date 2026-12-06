@@ -267,11 +267,42 @@ async function hubPage(): Promise<string> {
     publisher: { '@type': 'Organization', name: 'CyberHx', url: SITE },
     blogPost: (cards || []).slice(0, 30).map(cardLd),
   };
-  return `${head({ title, desc, canonical, ld: [blogLd, crumbs([{ name: 'Home', url: SITE + '/' }, { name: 'Blog', url: canonical }])] })}
+  const BOOK_Q = 'Rootkit+The+Art+of+Losing+System+Kushagra+Dwivedi';
+  const bookStores: [string, string][] = [
+    ['India (Amazon.in)', 'https://www.amazon.in/Rootkit-Losing-System-Kushagra-Dwivedi/dp/B0HRTR91ZC'],
+    ['India (Flipkart)', 'https://www.flipkart.com/rootkit-art-losing-system/p/itmc5bde212918db'],
+    ...([['United States', 'com'], ['United Kingdom', 'co.uk'], ['Canada', 'ca'], ['Australia', 'com.au'], ['Germany', 'de'], ['France', 'fr'], ['Spain', 'es'],
+      ['Italy', 'it'], ['Netherlands', 'nl'], ['Japan', 'co.jp'], ['Brazil', 'com.br'], ['Mexico', 'com.mx'], ['UAE', 'ae'], ['Saudi Arabia', 'sa'], ['Singapore', 'sg']] as const)
+      .map(([c, tld]) => [`${c} (amazon.${tld})`, `https://www.amazon.${tld}/s?k=${BOOK_Q}`] as [string, string]),
+  ];
+  const bookDesc = 'A practical guide to how stealth malware hides and how defenders find it anyway: user-mode tricks, kernel hooks, DKOM, eBPF rootkits, bootkits, UEFI firmware implants and hypervisors, with cross-view detection, Volatility 3 memory forensics and hardening checklists. Detection and forensics only, no working rootkit code.';
+  const bookLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Book',
+    name: 'Rootkit: The Art of Losing System',
+    author: { '@type': 'Person', name: 'Kushagra Dwivedi', jobTitle: 'Founder, CyberHx', url: SITE + '/about' },
+    isbn: '9788166171802',
+    bookFormat: 'https://schema.org/Paperback',
+    inLanguage: 'en',
+    genre: 'Computer security',
+    image: SITE + '/blog/rootkit-cover.webp',
+    description: bookDesc,
+    url: canonical + '#rootkit-book',
+    sameAs: [bookStores[0][1], bookStores[1][1]],
+  };
+  return `${head({ title, desc, canonical, ld: [blogLd, bookLd, crumbs([{ name: 'Home', url: SITE + '/' }, { name: 'Blog', url: canonical }])] })}
 <main>
 ${crumbsHtml([{ name: 'Home', url: SITE + '/' }, { name: 'Blog', url: canonical }])}
 <h1>CyberHx Blog</h1>
 <p>${esc(desc)}</p>
+<section id="rootkit-book">
+<h2>New book: Rootkit: The Art of Losing System, by Kushagra Dwivedi</h2>
+<img src="${SITE}/blog/rootkit-cover.webp" width="300" height="451" alt="Rootkit: The Art of Losing System, book cover">
+<p>${esc(bookDesc)}</p>
+<p>ISBN 9788166171802. Paperback in India; Kindle edition on Amazon worldwide.</p>
+<h3>Buy Rootkit in your country</h3>
+<ul>${bookStores.map(([c, u]) => `<li><a href="${u}" rel="noopener">${esc(c)}</a></li>`).join('')}</ul>
+</section>
 ${sectionsNav()}
 <h2>Sections</h2>
 <ul>${BLOG_SECTIONS.map((s) => `<li><a href="${SITE}/blog/${s.slug}">${esc(s.name)}</a> — ${esc(s.lead)}</li>`).join('')}</ul>
