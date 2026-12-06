@@ -1,9 +1,8 @@
-import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Mascot } from '../shared/Mascot';
 
 /* Home: the Global Campus Ambassador Program, in the style of its poster: an outlined word over a solid one,
-   the mascot on a lime disc. One link, to /ambassadors. */
+   the mascot on a lime disc. One link, to the application form on CyberHx Academy. */
 
 export const AmbassadorSection = () => (
   <section aria-labelledby="amb-h" className="border-t border-white/[0.06] bg-[#070b15]">
@@ -18,7 +17,7 @@ export const AmbassadorSection = () => (
         <p className="mt-4 max-w-xl text-lg leading-8 text-white/60">
           Students at any college, anywhere: build a crew, bring your campus to our CTFs, and unlock certification, lab access and introductions to hiring partners.
         </p>
-        <Link to="/ambassadors" className="btn btn-lime mt-8">Apply now <ArrowRight size={17} /></Link>
+        <a href="https://academy.cyberhx.com/ambassador" className="btn btn-lime mt-8">Apply now <ArrowRight size={17} /></a>
       </div>
       <div className="relative mx-auto w-64 sm:w-80">
         <div aria-hidden="true" className="absolute left-1/2 top-[38%] h-[72%] w-[72%] -translate-x-1/2 rounded-full bg-lime shadow-[0_40px_120px_-30px_rgba(198,241,53,0.5)]" />
