@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, PenLine, Search, X } from 'lucide-react';
+import { ArrowRight, Search, X } from 'lucide-react';
 import {
   categoryCounts, explain, coverOf, groupCards, isConfigured, listAuthors, listPosts, listWriteups, PAGE_SIZE, viewsOf,
   type Author, type PostCard as Card,
 } from './api';
-import { Byline, CardSkeleton, Cover, PostCard, WriterCard } from './PostCard';
-import { authorLabel, DIFFICULTY, isAnonymous, sameText } from './utils';
+import { Cover, WriterCard } from './PostCard';
+import { authorLabel, compactNumber, DIFFICULTY, isAnonymous, sameText } from './utils';
 import { Seo, breadcrumbLd, SITE } from '../seo/Seo';
 import { BlogCompanion } from './BlogCompanion';
 import { BookBanner } from './BookBanner';
@@ -28,8 +28,8 @@ const VIEWS: { id: View; label: string }[] = [
 const DIFFICULTIES = ['easy', 'medium', 'hard', 'insane'] as const;
 
 const tabClass = (on: boolean) =>
-  `-mb-px block whitespace-nowrap border-b-2 pb-3 text-[15px] font-semibold transition ${
-    on ? 'border-lime text-white' : 'border-transparent text-white/50 hover:text-white'
+  `block whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition ${
+    on ? 'border-white bg-white text-ink' : 'border-white/15 bg-white/[0.04] text-white/75 hover:border-white/40 hover:text-white'
   }`;
 const textFilterClass = (on: boolean) =>
   `whitespace-nowrap text-[15px] transition ${on ? 'font-semibold text-white' : 'text-white/50 hover:text-white'}`;
@@ -145,10 +145,6 @@ export default function BlogListPage({ section: sectionSlug }: { section?: strin
   const clearAll = () => setParams(new URLSearchParams());
 
   const filtering = !!(q || category || tag || difficulty);
-  const [featured, rest] = useMemo(() => {
-    if (filtering || !posts.length) return [null, posts] as const;
-    return [posts[0], posts.slice(1)] as const;
-  }, [posts, filtering]);
 
   const toggle = (key: string) =>
     setExpanded((prev) => {
@@ -170,10 +166,10 @@ export default function BlogListPage({ section: sectionSlug }: { section?: strin
     ? section.description
     : 'Write-ups, news, tutorials, scam alerts and research from the CyberHx community in 90+ countries. Learn, practice and stay ahead.';
   const path = section ? `/blog/${section.slug}` : '/blog';
-  const heading = section ? section.name : 'Blog';
+  const heading = section ? section.name : 'CyberHx Blog';
   const lead = section
     ? section.lead
-    : 'Write-ups, news, tutorials and research from a community of players in 90+ countries.';
+    : 'Write-ups, tutorials and news from the community.';
 
   const jsonLd = [
     {
@@ -205,24 +201,35 @@ export default function BlogListPage({ section: sectionSlug }: { section?: strin
     <div className="min-h-screen bg-ink pb-24 pt-28 text-white">
       <Seo title={title} description={description} path={path} noindex={!!(q || tag || difficulty || (section && category))} jsonLd={jsonLd}
         keywords={section ? `${section.categories.join(', ').toLowerCase()}, cyberhx` : 'cybersecurity blog, ctf writeups, scam alert, ethical hacking tutorials, malware analysis, bug bounty'} />
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+      <div className="mx-auto max-w-4xl px-5 sm:px-8">
         {!section && <BookBanner />}
         {/* Header */}
-        <header className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div className="min-w-0">
-            {section && <p className="text-[15px] text-white/55"><Link to="/blog" className="transition hover:text-white">CyberHx Blog</Link></p>}
-            <h1 className={`font-display text-5xl text-white sm:text-6xl ${section ? 'mt-3' : ''}`}>{heading}</h1>
-            <p className="mt-4 max-w-xl text-lg leading-8 text-white/55">{lead}</p>
-          </div>
-          <div className="flex items-center gap-5 self-start md:self-auto">
-            <Link to="/blog/feedback" className="text-sm font-semibold text-white/60 transition hover:text-white">Share feedback</Link>
-            <Link to="/blog/write" className="btn btn-lime"><PenLine size={17} /> Write a post</Link>
-          </div>
+        <header>
+          {section && <p className="text-[15px] text-white/55"><Link to="/blog" className="transition hover:text-white">CyberHx Blog</Link></p>}
+          <h1 className={`font-display text-4xl text-white sm:text-5xl ${section ? 'mt-2' : ''}`}>{heading}</h1>
+          <p className="mt-3 max-w-xl text-lg leading-7 text-white/55">{lead}</p>
         </header>
 
+        {/* Write a post: the one thing we want readers to do */}
+        <section aria-label="Write a post" className="mt-7 flex flex-col gap-5 rounded-3xl border border-white/10 bg-white/[0.04] p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="min-w-0">
+            <h2 className="text-lg font-bold text-white">Share what you learned</h2>
+            <p className="mt-0.5 text-[15px] text-white/55">No account needed. It takes three steps.</p>
+            <ol className="mt-3 flex flex-wrap gap-2 text-[13px] font-semibold text-white/75">
+              {['1 · Write', '2 · Add photos', '3 · Send'].map((t) => (
+                <li key={t} className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5">{t}</li>
+              ))}
+            </ol>
+          </div>
+          <div className="flex shrink-0 items-center gap-4">
+            <Link to="/blog/write" className="btn btn-lime w-full justify-center sm:w-auto">Write a post</Link>
+            <Link to="/blog/feedback" className="hidden whitespace-nowrap text-sm font-semibold text-white/60 transition hover:text-white sm:order-first sm:block">Share feedback</Link>
+          </div>
+        </section>
+
         {/* Sections */}
-        <nav aria-label="Blog sections" className="mt-10 border-b border-white/10">
-          <ul className="hide-scrollbar -mx-5 flex gap-7 overflow-x-auto px-5 lg:mx-0 lg:px-0">
+        <nav aria-label="Blog sections" className="mt-7">
+          <ul className="hide-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0">
             <li><NavLink to="/blog" end className={({ isActive }) => tabClass(isActive)}>All{typeof totalPosts === 'number' && <Count n={totalPosts} />}</NavLink></li>
             {BLOG_SECTIONS.map((s) => {
               const n = sectionCount(s.categories);
@@ -232,13 +239,13 @@ export default function BlogListPage({ section: sectionSlug }: { section?: strin
                 </li>
               );
             })}
-            <li className="lg:ml-auto"><NavLink to="/blog/writers" className={({ isActive }) => tabClass(isActive)}>Writers</NavLink></li>
+            <li><NavLink to="/blog/writers" className={({ isActive }) => tabClass(isActive)}>Writers</NavLink></li>
           </ul>
         </nav>
 
         {/* Search + refinements */}
-        <div className="mt-8 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <label className="relative block lg:w-80">
+        <div className="mt-5 flex flex-col gap-4">
+          <label className="relative block sm:w-80">
             <span className="sr-only">Search {section ? section.name.toLowerCase() : 'posts'}</span>
             <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" />
             <input
@@ -301,7 +308,7 @@ export default function BlogListPage({ section: sectionSlug }: { section?: strin
         )}
 
         {/* Content */}
-        <div className="mt-10">
+        <div className="mt-6">
           {grouped || difficulty ? (
             <WriteupViews
               view={view}
@@ -316,9 +323,7 @@ export default function BlogListPage({ section: sectionSlug }: { section?: strin
           ) : (
             <>
               {state === 'loading' && (
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                  {Array.from({ length: 6 }, (_, i) => <CardSkeleton key={i} />)}
-                </div>
+                <RowSkeletons />
               )}
 
               {state === 'error' && (
@@ -347,33 +352,7 @@ export default function BlogListPage({ section: sectionSlug }: { section?: strin
                 </div>
               )}
 
-              {featured && (
-                <Link
-                  to={`/blog/${featured.slug}`}
-                  className="group mb-10 grid overflow-hidden rounded-[28px] border border-white/[0.07] bg-white/[0.04] shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_30px_70px_-34px_rgba(16,24,40,0.3)] lg:grid-cols-[1.2fr_1fr]"
-                >
-                  <div className="aspect-[16/9] overflow-hidden lg:aspect-[16/11]">
-                    <Cover src={coverOf(featured)} alt="" eager seed={featured.slug} label={featured.category} className="transition-transform duration-700 group-hover:scale-[1.03]" />
-                  </div>
-                  <div className="flex flex-col justify-center p-7 sm:p-10">
-                    <p className="text-sm font-semibold uppercase tracking-wide text-lime">
-                      Most read · 
-                      {featured.category}
-                    </p>
-                    <h2 className="font-display mt-3 text-3xl leading-tight text-white sm:text-4xl">{featured.title}</h2>
-                    {!sameText(featured.excerpt, featured.title) && <p className="mt-4 line-clamp-3 leading-7 text-white/55">{featured.excerpt}</p>}
-                    <div className="mt-7 border-t border-white/[0.06] pt-6">
-                      <Byline post={featured} />
-                    </div>
-                  </div>
-                </Link>
-              )}
-
-              {rest.length > 0 && (
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                  {rest.map((p) => <PostCard key={p.id} post={p} />)}
-                </div>
-              )}
+              {posts.length > 0 && <PostRows posts={posts} />}
 
               {posts.length > 0 && posts.length < total && (
                 <div className="mt-12 text-center">
@@ -425,7 +404,7 @@ export default function BlogListPage({ section: sectionSlug }: { section?: strin
               </div>
               <Link to="/blog/writers" className="text-sm font-semibold text-lime hover:underline">All writers →</Link>
             </div>
-            <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-6 grid gap-4 sm:grid-cols-2">
               {writers.map((w) => <WriterCard key={w.slug} w={w} />)}
             </ul>
           </section>
@@ -436,7 +415,50 @@ export default function BlogListPage({ section: sectionSlug }: { section?: strin
   );
 }
 
-const Count = ({ n }: { n: number }) => (n > 0 ? <span className="ml-1.5 text-[13px] font-medium tabular-nums text-white/35">{n}</span> : null);
+const Count = ({ n }: { n: number }) => (n > 0 ? <span className="ml-1.5 text-[13px] font-medium tabular-nums opacity-50">{n}</span> : null);
+
+/* One post per row: what it is, the title, one line about it, and its picture on the right. */
+function PostRows({ posts }: { posts: Card[] }) {
+  return (
+    <ul className="divide-y divide-white/10 border-b border-white/10">
+      {posts.map((p) => (
+        <li key={p.id}>
+          <Link to={`/blog/${p.slug}`} className="group flex items-center gap-4 py-5 sm:gap-6">
+            <div className="min-w-0 flex-1">
+              <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-white/55">
+                <span>{p.category}</span>
+                {p.read_time ? <><span aria-hidden="true">·</span><span>{p.read_time} min read</span></> : null}
+                {p.views > 0 && <><span aria-hidden="true">·</span><span>{compactNumber(p.views)} views</span></>}
+                {p.likes > 0 && <><span aria-hidden="true">·</span><span>{compactNumber(p.likes)} likes</span></>}
+              </p>
+              <h3 className="mt-1 text-lg font-bold leading-snug text-white transition group-hover:underline sm:text-xl">{p.title}</h3>
+              {!sameText(p.excerpt, p.title) && <p className="mt-1 line-clamp-2 text-[15px] leading-6 text-white/55">{p.excerpt}</p>}
+              <p className="mt-1.5 text-[13px] text-white/45">{authorLabel(p.author_name)}</p>
+            </div>
+            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl sm:h-24 sm:w-24">
+              <Cover src={coverOf(p)} alt="" seed={p.slug} label={p.category} />
+            </div>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const RowSkeletons = () => (
+  <ul className="divide-y divide-white/10" aria-hidden="true">
+    {Array.from({ length: 5 }, (_, i) => (
+      <li key={i} className="flex items-center gap-4 py-5">
+        <div className="flex-1 space-y-2.5">
+          <div className="h-3 w-32 animate-pulse rounded bg-white/10" />
+          <div className="h-5 w-3/4 animate-pulse rounded bg-white/10" />
+          <div className="h-3.5 w-full animate-pulse rounded bg-white/10" />
+        </div>
+        <div className="h-20 w-20 shrink-0 animate-pulse rounded-2xl bg-white/10 sm:h-24 sm:w-24" />
+      </li>
+    ))}
+  </ul>
+);
 
 /* Write-ups arranged by event or by writer, or the latest ones at one difficulty. All client-side from one load. */
 function WriteupViews({ view, difficulty, search, cards, error, expanded, onToggle, onClear }: {
@@ -470,9 +492,7 @@ function WriteupViews({ view, difficulty, search, cards, error, expanded, onTogg
   }
   if (!cards) {
     return (
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 6 }, (_, i) => <CardSkeleton key={i} />)}
-      </div>
+      <RowSkeletons />
     );
   }
   if (!filtered.length) {
@@ -489,9 +509,7 @@ function WriteupViews({ view, difficulty, search, cards, error, expanded, onTogg
     // Cards arrive most read first; "Latest" re-sorts them by date.
     const list = view === 'latest' ? [...filtered].sort((a, b) => (b.published_at || '').localeCompare(a.published_at || '')) : filtered;
     return (
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {list.map((p) => <PostCard key={p.id} post={p} />)}
-      </div>
+      <PostRows posts={list} />
     );
   }
 
@@ -543,9 +561,7 @@ function WriteupViews({ view, difficulty, search, cards, error, expanded, onTogg
                 </button>
               )}
             </div>
-            <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {shown.map((p) => <PostCard key={p.id} post={p} />)}
-            </div>
+            <div className="mt-2"><PostRows posts={shown} /></div>
           </section>
         );
       })}
