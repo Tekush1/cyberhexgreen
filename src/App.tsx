@@ -17,6 +17,8 @@ const EventsPage = lazy(retryImport(() => import('./pages/EventsPage')));
 const CompaniesPage = lazy(retryImport(() => import('./pages/CompaniesPage')));
 const ReviewsPage = lazy(retryImport(() => import('./pages/ReviewsPage')));
 const AmbassadorsPage = lazy(retryImport(() => import('./pages/AmbassadorsPage')));
+const HowToOrganizeCtfPage = lazy(retryImport(() => import('./pages/CtfGuidePages').then((m) => ({ default: m.HowToOrganizeCtfPage }))));
+const LowCostCtfPage = lazy(retryImport(() => import('./pages/CtfGuidePages').then((m) => ({ default: m.LowCostCtfPage }))));
 const UniversitiesPage = lazy(retryImport(() => import('./pages/UniversitiesPage')));
 const PricingPage = lazy(retryImport(() => import('./pages/PricingPage')));
 const AcademyPage = lazy(retryImport(() => import('./pages/AcademyPage')));
@@ -142,6 +144,8 @@ export function AppShell() {
               <Route path="/terms" element={<TermsOfServicePage />} />
               {/* 404 */}
               <Route path="/host-your-ctf" element={<HostYourCTF />} />
+              <Route path="/how-to-organize-a-ctf" element={<HowToOrganizeCtfPage />} />
+              <Route path="/low-cost-ctf" element={<LowCostCtfPage />} />
               <Route path="/unsubscribe" element={<UnsubscribePage />} />
               {LANGS.flatMap((l) =>
                 LOCALIZED_PAGES.map(([p, el]) => <Route key={`${l}${p}`} path={`/${l}${p === '/' ? '' : p}`} element={el()} />),

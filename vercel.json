@@ -43,6 +43,56 @@
       "permanent": true
     },
     {
+      "source": "/how-to-organise-a-ctf",
+      "destination": "/how-to-organize-a-ctf",
+      "permanent": true
+    },
+    {
+      "source": "/how-to-organize-ctf",
+      "destination": "/how-to-organize-a-ctf",
+      "permanent": true
+    },
+    {
+      "source": "/how-to-organise-ctf",
+      "destination": "/how-to-organize-a-ctf",
+      "permanent": true
+    },
+    {
+      "source": "/how-to-host-a-ctf",
+      "destination": "/how-to-organize-a-ctf",
+      "permanent": true
+    },
+    {
+      "source": "/organize-a-ctf",
+      "destination": "/how-to-organize-a-ctf",
+      "permanent": true
+    },
+    {
+      "source": "/organise-a-ctf",
+      "destination": "/how-to-organize-a-ctf",
+      "permanent": true
+    },
+    {
+      "source": "/low-cost-ctf-hosting",
+      "destination": "/low-cost-ctf",
+      "permanent": true
+    },
+    {
+      "source": "/cheap-ctf-hosting",
+      "destination": "/low-cost-ctf",
+      "permanent": true
+    },
+    {
+      "source": "/affordable-ctf",
+      "destination": "/low-cost-ctf",
+      "permanent": true
+    },
+    {
+      "source": "/budget-ctf",
+      "destination": "/low-cost-ctf",
+      "permanent": true
+    },
+    {
       "source": "/colleges",
       "destination": "/universities",
       "permanent": true

@@ -15,6 +15,8 @@ const STATIC: { path: string; priority: number; changefreq: string }[] = [
   ...BLOG_SECTIONS.map((s) => ({ path: `/blog/${s.slug}`, priority: 0.8, changefreq: 'daily' })),
   { path: '/blog/writers', priority: 0.6, changefreq: 'weekly' },
   { path: '/host-your-ctf', priority: 0.9, changefreq: 'weekly' },
+  { path: '/how-to-organize-a-ctf', priority: 0.9, changefreq: 'monthly' },
+  { path: '/low-cost-ctf', priority: 0.9, changefreq: 'monthly' },
   { path: '/events', priority: 0.8, changefreq: 'weekly' },
   { path: '/certifications', priority: 0.8, changefreq: 'monthly' },
   { path: '/companies', priority: 0.8, changefreq: 'monthly' },
