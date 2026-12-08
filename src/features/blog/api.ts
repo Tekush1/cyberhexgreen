@@ -139,14 +139,14 @@ export async function listPosts(opts: {
   search?: string;
   tag?: string;
   pageSize?: number;
-  /** 'views': most read first (write-ups); 'latest' (default): featured, then newest. */
+  /** 'views': most read first, then most liked; 'latest' (default): featured, then newest. */
   sort?: 'latest' | 'views';
 }) {
   const { page = 1, category, search, tag, pageSize = PAGE_SIZE, sort = 'latest' } = opts;
   const from = (page - 1) * pageSize;
   let q = supabase.from('blog_posts').select(CARD_FIELDS, { count: 'exact' }).eq('status', 'published');
   q = sort === 'views'
-    ? q.order('views', { ascending: false }).order('published_at', { ascending: false })
+    ? q.order('views', { ascending: false }).order('likes', { ascending: false }).order('published_at', { ascending: false })
     : q.order('featured', { ascending: false }).order('published_at', { ascending: false });
   q = q.range(from, from + pageSize - 1);
   if (Array.isArray(category)) {
@@ -246,6 +246,7 @@ export async function listWriteups(limit = 300) {
     .eq('status', 'published')
     .eq('category', 'CTF Writeups')
     .order('views', { ascending: false })
+    .order('likes', { ascending: false })
     .order('published_at', { ascending: false })
     .limit(limit);
   if (error) throw error;

@@ -31,6 +31,7 @@ const RegistrationPage = lazy(retryImport(() => import('./pages/RegistrationPage
 const BlogPage = lazy(retryImport(() => import('./features/blog/BlogListPage')));
 const BlogPostPage = lazy(retryImport(() => import('./features/blog/BlogPostPage')));
 const BlogEditorPage = lazy(retryImport(() => import('./features/blog/EditorPage')));
+const BlogWritePage = lazy(retryImport(() => import('./features/blog/WritePage')));
 const BlogAuthorPage = lazy(retryImport(() => import('./features/blog/AuthorPage')));
 const BlogFeedbackPage = lazy(retryImport(() => import('./features/blog/FeedbackPage')));
 const BlogWritersPage = lazy(retryImport(() => import('./features/blog/WritersPage')));
@@ -110,7 +111,7 @@ export function AppShell() {
                 <Route key={s.slug} path={`/blog/${s.slug}`} element={<BlogPage section={s.slug} />} />
               ))}
               <Route path="/blog/writers" element={<BlogWritersPage />} />
-              <Route path="/blog/write" element={<BlogEditorPage />} />
+              <Route path="/blog/write" element={<BlogWritePage />} />
               <Route path="/blog/edit/:id" element={<BlogEditorPage />} />
               <Route path="/blog/author/:slug" element={<BlogAuthorPage />} />
               <Route path="/blog/feedback" element={<BlogFeedbackPage />} />

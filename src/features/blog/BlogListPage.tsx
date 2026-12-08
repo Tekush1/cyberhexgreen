@@ -43,8 +43,8 @@ export default function BlogListPage({ section: sectionSlug }: { section?: strin
   const tag = params.get('tag') ?? '';
   const viewParam = params.get('view') as View | null;
   const isWriteups = section?.slug === 'writeups';
-  // Write-ups open on the most read; the other sections are newest first.
-  const view: View = isWriteups ? (viewParam && VIEWS.some((v) => v.id === viewParam) ? viewParam : 'popular') : 'latest';
+  // Every list opens on the most read (then most liked). Write-ups can also be grouped or shown newest first.
+  const view: View = isWriteups ? (viewParam && VIEWS.some((v) => v.id === viewParam) ? viewParam : 'popular') : 'popular';
   const flat = view === 'popular' || view === 'latest';
   const difficulty = params.get('difficulty') ?? '';
   // Inside a section only its own categories can narrow the list.
@@ -357,7 +357,7 @@ export default function BlogListPage({ section: sectionSlug }: { section?: strin
                   </div>
                   <div className="flex flex-col justify-center p-7 sm:p-10">
                     <p className="text-sm font-semibold uppercase tracking-wide text-lime">
-                      {featured.featured ? 'Featured · ' : 'Latest · '}
+                      Most read · 
                       {featured.category}
                     </p>
                     <h2 className="font-display mt-3 text-3xl leading-tight text-white sm:text-4xl">{featured.title}</h2>
