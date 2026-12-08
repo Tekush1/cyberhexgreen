@@ -19,6 +19,8 @@ const ReviewsPage = lazy(retryImport(() => import('./pages/ReviewsPage')));
 const AmbassadorsPage = lazy(retryImport(() => import('./pages/AmbassadorsPage')));
 const HowToOrganizeCtfPage = lazy(retryImport(() => import('./pages/CtfGuidePages').then((m) => ({ default: m.HowToOrganizeCtfPage }))));
 const LowCostCtfPage = lazy(retryImport(() => import('./pages/CtfGuidePages').then((m) => ({ default: m.LowCostCtfPage }))));
+const GuideByPath = lazy(retryImport(() => import('./pages/CtfGuides').then((m) => ({ default: m.GuideByPath }))));
+const GuidesHubPage = lazy(retryImport(() => import('./pages/CtfGuides').then((m) => ({ default: m.GuidesHubPage }))));
 const UniversitiesPage = lazy(retryImport(() => import('./pages/UniversitiesPage')));
 const PricingPage = lazy(retryImport(() => import('./pages/PricingPage')));
 const AcademyPage = lazy(retryImport(() => import('./pages/AcademyPage')));
@@ -146,6 +148,17 @@ export function AppShell() {
               <Route path="/host-your-ctf" element={<HostYourCTF />} />
               <Route path="/how-to-organize-a-ctf" element={<HowToOrganizeCtfPage />} />
               <Route path="/low-cost-ctf" element={<LowCostCtfPage />} />
+              <Route path="/guides" element={<GuidesHubPage />} />
+              <Route path="/what-is-a-ctf" element={<GuideByPath path="/what-is-a-ctf" />} />
+              <Route path="/ctf-checklist" element={<GuideByPath path="/ctf-checklist" />} />
+              <Route path="/ctf-formats" element={<GuideByPath path="/ctf-formats" />} />
+              <Route path="/ctf-challenge-categories" element={<GuideByPath path="/ctf-challenge-categories" />} />
+              <Route path="/ai-proof-ctf-challenges" element={<GuideByPath path="/ai-proof-ctf-challenges" />} />
+              <Route path="/ctf-anti-cheat" element={<GuideByPath path="/ctf-anti-cheat" />} />
+              <Route path="/ctf-rules-template" element={<GuideByPath path="/ctf-rules-template" />} />
+              <Route path="/ctf-sponsorship" element={<GuideByPath path="/ctf-sponsorship" />} />
+              <Route path="/college-ctf" element={<GuideByPath path="/college-ctf" />} />
+              <Route path="/corporate-ctf" element={<GuideByPath path="/corporate-ctf" />} />
               <Route path="/unsubscribe" element={<UnsubscribePage />} />
               {LANGS.flatMap((l) =>
                 LOCALIZED_PAGES.map(([p, el]) => <Route key={`${l}${p}`} path={`/${l}${p === '/' ? '' : p}`} element={el()} />),

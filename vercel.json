@@ -93,6 +93,76 @@
       "permanent": true
     },
     {
+      "source": "/what-is-ctf",
+      "destination": "/what-is-a-ctf",
+      "permanent": true
+    },
+    {
+      "source": "/ctf-meaning",
+      "destination": "/what-is-a-ctf",
+      "permanent": true
+    },
+    {
+      "source": "/ctf-types",
+      "destination": "/ctf-formats",
+      "permanent": true
+    },
+    {
+      "source": "/types-of-ctf",
+      "destination": "/ctf-formats",
+      "permanent": true
+    },
+    {
+      "source": "/ctf-categories",
+      "destination": "/ctf-challenge-categories",
+      "permanent": true
+    },
+    {
+      "source": "/ctf-challenges",
+      "destination": "/ctf-challenge-categories",
+      "permanent": true
+    },
+    {
+      "source": "/ai-proof-ctf",
+      "destination": "/ai-proof-ctf-challenges",
+      "permanent": true
+    },
+    {
+      "source": "/ctf-rules",
+      "destination": "/ctf-rules-template",
+      "permanent": true
+    },
+    {
+      "source": "/ctf-sponsors",
+      "destination": "/ctf-sponsorship",
+      "permanent": true
+    },
+    {
+      "source": "/campus-ctf",
+      "destination": "/college-ctf",
+      "permanent": true
+    },
+    {
+      "source": "/university-ctf",
+      "destination": "/college-ctf",
+      "permanent": true
+    },
+    {
+      "source": "/hiring-ctf",
+      "destination": "/corporate-ctf",
+      "permanent": true
+    },
+    {
+      "source": "/ctf-for-companies",
+      "destination": "/corporate-ctf",
+      "permanent": true
+    },
+    {
+      "source": "/ctf-guides",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
       "source": "/colleges",
       "destination": "/universities",
       "permanent": true

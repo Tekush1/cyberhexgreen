@@ -3,29 +3,30 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Seo } from '../features/seo/Seo';
 import { plans, builderPricing as P, builderCategories, booking } from '../data/hosting';
+import { CTF_GUIDES } from '../data/ctfGuideList';
 
 /* Two guide pages for organisers, written to be read (and found in search):
      /how-to-organize-a-ctf   the full step-by-step guide
      /low-cost-ctf            what a CTF costs and how to run one on a small budget
    Plain text, no interactivity, so the prerendered HTML carries everything. Prices come from data/hosting.ts. */
 
-const SITE = 'https://cyberhx.com';
+export const SITE = 'https://cyberhx.com';
 const HOW = '/how-to-organize-a-ctf';
 const LOW = '/low-cost-ctf';
 
-const beginner = plans.find((p) => p.id === 'beginner')!;
-const pro = plans.find((p) => p.id === 'pro')!;
-const players = P.hosting.players.toLocaleString('en-US');
-const cheapest = Math.min(...builderCategories.flatMap((c) => c.tiers.map((t) => t.usd)));
-const tierUsd = (cat: string, tier: string) => builderCategories.find((c) => c.id === cat)!.tiers.find((t) => t.tier === tier)!.usd;
+export const beginner = plans.find((p) => p.id === 'beginner')!;
+export const pro = plans.find((p) => p.id === 'pro')!;
+export const players = P.hosting.players.toLocaleString('en-US');
+export const cheapest = Math.min(...builderCategories.flatMap((c) => c.tiers.map((t) => t.usd)));
+export const tierUsd = (cat: string, tier: string) => builderCategories.find((c) => c.id === cat)!.tiers.find((t) => t.tier === tier)!.usd;
 
 type Faq = { q: string; a: string };
-const faqLd = (faq: Faq[]) => ({
+export const faqLd = (faq: Faq[]) => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
   mainEntity: faq.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })),
 });
-const crumbLd = (name: string, path: string) => ({
+export const crumbLd = (name: string, path: string) => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
@@ -34,7 +35,7 @@ const crumbLd = (name: string, path: string) => ({
     { '@type': 'ListItem', position: 3, name, item: SITE + path },
   ],
 });
-const articleLd = (headline: string, description: string, path: string) => ({
+export const articleLd = (headline: string, description: string, path: string) => ({
   '@context': 'https://schema.org',
   '@type': 'Article',
   headline,
@@ -48,7 +49,7 @@ const articleLd = (headline: string, description: string, path: string) => ({
 
 /* ───────── shared layout ───────── */
 
-function Hero({ kicker, title, lead, children }: { kicker: string; title: ReactNode; lead: string; children?: ReactNode }) {
+export function Hero({ kicker, title, lead, children }: { kicker: string; title: ReactNode; lead: string; children?: ReactNode }) {
   return (
     <section className="border-b border-white/[0.06] pb-14 pt-28 sm:pb-20 sm:pt-36">
       <div className="mx-auto max-w-4xl px-5 sm:px-6 lg:px-8">
@@ -64,7 +65,7 @@ function Hero({ kicker, title, lead, children }: { kicker: string; title: ReactN
   );
 }
 
-function Block({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
+export function Block({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return (
     <section id={id} className="mx-auto max-w-4xl scroll-mt-24 px-5 py-12 sm:px-6 sm:py-16 lg:px-8">
       <h2 className="font-display text-3xl leading-tight sm:text-4xl">{title}</h2>
@@ -73,7 +74,7 @@ function Block({ id, title, children }: { id?: string; title: string; children: 
   );
 }
 
-const Bullets = ({ items }: { items: ReactNode[] }) => (
+export const Bullets = ({ items }: { items: ReactNode[] }) => (
   <ul className="space-y-2.5">
     {items.map((x, i) => (
       <li key={i} className="flex gap-3"><span className="mt-[13px] h-1.5 w-1.5 shrink-0 rounded-full bg-lime" aria-hidden="true" /><span>{x}</span></li>
@@ -81,7 +82,7 @@ const Bullets = ({ items }: { items: ReactNode[] }) => (
   </ul>
 );
 
-function FaqList({ title, faq }: { title: string; faq: Faq[] }) {
+export function FaqList({ title, faq }: { title: string; faq: Faq[] }) {
   return (
     <section id="faq" className="mx-auto max-w-4xl scroll-mt-24 px-5 py-12 sm:px-6 sm:py-16 lg:px-8">
       <h2 className="font-display text-3xl sm:text-4xl">{title}</h2>
@@ -100,7 +101,7 @@ function FaqList({ title, faq }: { title: string; faq: Faq[] }) {
   );
 }
 
-function Cta({ title, text, primary, secondary }: { title: string; text: string; primary: { label: string; to: string }; secondary: { label: string; to: string } }) {
+export function Cta({ title, text, primary, secondary }: { title: string; text: string; primary: { label: string; to: string }; secondary: { label: string; to: string } }) {
   return (
     <section className="mx-auto max-w-4xl px-5 pb-28 pt-6 sm:px-6 lg:px-8">
       <div className="rounded-3xl border border-white/[0.08] bg-gradient-to-b from-[#0c1324] to-[#080d1a] p-7 sm:p-10">
@@ -115,7 +116,21 @@ function Cta({ title, text, primary, secondary }: { title: string; text: string;
   );
 }
 
-const A = ({ to, children }: { to: string; children: ReactNode }) => <Link to={to} className="text-lime underline underline-offset-4">{children}</Link>;
+/** Links to the other organiser guides, shown at the end of every guide. */
+export function MoreGuides({ current }: { current: string }) {
+  return (
+    <section className="mx-auto max-w-4xl px-5 pb-12 sm:px-6 lg:px-8">
+      <h2 className="font-display text-2xl sm:text-3xl">More guides for organisers</h2>
+      <ul className="mt-6 grid gap-x-8 gap-y-3 text-[16px] sm:grid-cols-2">
+        {CTF_GUIDES.filter((g) => g.path !== current).map((g) => (
+          <li key={g.path}><Link to={g.path} className="text-lime underline underline-offset-4">{g.label}</Link><span className="block text-[14px] leading-6 text-white/50">{g.blurb}</span></li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export const A = ({ to, children }: { to: string; children: ReactNode }) => <Link to={to} className="text-lime underline underline-offset-4">{children}</Link>;
 
 /* ───────── /how-to-organize-a-ctf ───────── */
 
@@ -200,7 +215,7 @@ const STEPS: { title: string; short: string; body: ReactNode }[] = [
           'Spread the difficulty inside every category, so a beginner and an expert both find something in web, crypto and forensics.',
         ]} />
         <p><b className="text-white">Hints.</b> Decide the policy before the event. For beginners, prepare one or two hints per challenge and release them to everyone at the same time when the solve count stays low. Never give a hint to one team in private.</p>
-        <p><b className="text-white">AI tools.</b> Assume players will paste your challenge into an AI assistant. Test each challenge that way yourself. If it falls in one prompt, add a step that needs real interaction with a live service, several stages, or reasoning about your own custom code.</p>
+        <p><b className="text-white">AI tools.</b> Assume players will paste your challenge into an AI assistant. Test each challenge that way yourself. If it falls in one prompt, add a step that needs real interaction with a live service, several stages, or reasoning about your own custom code. CyberHx challenges are built this way, so AI tools cannot solve them for the player: see <A to="/ai-proof-ctf-challenges">CTF challenges AI cannot solve</A>.</p>
         <p>Never reuse a public challenge without changing it. Its solution is one search away.</p>
       </>
     ),
@@ -234,6 +249,7 @@ const STEPS: { title: string; short: string; body: ReactNode }[] = [
           'Watch for two accounts submitting the same flags seconds apart from one address.',
           'Say in advance whether AI tools are allowed. Either answer is fine, as long as it is stated.',
         ]} />
+        <p>Copy our <A to="/ctf-rules-template">CTF rules template</A>, and see <A to="/ctf-anti-cheat">how to stop cheating in a CTF</A> for the full list of measures.</p>
       </>
     ),
   },
@@ -413,6 +429,7 @@ export function HowToOrganizeCtfPage() {
       </Block>
 
       <FaqList title="Questions organisers ask" faq={HOW_FAQ} />
+      <MoreGuides current={HOW} />
 
       <Cta
         title="Want the hard parts handled?"
@@ -591,6 +608,7 @@ export function LowCostCtfPage() {
       </Block>
 
       <FaqList title="Questions about cost" faq={LOW_FAQ} />
+      <MoreGuides current={LOW} />
 
       <Cta
         title="See your exact price in a minute"
