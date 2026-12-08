@@ -132,6 +132,7 @@ const STEPS: { title: string; short: string; body: ReactNode }[] = [
           <><b className="text-white">Open or international:</b> a wide difficulty range, 12 to 48 hours so every time zone can play, strict rules on flag sharing.</>,
         ]} />
         <p>Decide one number you will judge the event by, such as teams that solved at least three challenges. It keeps the difficulty honest.</p>
+        <p>If nobody on your team has played a CTF, play two or three before you organise one. You will see what a good event feels like from the player's side, and which mistakes annoy people.</p>
       </>
     ),
   },
@@ -145,7 +146,8 @@ const STEPS: { title: string; short: string; body: ReactNode }[] = [
           <><b className="text-white">Attack-Defense:</b> every team defends its own services and attacks the others. Exciting, but it needs much more infrastructure and experienced players.</>,
           <><b className="text-white">Boot2Root or chained:</b> full machines or a story where one flag unlocks the next. Good as a part of a Jeopardy event.</>,
         ]} />
-        <p>Also decide between team and solo play, online or on-site, and one round or a qualifier followed by a final.</p>
+        <p>Also decide between team and solo play, and one round or a qualifier followed by a final. Teams of two to four work well for most events.</p>
+        <p><b className="text-white">Online or on-site?</b> Online is cheaper, reaches more people and is the better choice for a first event. On-site gives more energy and makes cheating harder, but adds a venue, network, power and food to your list. Many organisers run an online qualifier and bring only the top teams to an on-site final.</p>
       </>
     ),
   },
@@ -155,6 +157,7 @@ const STEPS: { title: string; short: string; body: ReactNode }[] = [
     body: (
       <>
         <p>Check exam calendars, holidays and other CTFs on the same weekend. Announce the date at least three to four weeks ahead. Publish the start and end time in UTC as well as local time.</p>
+        <p><b className="text-white">How long?</b> 6 to 8 hours suits a campus or beginner event. Open online CTFs usually run 24 or 48 hours over a weekend so every time zone gets a fair share. Longer than two days is rarely worth it: you run out of good challenges, or players run out of energy.</p>
         <p>Even a small CTF needs these roles, though one person can hold two:</p>
         <Bullets items={[
           'Event lead: decisions, schedule, sponsors and the final word on disputes.',
@@ -193,7 +196,11 @@ const STEPS: { title: string; short: string; body: ReactNode }[] = [
           'Have a person who did not write the challenge solve it from scratch, and time them.',
           'Write the official solution for every challenge before the event. You will need it for support and for the write-ups.',
           'Use dynamic scoring, where points drop as more teams solve a challenge, so you do not have to guess the difficulty in advance.',
+          'Make flags long and random enough that nobody can guess or brute-force them.',
+          'Spread the difficulty inside every category, so a beginner and an expert both find something in web, crypto and forensics.',
         ]} />
+        <p><b className="text-white">Hints.</b> Decide the policy before the event. For beginners, prepare one or two hints per challenge and release them to everyone at the same time when the solve count stays low. Never give a hint to one team in private.</p>
+        <p><b className="text-white">AI tools.</b> Assume players will paste your challenge into an AI assistant. Test each challenge that way yourself. If it falls in one prompt, add a step that needs real interaction with a live service, several stages, or reasoning about your own custom code.</p>
         <p>Never reuse a public challenge without changing it. Its solution is one search away.</p>
       </>
     ),
@@ -242,7 +249,8 @@ const STEPS: { title: string; short: string; body: ReactNode }[] = [
           'Ask teachers, club leads and past participants to share it.',
           'Send a reminder a week before, a day before and an hour before the start.',
         ]} />
-        <p>Open a Discord server or channel before the event. It becomes your support desk on the day.</p>
+        <p><b className="text-white">Listing on CTFtime.</b> Create an account, add your CTF as an event with its dates, format and link, and add a new edition each year. Do it a few weeks ahead so teams can plan, and keep the listed times exact.</p>
+        <p><b className="text-white">Discord.</b> Open a server before the event. It becomes your support desk on the day. Four channels are enough to start: rules, announcements, a general chat, and a ticket or support channel where a team can talk to organisers in private. A "first blood" channel that announces the first solve of each challenge adds a lot of energy.</p>
       </>
     ),
   },
@@ -256,6 +264,7 @@ const STEPS: { title: string; short: string; body: ReactNode }[] = [
           'Keep at least two organisers online for the whole event.',
           'Answer support questions in public channels when you can, so every team gets the same information.',
           'Announce any fixed or removed challenge to everyone at once.',
+          'Watch the wrong submissions. If many teams send the same wrong flag, the challenge is unclear and needs a note or a hint.',
           'Freeze the scoreboard in the last hour to keep the ending tense.',
           'Take a final backup the moment the event ends.',
         ]} />
@@ -273,6 +282,7 @@ const STEPS: { title: string; short: string; body: ReactNode }[] = [
           'Send certificates to every participant, not only the winners.',
           'Publish the official write-ups, and share the best ones written by players.',
           'Send prizes when you said you would.',
+          'Share simple numbers: teams, solves per challenge, the hardest and the most-solved challenge. Sponsors and departments ask for them.',
           'Ask for feedback with a short form, and write down what you would change.',
         ]} />
       </>
@@ -307,6 +317,14 @@ const HOW_FAQ: Faq[] = [
   { q: 'Which CTF format is best for a first event?', a: 'Jeopardy. Each challenge is independent, so one broken challenge does not stop the event, and beginners can pick the categories they know. Attack-Defense is better left for a later edition.' },
   { q: 'How many people do I need to run a CTF?', a: 'A small campus CTF can be run by three to five people: an event lead, one or two challenge authors, one person for infrastructure and one for support and promotion. Larger open events need more authors and round-the-clock support.' },
   { q: 'What is the best platform to host a CTF?', a: 'It depends on your team. An open-source scoreboard such as CTFd is free and flexible if someone on your team can run and secure servers. A managed platform costs a fee and removes the infrastructure work. Check for dynamic scoring, scoreboard freeze, rate limits and result export either way.' },
+  { q: 'Do I need to be an expert hacker to organize a CTF?', a: 'No. The organiser needs to plan, communicate and keep the event fair. You do need people who can write and test challenges and someone who can run the platform, either on your team or through a provider. Playing a few CTFs first helps more than anything else.' },
+  { q: 'How long should a CTF last?', a: 'Six to eight hours for a campus or beginner event. Open online CTFs usually run 24 or 48 hours over a weekend so that all time zones can play. More than two days is rarely worth it.' },
+  { q: 'Should a CTF be online or offline?', a: 'Online is cheaper, easier and reaches more players, so it is the better choice for a first event. On-site events have more atmosphere and are harder to cheat in, but need a venue and a reliable network. A common mix is an online qualifier and an on-site final for the top teams.' },
+  { q: 'How do I get sponsors for a CTF?', a: 'Start six to eight weeks ahead, look at who sponsored similar events, and ask for vouchers, licences, cloud credits or merchandise before asking for cash. Send a one-page proposal that says who plays and what the sponsor gets, and report the results afterwards.' },
+  { q: 'How do I list my CTF on CTFtime?', a: 'Create a CTFtime account, add your CTF as an event with its dates, format and website, and add a new edition for each year. List it a few weeks before the start so teams can plan.' },
+  { q: 'Should we give hints during a CTF?', a: 'For beginner events, yes. Prepare hints in advance and release each one to every team at the same time when few teams have solved the challenge. Never give a private hint to one team.' },
+  { q: 'How do I make CTF challenges that AI cannot solve instantly?', a: 'Test every challenge with an AI assistant before the event. Challenges that need interaction with a live service, several chained steps or reasoning about custom code hold up better than a single file with a well-known trick. Also state in the rules whether AI tools are allowed.' },
+  { q: 'What prizes should a CTF have?', a: 'Most CTFs reward the top three teams, and some add a prize for the best write-up. Vouchers, licences, merchandise and certificates are common. Prizes are optional: recognition and a good event matter more to most players.' },
   { q: 'How do I stop cheating in a CTF?', a: 'Publish clear rules, use dynamic flags so every team has a different flag for the same challenge, rate-limit submissions, and ask the top teams for write-ups before confirming results.' },
   { q: 'How much does it cost to organize a CTF?', a: `The main costs are the platform and servers, the challenges, prizes and promotion. A small event can be run for very little if your team builds everything. With CyberHx, hosting starts at $${P.hosting.usd} for an ${P.hosting.hours}-hour round with up to ${players} players, and a complete package with ${beginner.features[1].toLowerCase()} is $${beginner.usd}.` },
   { q: 'Can CyberHx organize the whole CTF for us?', a: `Yes. We host the platform, supply or custom-build the challenges, stay online during the event and send the results. Packages start at $${beginner.usd}, and you can also build your own event challenge by challenge.` },
@@ -356,6 +374,19 @@ export function HowToOrganizeCtfPage() {
           <div className="mt-6 space-y-5 text-[17px] leading-8 text-white/65">{s.body}</div>
         </section>
       ))}
+
+      <Block id="sponsors" title="How to get sponsors and prizes">
+        <p>Prizes are not required, but most CTFs reward the top three teams, and some also reward the best write-up. A first event rarely gets cash sponsors, so ask for things companies can give easily.</p>
+        <Bullets items={[
+          'Look at who sponsored similar CTFs last year. Those companies already understand what a CTF is.',
+          'Ask for products before money: course vouchers, exam vouchers, software licences, books, cloud credits and merchandise.',
+          'Start six to eight weeks ahead. Companies take time to reply and approve.',
+          'Send a one-page proposal: who plays, how many you expect, the date, and exactly what the sponsor gets (logo on the site and scoreboard, a mention in emails and posts, a sponsored challenge).',
+          'Offer something measurable afterwards, such as the number of teams and countries, and send it without being asked.',
+          'Give prizes only after you have verified the winners.',
+        ]} />
+        <p>No sponsor? Certificates, a public hall of fame and a write-up feature cost nothing and still matter to players.</p>
+      </Block>
 
       <div className="border-y border-white/[0.06] bg-[#070b15]">
         <Block id="timeline" title="A planning timeline you can copy">
@@ -422,6 +453,9 @@ const LOW_FAQ: Faq[] = [
   { q: 'What is the cheapest way to organize a CTF?', a: `If your team can write challenges and manage a server, an open-source scoreboard on a small cloud server is the cheapest in money, and the most expensive in time. If you want it handled, CyberHx hosting starts at $${P.hosting.usd} for an ${P.hosting.hours}-hour round with up to ${players} players, and challenges start at $${cheapest} each.` },
   { q: 'Can I host a CTF for free?', a: 'The scoreboard software can be free and open source. You still need a server to run it on, challenges, and people to build, secure and watch it. Free in money usually means paying in time.' },
   { q: 'How much does a campus CTF cost?', a: `With CyberHx, a complete campus CTF with hosting for ${P.hosting.hours} hours and 25 challenges is $${beginner.usd}, before the academic discount. Hosting alone is $${P.hosting.usd}.` },
+  { q: 'Is CTFd free?', a: 'The open-source CTFd software is free to download and run on your own server. You pay for the server and you do the setup, security and monitoring yourself. Managed hosting, from any provider, is a paid service.' },
+  { q: 'Can we use free cloud credits to host a CTF?', a: 'Yes. Many cloud providers give free credits to students and new accounts, and they can cover the servers for a small event. You still need someone who can set up, secure and watch those servers.' },
+  { q: 'What are the hidden costs of hosting a CTF yourself?', a: 'Setup and learning time, separate servers for the challenges, extra capacity for the first hour when everyone logs in, and people awake to support players. The biggest risk is an outage during the event.' },
   { q: 'What is included in the hosting price?', a: `The CTF platform for an ${P.hosting.hours}-hour round, up to ${players} players, a live scoreboard, and our team online during the event. Extra hours are $${P.extraHourUsd} each and each extra ${players} players are $${P.extraPlayersUsd}.` },
   { q: 'Do I have to buy a package?', a: 'No. The builder starts from hosting and lets you add challenges by category and difficulty, extra hours and extra players. You see the total as you go.' },
   { q: 'What happens if the platform goes down during our event?', a: 'If there is any downtime from our side during your event, you get 100% of your money back.' },
@@ -507,6 +541,18 @@ export function LowCostCtfPage() {
           <p>Do it yourself if your team has the skills and the weeks, and wants to learn by building. Have it hosted if your time is limited, the date is close, or the event must not fail in front of a department or a sponsor.</p>
         </Block>
       </div>
+
+      <Block id="hidden" title="The hidden costs of a free CTF">
+        <p>Free software does not make a free event. These are the costs first-time organisers do not budget for:</p>
+        <Bullets items={[
+          <><b className="text-white">Setup and learning time.</b> Installing, securing and configuring a scoreboard, then learning how it behaves under load.</>,
+          <><b className="text-white">Challenge servers.</b> The scoreboard is cheap to run. Web, pwn and Boot2Root challenges need their own machines, and those cost more than the scoreboard.</>,
+          <><b className="text-white">Scaling for the first hour.</b> Everyone logs in at once. A server sized for the average is too small for the start.</>,
+          <><b className="text-white">An outage during the event.</b> It cannot be bought back, and it is what players remember.</>,
+          <><b className="text-white">Night shifts.</b> Someone has to watch the servers and answer players for the whole event.</>,
+        ]} />
+        <p>Cloud providers often give students and new accounts free credits, which can cover the servers for a small event. They do not cover the time.</p>
+      </Block>
 
       <Block id="budgets" title="Example budgets">
         <p>Four real configurations, priced from our public price list. Prices are in US dollars and are the total you pay.</p>
