@@ -13,7 +13,7 @@ interface Member {
   last_sign_in: string | null;
 }
 
-const ASSIGNABLE: Role[] = ['hr', 'campaign', 'event', 'outreach', 'owner'];
+const ASSIGNABLE: Role[] = ['hr', 'campaign', 'event', 'outreach', 'support', 'owner'];
 const PROJECT_USERS = 'https://supabase.com/dashboard/project/bqdegvtqnqcmzvrohbow/auth/users';
 const focusRing = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a3e635]/70';
 

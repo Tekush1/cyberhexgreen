@@ -1,7 +1,7 @@
 // Team roles in the admin panel. Must match public.can() in supabase/team_roles.sql
 // (the database is what actually enforces this; the tabs just hide what a role can't open).
 
-export type Role = 'owner' | 'hr' | 'campaign' | 'event' | 'outreach';
+export type Role = 'owner' | 'hr' | 'campaign' | 'event' | 'outreach' | 'support';
 export type TabId =
   | 'inbox' | 'feedback' | 'submissions' | 'posts' | 'meetings' | 'applications' | 'ctf'
   | 'availability' | 'emails' | 'vouchers' | 'campaigns' | 'subscribers' | 'payments' | 'outreach' | 'contacts' | 'team' | 'registrations' | 'leaderboard';
@@ -36,6 +36,12 @@ export const ROLES: Record<Role, { label: string; short: string; about: string; 
     short: 'Outreach',
     about: 'Outreach only: CTF organiser leads, pitch emails and their history, Contacts and bulk emails, CTF-call booking links and the hours for those calls.',
     tabs: ['outreach', 'contacts'], // call hours live inside Outreach now (each person has their own)
+  },
+  support: {
+    label: 'Meetings & inbox',
+    short: 'Inbox',
+    about: 'Only the contact inbox and meetings. Nothing else.',
+    tabs: ['inbox', 'meetings'],
   },
 };
 
