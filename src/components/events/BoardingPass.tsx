@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
-import { ArrowUpRight, Check, Copy, Download, Loader2, MessagesSquare, Share2, X } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Download, Loader2, MessagesSquare, QrCode, Share2, X } from 'lucide-react';
 import { DISCORD_URL } from '../../data/community';
 import { COUNTRIES, flagUrl } from '../../data/countries';
 import { EVENT_COUNTRIES } from '../../data/eventCountries';
@@ -104,6 +104,10 @@ export async function drawPass(canvas: HTMLCanvasElement, p: PassInfo) {
 
 const toBlob = (c: HTMLCanvasElement) => new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'));
 
+/** People took the QR for a private ticket and didn't post their pass. A one-time note says it is made to be shared.
+    What it promises matches the verify page: public.pass_verify returns no email or phone number. */
+const QR_NOTE_KEY = 'cyberhx-qr-note-seen';
+
 export const BoardingPassModal = ({ info, onClose, onAttending }: { info: PassInfo; onClose: () => void; onAttending?: () => void }) => {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [name, setName] = useState(info.name);
@@ -137,6 +141,18 @@ export const BoardingPassModal = ({ info, onClose, onAttending }: { info: PassIn
     const o = document.body.style.overflow; document.body.style.overflow = 'hidden';
     return () => { window.removeEventListener('keydown', k); document.body.style.overflow = o; };
   }, [onClose]);
+
+  // The QR note: once per browser, shortly after the pass is drawn, until "Got it".
+  const [qrNote, setQrNote] = useState(false);
+  useEffect(() => {
+    if (!src) return;
+    let seen = false;
+    try { seen = localStorage.getItem(QR_NOTE_KEY) === '1'; } catch { /* storage blocked: show it */ }
+    if (seen) return;
+    const t = window.setTimeout(() => setQrNote(true), 700);
+    return () => window.clearTimeout(t);
+  }, [src]);
+  const closeQrNote = () => { setQrNote(false); try { localStorage.setItem(QR_NOTE_KEY, '1'); } catch { /* storage blocked */ } };
 
   const flash = (m: string) => { setToast(m); window.setTimeout(() => setToast(''), 2600); };
   const copyCaption = async (msg = 'Caption copied') => { try { await navigator.clipboard.writeText(caption); flash(msg); } catch { /* blocked */ } };
@@ -212,6 +228,16 @@ export const BoardingPassModal = ({ info, onClose, onAttending }: { info: PassIn
         </div>
         {toast && <div className="bp-toast" role="status"><Check size={15} aria-hidden />{toast}</div>}
       </div>
+      {qrNote && src && (
+        <div className="bp-qrnote" role="status" onClick={(e) => e.stopPropagation()}>
+          <span className="bp-qrnote-ic"><QrCode size={20} aria-hidden /></span>
+          <div className="bp-qrnote-txt">
+            <b>This QR code isn't secret</b>
+            <p>It's made to be shared. When someone scans it, they only see that you're registered: your name, team, country and college. No email or phone number.</p>
+          </div>
+          <button type="button" className="bp-qrnote-ok" onClick={closeQrNote}>Got it</button>
+        </div>
+      )}
     </div>
   );
 };
@@ -308,5 +334,18 @@ const CSS = `
 .bp-cap-head button{display:inline-flex;align-items:center;gap:5px;border:0;background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:650;color:#1d1d1f;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .bp-cap p{margin:0;white-space:pre-wrap;font-size:13.5px;line-height:1.5;color:#3a3a3c;word-break:break-word}
 .bp-fine{margin:0;font-size:12.5px;color:#86868b;line-height:1.5}
+.bp-qrnote{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));z-index:101;width:min(560px,calc(100vw - 28px));transform:translateX(-50%);
+  display:flex;align-items:center;gap:14px;padding:14px 14px 14px 14px;border-radius:20px;color:#fff;
+  background:linear-gradient(160deg,#1f232b,#0d0e11);box-shadow:0 24px 60px -18px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.06) inset;
+  animation:bpNote .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes bpNote{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+.bp-qrnote-ic{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#e8f7ee;color:#15803d}
+.bp-qrnote-txt{flex:1;min-width:0}
+.bp-qrnote-txt b{display:block;font-size:15px;font-weight:750;letter-spacing:-.01em}
+.bp-qrnote-txt p{margin:3px 0 0;font-size:13px;line-height:1.5;color:rgba(255,255,255,.75)}
+.bp-qrnote-ok{flex:none;height:40px;padding:0 18px;border:0;border-radius:999px;background:#fff;color:#111317;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.bp-qrnote-ok:hover{background:#f0f0f3}
+@media(max-width:520px){.bp-qrnote{flex-wrap:wrap;align-items:flex-start;gap:10px 12px;padding:14px}.bp-qrnote-txt{flex:1 1 calc(100% - 56px)}.bp-qrnote-ok{width:100%}}
+@media (prefers-reduced-motion:reduce){.bp-qrnote{animation:none}}
 .bp-toast{position:sticky;bottom:14px;grid-column:1/-1;justify-self:center;display:inline-flex;align-items:center;gap:7px;background:#1d1d1f;color:#fff;border-radius:999px;padding:10px 16px;font-size:13.5px;font-weight:600;margin:0 0 14px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
 `;
