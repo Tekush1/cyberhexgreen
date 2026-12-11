@@ -18,6 +18,8 @@ const CompaniesPage = lazy(retryImport(() => import('./pages/CompaniesPage')));
 const ReviewsPage = lazy(retryImport(() => import('./pages/ReviewsPage')));
 const AmbassadorsPage = lazy(retryImport(() => import('./pages/AmbassadorsPage')));
 const HowToOrganizeCtfPage = lazy(retryImport(() => import('./pages/CtfGuidePages').then((m) => ({ default: m.HowToOrganizeCtfPage }))));
+const CaptPage = lazy(retryImport(() => import('./pages/CertPages').then((m) => ({ default: m.CaptPage }))));
+const CpptPage = lazy(retryImport(() => import('./pages/CertPages').then((m) => ({ default: m.CpptPage }))));
 const LowCostCtfPage = lazy(retryImport(() => import('./pages/CtfGuidePages').then((m) => ({ default: m.LowCostCtfPage }))));
 const GuideByPath = lazy(retryImport(() => import('./pages/CtfGuides').then((m) => ({ default: m.GuideByPath }))));
 const GuidesHubPage = lazy(retryImport(() => import('./pages/CtfGuides').then((m) => ({ default: m.GuidesHubPage }))));
@@ -149,6 +151,8 @@ export function AppShell() {
               <Route path="/host-your-ctf" element={<HostYourCTF />} />
               <Route path="/how-to-organize-a-ctf" element={<HowToOrganizeCtfPage />} />
               <Route path="/low-cost-ctf" element={<LowCostCtfPage />} />
+              <Route path="/capt" element={<CaptPage />} />
+              <Route path="/cppt" element={<CpptPage />} />
               <Route path="/guides" element={<GuidesHubPage />} />
               <Route path="/what-is-a-ctf" element={<GuideByPath path="/what-is-a-ctf" />} />
               <Route path="/ctf-checklist" element={<GuideByPath path="/ctf-checklist" />} />

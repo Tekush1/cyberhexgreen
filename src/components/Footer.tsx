@@ -26,6 +26,8 @@ const columns = [
       { label: 'For companies', to: '/companies' },
       { label: 'Reviews', to: '/reviews' },
       { label: 'Pricing', to: '/pricing' },
+      { label: 'CAPT certification', to: '/capt' },
+      { label: 'CPPT certification', to: '/cppt' },
       { label: 'For universities', to: '/universities' },
       { label: 'Student ambassadors', to: '/ambassadors' },
       { label: 'Collaborations', to: '/collaborations' },

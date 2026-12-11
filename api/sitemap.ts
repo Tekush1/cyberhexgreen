@@ -17,6 +17,8 @@ const STATIC: { path: string; priority: number; changefreq: string }[] = [
   { path: '/host-your-ctf', priority: 0.9, changefreq: 'weekly' },
   { path: '/how-to-organize-a-ctf', priority: 0.9, changefreq: 'monthly' },
   { path: '/low-cost-ctf', priority: 0.9, changefreq: 'monthly' },
+  { path: '/capt', priority: 0.9, changefreq: 'monthly' },
+  { path: '/cppt', priority: 0.9, changefreq: 'monthly' },
   { path: '/guides', priority: 0.8, changefreq: 'monthly' },
   { path: '/what-is-a-ctf', priority: 0.8, changefreq: 'monthly' },
   { path: '/ctf-checklist', priority: 0.8, changefreq: 'monthly' },
