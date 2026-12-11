@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Mail, QrCode, Trophy, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Mail, QrCode, Trophy, Users, Youtube } from 'lucide-react';
 import { MissionBanner } from '../sections/MissionBanner';
-import { FollowCyberHx } from './BoardingPass';
+import { FollowCyberHx, ICONS } from './BoardingPass';
 import { DiscordBand } from './DiscordBand';
 import { FinaleTeaser } from './RegionsSection';
 import { PostCard } from '../../features/blog/PostCard';
@@ -12,6 +12,54 @@ import { categoryByName, categoryPath } from '../../data/ctfCategories';
 /* /events/beyond-the-earth while registration is open: white page, the astronaut banner as the hero,
    then how registration works, about, follow, write-ups and more CTFs. Scoped class names (not Tailwind),
    so the automatic light/dark theme leaves it as designed. */
+
+/* Creator partners, by event. A confirmed creator goes in the list with a link for each platform they are on.
+   `logo` = the picture or logo the creator sends us (not one taken from the web); without it the card shows
+   their first letter. Free places show as open slots up to CREATOR_SLOTS. */
+type Creator = { name: string; note: string; logo?: string; youtube?: string; instagram?: string; linkedin?: string };
+const CREATORS: Record<string, Creator[]> = {
+  'beyond-the-earth': [
+    { name: 'saveitforparts', note: 'Gabe Emerson · satellites and radio on YouTube', youtube: 'https://www.youtube.com/@saveitforparts', instagram: 'https://www.instagram.com/saveitforparts' },
+  ],
+};
+const CREATOR_SLOTS = 4;
+
+const CreatorPartners = ({ e }: { e: Event }) => {
+  const list = CREATORS[e.slug];
+  if (!list) return null;
+  const ask = `mailto:hello@cyberhx.com?subject=${encodeURIComponent(`Creator partner for ${e.title}`)}`;
+  return (
+    <section id="creators" aria-labelledby="creators-h" className="md-sec md-line">
+      <div className="md-row">
+        <div>
+          <p className="md-eyebrow">Spreading the signal</p>
+          <h2 id="creators-h" className="md-h2">Creator partners</h2>
+          <p className="md-text md-lead">Creators taking the mission to their audience.</p>
+        </div>
+        <a href={ask} className="md-ghost">Become a creator partner</a>
+      </div>
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden><defs><linearGradient id="md-ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#FEDA75" /><stop offset=".3" stopColor="#FA7E1E" /><stop offset=".55" stopColor="#D62976" /><stop offset=".8" stopColor="#962FBF" /><stop offset="1" stopColor="#4F5BD5" /></linearGradient></defs></svg>
+      <ul className="md-creators">
+        {list.map((c) => (
+          <li key={c.name} className="md-creator">
+            <span className="md-av">{c.logo ? <img src={c.logo} alt="" loading="lazy" /> : c.name.slice(0, 1).toUpperCase()}</span>
+            <span className="md-cr-body">
+              <b>{c.name}</b><small>{c.note}</small>
+              <span className="md-soc">
+                {c.youtube && <a href={c.youtube} target="_blank" rel="noopener noreferrer" className="yt" aria-label={`${c.name} on YouTube`}><Youtube size={21} aria-hidden /></a>}
+                {c.instagram && <a href={c.instagram} target="_blank" rel="noopener noreferrer" className="ig" aria-label={`${c.name} on Instagram`}><svg viewBox="0 0 24 24" aria-hidden><path d={ICONS.ig} /></svg></a>}
+                {c.linkedin && <a href={c.linkedin} target="_blank" rel="noopener noreferrer" className="li" aria-label={`${c.name} on LinkedIn`}><svg viewBox="0 0 24 24" aria-hidden><path fill="currentColor" d={ICONS.li} /></svg></a>}
+              </span>
+            </span>
+          </li>
+        ))}
+        {Array.from({ length: Math.max(0, CREATOR_SLOTS - list.length) }).map((_, i) => (
+          <li key={`o${i}`} className="md-creator md-open"><span className="md-av">+</span><span><b>Open slot</b><small>Your channel here</small></span></li>
+        ))}
+      </ul>
+    </section>
+  );
+};
 
 
 export const MissionDetail = ({ e, writeups }: { e: Event; writeups: Card[] }) => {
@@ -88,6 +136,8 @@ export const MissionDetail = ({ e, writeups }: { e: Event; writeups: Card[] }) =
             </div>
           </aside>
         </div>
+
+        <CreatorPartners e={e} />
 
         {!!e.faq?.length && (
           <section aria-labelledby="faq-h" className="md-sec">
@@ -189,6 +239,20 @@ const CSS = `
 .md-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px}
 .md-ghost{display:inline-flex;align-items:center;height:46px;padding:0 18px;border-radius:14px;border:1px solid #d2d2d7;color:#1d1d1f;font-weight:650;font-size:14.5px;text-decoration:none}
 .md-ghost:hover{background:#f5f5f7}
+.md-lead{max-width:520px;margin-top:10px}
+.md-creators{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:12px}
+@media(min-width:640px){.md-creators{grid-template-columns:1fr 1fr}}@media(min-width:1024px){.md-creators{grid-template-columns:repeat(4,1fr)}}
+.md-creator{display:flex;align-items:flex-start;gap:14px;padding:16px;border-radius:20px;background:#fff;border:1px solid #ececf0;box-shadow:0 1px 2px rgba(0,0,0,.04),0 20px 40px -32px rgba(0,0,0,.2)}
+.md-creator b{display:block;font-size:15.5px;font-weight:700;color:#1d1d1f;overflow-wrap:anywhere}.md-creator small{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:#86868b;font-weight:500}
+.md-av{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#111317;color:#fff;font-weight:800;font-size:20px;overflow:hidden}
+.md-av img{width:100%;height:100%;object-fit:cover}
+.md-cr-body{min-width:0}
+.md-soc{display:flex;gap:6px;margin-top:10px}
+.md-soc a{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#f5f5f7;transition:background .15s,transform .12s}
+.md-soc a:hover{background:#ececf0;transform:translateY(-1px)}
+.md-soc svg{width:20px;height:20px}
+.md-soc .ig path{fill:url(#md-ig)}.md-soc .li{color:#0A66C2}.md-soc .yt{color:#FF0000}
+.md-creator.md-open{background:#fafafc;border:1.5px dashed #d2d2d7;box-shadow:none;align-items:center}.md-creator.md-open .md-av{background:#ececf0;color:#a1a1a6}.md-creator.md-open b{color:#86868b}
 .md-back{display:inline-flex;align-items:center;gap:6px;color:#1d1d1f;font-weight:650;font-size:14.5px;text-decoration:none}
 .md-posts{margin-top:22px;display:grid;gap:18px}@media(min-width:640px){.md-posts{grid-template-columns:1fr 1fr}}@media(min-width:1024px){.md-posts{grid-template-columns:repeat(3,1fr)}}
 .md-more{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:14px}@media(min-width:640px){.md-more{grid-template-columns:repeat(2,1fr)}}@media(min-width:1024px){.md-more{grid-template-columns:repeat(4,1fr)}}
