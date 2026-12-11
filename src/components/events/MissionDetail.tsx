@@ -15,14 +15,13 @@ import { categoryByName, categoryPath } from '../../data/ctfCategories';
 
 /* Creator partners, by event. A confirmed creator goes in the list with a link for each platform they are on.
    `logo` = the picture or logo the creator sends us (not one taken from the web); without it the card shows
-   their first letter. Free places show as open slots up to CREATOR_SLOTS. */
+   their first letter. Only confirmed creators are shown (no empty placeholder cards). */
 type Creator = { name: string; note: string; logo?: string; youtube?: string; instagram?: string; linkedin?: string };
 const CREATORS: Record<string, Creator[]> = {
   'beyond-the-earth': [
     { name: 'saveitforparts', note: 'Gabe Emerson · satellites and radio on YouTube', youtube: 'https://www.youtube.com/@saveitforparts', instagram: 'https://www.instagram.com/saveitforparts' },
   ],
 };
-const CREATOR_SLOTS = 4;
 
 const CreatorPartners = ({ e }: { e: Event }) => {
   const list = CREATORS[e.slug];
@@ -52,9 +51,6 @@ const CreatorPartners = ({ e }: { e: Event }) => {
               </span>
             </span>
           </li>
-        ))}
-        {Array.from({ length: Math.max(0, CREATOR_SLOTS - list.length) }).map((_, i) => (
-          <li key={`o${i}`} className="md-creator md-open"><span className="md-av">+</span><span><b>Open slot</b><small>Your channel here</small></span></li>
         ))}
       </ul>
     </section>
@@ -252,7 +248,6 @@ const CSS = `
 .md-soc a:hover{background:#ececf0;transform:translateY(-1px)}
 .md-soc svg{width:20px;height:20px}
 .md-soc .ig path{fill:url(#md-ig)}.md-soc .li{color:#0A66C2}.md-soc .yt{color:#FF0000}
-.md-creator.md-open{background:#fafafc;border:1.5px dashed #d2d2d7;box-shadow:none;align-items:center}.md-creator.md-open .md-av{background:#ececf0;color:#a1a1a6}.md-creator.md-open b{color:#86868b}
 .md-back{display:inline-flex;align-items:center;gap:6px;color:#1d1d1f;font-weight:650;font-size:14.5px;text-decoration:none}
 .md-posts{margin-top:22px;display:grid;gap:18px}@media(min-width:640px){.md-posts{grid-template-columns:1fr 1fr}}@media(min-width:1024px){.md-posts{grid-template-columns:repeat(3,1fr)}}
 .md-more{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:14px}@media(min-width:640px){.md-more{grid-template-columns:repeat(2,1fr)}}@media(min-width:1024px){.md-more{grid-template-columns:repeat(4,1fr)}}
