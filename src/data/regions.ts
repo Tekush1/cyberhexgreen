@@ -6,6 +6,9 @@ export type RegionId = 'sca' | 'apac' | 'me' | 'africa' | 'europe' | 'americas';
 
 export const FINALE_PER_REGION = 10;
 
+/** The Road to the Grand Finale page. */
+export const FINALE_PATH = '/beyond-the-earth/grand-finale';
+
 export type Region = { id: RegionId; name: string; color: string; summary: string; flags: string[]; cities: [string, string][] };
 
 export const REGIONS: Region[] = [

@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Clock, Flag, Globe2, MessagesSquare, Trophy, X } from 'lucide-react';
-import { REGIONS, FINALE_PER_REGION, REGION_OF, regionForCode, type Region } from '../../data/regions';
+import { ArrowRight, ArrowUpRight, Check, Clock, Flag, Globe2, Link2, MessagesSquare, Trophy, X } from 'lucide-react';
+import { REGIONS, FINALE_PATH, FINALE_PER_REGION, REGION_OF, regionForCode, type Region } from '../../data/regions';
 import { EVENT_COUNTRIES } from '../../data/eventCountries';
 import { flagUrl } from '../../data/countries';
 import { DISCORD_URL } from '../../data/community';
@@ -25,17 +25,34 @@ const ALIAS: Record<string, string> = { Calcutta: 'Kolkata', Kiev: 'Kyiv', Saigo
 const cityName = (tz: string) => { const c = tz.split('/').pop()!.replace(/_/g, ' '); return ALIAS[c] || c; };
 const countriesOf = (r: Region) => EVENT_COUNTRIES.filter((c) => REGION_OF[c.code] === r.id);
 
-export const RegionsSection = () => {
+export const RegionsSection = ({ asH1 = false, deepLink = false, note }: { asH1?: boolean; deepLink?: boolean; note?: ReactNode }) => {
   const [code, setCode] = useState('');
   const [open, setOpen] = useState<Region | null>(null);
   const picked = code ? regionForCode(code) : null;
   const country = EVENT_COUNTRIES.find((c) => c.code === code)?.name;
+  const H = asH1 ? 'h1' : 'h2';
+
+  // Shareable region links (?region=africa): open that region on load, and keep the address in step.
+  useEffect(() => {
+    if (!deepLink) return;
+    const id = new URLSearchParams(window.location.search).get('region');
+    const r = REGIONS.find((x) => x.id === id);
+    if (r) setOpen(r);
+  }, [deepLink]);
+  const show = (r: Region | null) => {
+    setOpen(r);
+    if (!deepLink) return;
+    const u = new URL(window.location.href);
+    if (r) u.searchParams.set('region', r.id); else u.searchParams.delete('region');
+    window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
+  };
 
   return (
     <section aria-labelledby="rgn-h" className="rgn">
       <style>{CSS}</style>
-      <h2 id="rgn-h" className="rgn-h2">Road to the Grand Finale</h2>
+      <H id="rgn-h" className="rgn-h2">Road to the Grand Finale</H>
       <p className="rgn-sub">Every team plays the same global qualifier. The top {FINALE_PER_REGION} teams of each region earn their ticket to the Grand Finale.</p>
+      {note && <p className="rgn-note">{note}</p>}
 
       <div className="rgn-rounds">
         <div className="rgn-round">
@@ -54,7 +71,7 @@ export const RegionsSection = () => {
           const n = countriesOf(r).length;
           return (
             <li key={r.id}>
-              <button type="button" className={`rgn-card${picked?.id === r.id ? ' on' : ''}`} style={{ ['--rc' as string]: r.color }} onClick={() => setOpen(r)} aria-haspopup="dialog">
+              <button type="button" className={`rgn-card${picked?.id === r.id ? ' on' : ''}`} style={{ ['--rc' as string]: r.color }} onClick={() => show(r)} aria-haspopup="dialog">
                 <span className="rgn-card-top">
                   <span className="rgn-idx"><i />Region 0{i + 1}</span>
                   <span className="rgn-num"><b>{FINALE_PER_REGION}</b><small>finale<br />places</small></span>
@@ -85,17 +102,32 @@ export const RegionsSection = () => {
         </label>
         <p className="rgn-find-r" aria-live="polite">
           {picked
-            ? <>{country} plays in <b style={{ color: picked.color }}>{picked.name}</b>. <button type="button" onClick={() => setOpen(picked)}>Open {picked.name} <ArrowRight size={14} aria-hidden /></button></>
+            ? <>{country} plays in <b style={{ color: picked.color }}>{picked.name}</b>. <button type="button" onClick={() => show(picked)}>Open {picked.name} <ArrowRight size={14} aria-hidden /></button></>
             : 'Pick your country to see your region and its qualifier time.'}
         </p>
       </div>
 
-      {open && createPortal(<RegionSheet r={open} onClose={() => setOpen(null)} />, document.body)}
+      {open && createPortal(<RegionSheet r={open} share={deepLink} onClose={() => show(null)} />, document.body)}
     </section>
   );
 };
 
-const RegionSheet = ({ r, onClose }: { r: Region; onClose: () => void }) => {
+/** Compact card for the event page: links to the full Road to the Grand Finale page. */
+export const FinaleTeaser = () => (
+  <Link to={FINALE_PATH} className="rgt">
+    <style>{CSS}</style>
+    <span className="rgt-body">
+      <span className="rgt-k"><Trophy size={15} aria-hidden /> Road to the Grand Finale</span>
+      <b>6 regions. The top {FINALE_PER_REGION} teams of each reach the Grand Finale.</b>
+      <span className="rgt-chips">{REGIONS.map((r) => <span key={r.id}><i style={{ background: r.color }} />{r.name}</span>)}</span>
+    </span>
+    <span className="rgt-btn">See how teams qualify <ArrowRight size={16} aria-hidden /></span>
+  </Link>
+);
+
+const RegionSheet = ({ r, share, onClose }: { r: Region; share: boolean; onClose: () => void }) => {
+  const [copied, setCopied] = useState(false);
+  const copy = () => { try { navigator.clipboard.writeText(window.location.href).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1800); }); } catch { /* clipboard blocked */ } };
   const list = countriesOf(r);
   const idx = REGIONS.findIndex((x) => x.id === r.id) + 1;
   const [mine, setMine] = useState<{ tz: string; range: string } | null>(null);
@@ -160,6 +192,7 @@ const RegionSheet = ({ r, onClose }: { r: Region; onClose: () => void }) => {
         <footer className="rgs-foot">
           <Link to="/beyond-the-earth?registrationform" className="rgs-btn">Register your team <ArrowRight size={17} aria-hidden /></Link>
           <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="rgs-btn rgs-dc"><MessagesSquare size={17} aria-hidden /> Join the Discord <ArrowUpRight size={15} aria-hidden /></a>
+          {share && <button type="button" className="rgs-btn rgs-ghost" onClick={copy}>{copied ? <Check size={17} aria-hidden /> : <Link2 size={17} aria-hidden />}{copied ? 'Link copied' : `Copy ${r.name} link`}</button>}
         </footer>
       </div>
     </div>
@@ -257,4 +290,18 @@ const CSS = `
 .rgs-btn.rgs-dc{background:linear-gradient(135deg,#5865F2,#4650c9);color:#fff}
 .rgs-btn svg{flex:none}
 @media(max-width:640px){.rgs-head{padding:30px 20px 22px}.rgs-body{padding:4px 20px}.rgs-foot{flex-direction:column;padding:14px 20px 20px}.rgs-btn{width:100%;justify-content:center}}
+.rgn-note{display:inline-flex;align-items:center;gap:8px;margin:16px 0 0;padding:8px 14px;border-radius:999px;background:#fff7e0;border:1px solid #f3d58c;font-size:13.5px;font-weight:600;color:#7c4a03}
+.rgs-btn.rgs-ghost{background:#f5f5f7;color:#1d1d1f;box-shadow:none;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:15px}
+.rgt{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:64px;padding:22px 24px;border-radius:24px;background:#fff;border:1px solid #f0e2bd;
+  box-shadow:0 18px 40px -30px rgba(124,74,3,.45);text-decoration:none;color:#1d1d1f;font-family:Inter,'Archivo',system-ui,sans-serif;
+  background-image:radial-gradient(520px 200px at 0% 0%,#fff7df,#fff 70%);transition:transform .2s,box-shadow .2s}
+.rgt:hover{transform:translateY(-2px);box-shadow:0 26px 50px -30px rgba(124,74,3,.55)}
+.rgt-body{display:flex;flex-direction:column;gap:8px;min-width:0}
+.rgt-k{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#a8700f}
+.rgt b{font-size:20px;letter-spacing:-.02em;line-height:1.25}
+.rgt-chips{display:flex;flex-wrap:wrap;gap:6px}
+.rgt-chips span{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#f5f5f7;font-size:12.5px;font-weight:600;color:#424245}
+.rgt-chips i{width:7px;height:7px;border-radius:50%}
+.rgt-btn{flex:none;display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:14px;background:#111;color:#fff;font-weight:750;font-size:15px;white-space:nowrap}
+@media(max-width:760px){.rgt{flex-direction:column;align-items:stretch}.rgt-btn{justify-content:center}}
 `;

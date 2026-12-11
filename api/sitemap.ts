@@ -184,6 +184,8 @@ export default async function handler(req: any, res: any) {
     urls.push(`  <url><loc>${SITE}/events/${xmlEscape(e.slug)}</loc>${e.status === 'completed' ? '' : `<lastmod>${today}</lastmod>`}<changefreq>${e.status === 'completed' ? 'monthly' : 'daily'}</changefreq><priority>${e.status === 'completed' ? 0.7 : 0.9}</priority></url>`);
     // Live referral leaderboard while registration is open (cyberhx.com/<event>/leaderboard).
     if (e.slug === 'beyond-the-earth' && e.status !== 'completed') urls.push(`  <url><loc>${SITE}/${xmlEscape(e.slug)}/leaderboard</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>`);
+    // Road to the Grand Finale: regions and routes (src/pages/GrandFinalePage.tsx).
+    if (e.slug === 'beyond-the-earth' && e.status !== 'completed') urls.push(`  <url><loc>${SITE}/beyond-the-earth/grand-finale</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`);
   }
 
   // Writer pages (/blog/author/<slug>) for everyone with a published post.

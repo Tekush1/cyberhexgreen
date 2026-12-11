@@ -50,6 +50,7 @@ const EventLeaderboardPage = lazy(retryImport(() => import('./pages/EventLeaderb
 const PassVerifyPage = lazy(retryImport(() => import('./pages/PassVerifyPage')));
 const PassPage = lazy(retryImport(() => import('./pages/PassPage')));
 const EventSlugRoute = lazy(retryImport(() => import('./pages/EventRegistrationPage')));
+const GrandFinalePage = lazy(retryImport(() => import('./pages/GrandFinalePage')));
 const NotFoundPage = lazy(retryImport(() => import('./pages/NotFoundPage')));
 const CollaborationsPage = lazy(retryImport(() => import('./pages/CollaborationsPage')));
 const BookInterviewPage = lazy(retryImport(() => import('./pages/BookInterviewPage')));
@@ -179,6 +180,7 @@ export function AppShell() {
               )}
               {/* cyberhx.com/<event>?registrationform — any other single-segment URL that is not an event is a 404 */}
               <Route path="/:eventSlug" element={<EventSlugRoute />} />
+              <Route path="/beyond-the-earth/grand-finale" element={<GrandFinalePage />} />
               <Route path="/:eventSlug/leaderboard" element={<EventLeaderboardPage />} />
               <Route path="/:eventSlug/verify" element={<PassVerifyPage />} />
               <Route path="/:eventSlug/pass" element={<PassPage />} />
