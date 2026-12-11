@@ -19,7 +19,7 @@ import { categoryByName, categoryPath } from '../../data/ctfCategories';
 type Creator = { name: string; note: string; logo?: string; youtube?: string; instagram?: string; linkedin?: string };
 const CREATORS: Record<string, Creator[]> = {
   'beyond-the-earth': [
-    { name: 'saveitforparts', note: 'Gabe Emerson · satellites and radio on YouTube', youtube: 'https://www.youtube.com/@saveitforparts', instagram: 'https://www.instagram.com/saveitforparts' },
+    { name: 'saveitforparts', note: 'Gabe Emerson · satellites and radio on YouTube', logo: '/partners/saveitforparts.jpg', youtube: 'https://www.youtube.com/@saveitforparts', instagram: 'https://www.instagram.com/saveitforparts' },
   ],
 };
 
