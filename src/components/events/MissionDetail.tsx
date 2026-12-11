@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Mail, QrCode, Trophy, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Bug, ChevronRight, Code2, Crosshair, Fingerprint, Globe, Lock, Mail, Orbit, QrCode, Satellite, SatelliteDish, Trophy, Users, type LucideIcon } from 'lucide-react';
 import { MissionBanner } from '../sections/MissionBanner';
 import { FollowCyberHx } from './BoardingPass';
 import { DiscordBand } from './DiscordBand';
@@ -11,6 +11,12 @@ import { events, type Event } from '../../data/events';
 /* /events/beyond-the-earth while registration is open: white page, the astronaut banner as the hero,
    then how registration works, about, follow, write-ups and more CTFs. Scoped class names (not Tailwind),
    so the automatic light/dark theme leaves it as designed. */
+
+/** Icons for the challenge categories shown under "Categories" (any other category gets no icon). */
+const CAT_ICON: Record<string, LucideIcon> = {
+  'SATCOM, RF & SDR': SatelliteDish, 'Orbital Mechanics': Orbit, PWN: Bug, 'Web Exploitation': Globe, 'Reverse Engineering': Code2,
+  Cryptography: Lock, Forensics: Fingerprint, OSINT: Crosshair, GNSS: Satellite,
+};
 
 export const MissionDetail = ({ e, writeups }: { e: Event; writeups: Card[] }) => {
   const reg = `/${e.slug}?registrationform`;
@@ -64,7 +70,7 @@ export const MissionDetail = ({ e, writeups }: { e: Event; writeups: Card[] }) =
               <ul className="md-chips">{e.highlights.map((h) => <li key={h}>{h}</li>)}</ul>
             )}
             <p className="md-label">Categories</p>
-            <ul className="md-tags">{e.tags.map((t) => <li key={t}>{t}</li>)}</ul>
+            <ul className="md-tags md-cats">{e.tags.map((t) => { const I = CAT_ICON[t]; return <li key={t}>{I && <I size={15} aria-hidden />}{t}</li>; })}</ul>
           </section>
           <aside className="md-side">
             <FollowCyberHx title="Follow CyberHx" sub="Start times, hints and results are posted here first." />
@@ -131,6 +137,7 @@ const CSS = `
 .md-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13.5px;color:#86868b;padding:8px 4px 0}
 .md-crumbs a{color:#6e6e73;text-decoration:none}.md-crumbs a:hover{color:#1d1d1f}.md-crumbs span{color:#1d1d1f}
 .md .md-hero{padding:16px 16px 0}
+.md-cats li{display:inline-flex;align-items:center;gap:7px}.md-cats svg{flex:none;color:#e11d48}
 .md-dc{margin-top:24px}
 .md-sec{margin-top:64px}
 .md-line{border-top:1px solid #ececf0;padding-top:40px}

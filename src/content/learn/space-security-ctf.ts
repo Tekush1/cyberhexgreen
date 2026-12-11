@@ -279,7 +279,7 @@ const guide: LearnGuide = {
             ['Who can play', 'Students or professionals, from any country'],
             [
               'Challenges',
-              'Satellite communication, ground stations, navigation and telemetry, plus web, cryptography, forensics, OSINT and pwn',
+              'SATCOM, RF & SDR, orbital mechanics and GNSS, plus pwn, web exploitation, reverse engineering, cryptography, forensics and OSINT',
             ],
             ['Boarding pass', 'Every player gets one, with a QR code'],
             ['Referrals', 'A referral link for each team, and a referral leaderboard'],
@@ -323,7 +323,7 @@ const guide: LearnGuide = {
     },
     {
       q: 'Do I need to know physics or radio to play a space CTF?',
-      a: 'No. Basic computer skills and curiosity are enough to start. Null Origin: Beyond the Earth, for example, also has web, cryptography, forensics, OSINT and pwn challenges. You can learn simple radio ideas, such as frequency, step by step.',
+      a: 'No. Basic computer skills and curiosity are enough to start. Null Origin: Beyond the Earth, for example, also has web, reverse engineering, cryptography, forensics, OSINT and pwn challenges. You can learn simple radio ideas, such as frequency, step by step.',
     },
     {
       q: 'How do I practise for a space cybersecurity competition?',
