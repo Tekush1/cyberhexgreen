@@ -20,7 +20,7 @@ type Creator = { name: string; note: string; logo?: string; youtube?: string; in
 const CREATORS: Record<string, Creator[]> = {
   'beyond-the-earth': [
     { name: 'saveitforparts', note: 'Gabe Emerson · satellites and radio on YouTube', logo: '/partners/saveitforparts.jpg', youtube: 'https://www.youtube.com/@saveitforparts', instagram: 'https://www.instagram.com/saveitforparts' },
-    { name: 'Bitten Tech', note: 'Ansh Bhawnani · cybersecurity creator', logo: '/partners/bitten-tech.jpg', youtube: 'https://www.youtube.com/@BittenTech', instagram: 'https://www.instagram.com/bitten_tech' },
+    { name: 'Bitten Tech', note: 'Ansh Bhawnani · cybersecurity creator', logo: '/partners/bitten-tech.jpg', youtube: 'https://www.youtube.com/@BittenTech', instagram: 'https://www.instagram.com/bitten_tech', linkedin: 'https://www.linkedin.com/in/ansh-bhawnani/' },
   ],
 };
 
