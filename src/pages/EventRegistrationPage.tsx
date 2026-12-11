@@ -7,6 +7,7 @@ import { Seo } from '../features/seo/Seo';
 import NotFoundPage from './NotFoundPage';
 import { EVENT_COUNTRIES } from '../data/eventCountries';
 import { BoardingPassModal, FollowCyberHx } from '../components/events/BoardingPass';
+import { DiscordBand } from '../components/events/DiscordBand';
 import { AttendingModal } from '../components/events/AttendingPhoto';
 
 /* cyberhx.com/<event>?registrationform  (optionally &ref=CODE)
@@ -138,6 +139,7 @@ const EventRegistrationPage = ({ slug }: { slug: string }) => {
           <div className="rg-col">
           {params.has('deleted') && <p role="status" className="rg-ok">Your team has been deleted. Its players can register again, in a new team or another one.</p>}
           <FindPass slug={slug} />
+          <DiscordBand compact />
           <form onSubmit={submit} className="rg-card" noValidate>
             <header className="rg-card-head">
               <h2>Register your team</h2>

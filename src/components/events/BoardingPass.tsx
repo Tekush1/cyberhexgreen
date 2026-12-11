@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
-import { Check, Copy, Download, Loader2, Share2, X } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Download, Loader2, MessagesSquare, Share2, X } from 'lucide-react';
+import { DISCORD_URL } from '../../data/community';
 import { COUNTRIES, flagUrl } from '../../data/countries';
 import { EVENT_COUNTRIES } from '../../data/eventCountries';
 import { alpha3 } from '../../data/alpha3';
@@ -234,6 +235,11 @@ export const FollowCyberHx = ({ title = 'Make sure to follow CyberHx', sub = 'St
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden><defs><linearGradient id="bp-ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#FEDA75" /><stop offset=".3" stopColor="#FA7E1E" /><stop offset=".55" stopColor="#D62976" /><stop offset=".8" stopColor="#962FBF" /><stop offset="1" stopColor="#4F5BD5" /></linearGradient></defs></svg>
     <p className="fx-t">{title}</p>
     <p className="fx-s">{sub}</p>
+    <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="fx-dc">
+      <span className="fx-dc-ic"><MessagesSquare size={19} aria-hidden /></span>
+      <span className="fx-dc-txt"><b>Join the CyberHx Discord</b><small>Our main channel for start times, hints and help</small></span>
+      <ArrowUpRight size={17} aria-hidden />
+    </a>
     <div className="fx-row">
       {CYBERHX_SOCIALS.map((s) => (
         <a key={s.key} href={s.href} target="_blank" rel="noopener noreferrer" className={s.key} aria-label={`Follow CyberHx on ${s.label}`}>
@@ -249,6 +255,10 @@ const FX_CSS = `
 .fx{border-radius:18px;border:1px solid #ececf0;padding:16px;background:#fff;text-align:left}
 .fx-t{margin:0;font-size:15px;font-weight:750;letter-spacing:-.01em;color:#1d1d1f}
 .fx-s{margin:3px 0 12px;font-size:13px;color:#86868b}
+.fx-dc{display:flex;align-items:center;gap:11px;margin:0 0 8px;padding:10px 14px 10px 10px;border-radius:14px;background:linear-gradient(135deg,#5865F2,#4650c9);color:#fff;text-decoration:none;transition:transform .12s}
+.fx-dc:hover{transform:translateY(-1px)}
+.fx-dc-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.18);flex:none}
+.fx-dc-txt{display:flex;flex-direction:column;line-height:1.2;flex:1;min-width:0}.fx-dc-txt b{font-size:14px}.fx-dc-txt small{font-size:12px;color:rgba(255,255,255,.82)}
 .fx-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .fx-row a{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:12px;background:#f5f5f7;text-decoration:none;color:#1d1d1f;transition:background .15s,transform .12s}
 .fx-row a:hover{background:#ececf0;transform:translateY(-1px)}

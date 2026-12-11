@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Mail, QrCode, Trophy, Users } from 'lucide-react';
 import { MissionBanner } from '../sections/MissionBanner';
 import { FollowCyberHx } from './BoardingPass';
+import { DiscordBand } from './DiscordBand';
 import { PostCard } from '../../features/blog/PostCard';
 import type { PostCard as Card } from '../../features/blog/api';
 import { events, type Event } from '../../data/events';
@@ -32,6 +33,8 @@ export const MissionDetail = ({ e, writeups }: { e: Event; writeups: Card[] }) =
       </div>
 
       <MissionBanner className="md-hero" asH1 secondary={{ to: `${reg}&find=1`, label: 'Already registered? View your team' }} />
+
+      <div className="md-wrap md-dc"><DiscordBand /></div>
 
       <div className="md-wrap">
         <section aria-labelledby="how-h" className="md-sec">
@@ -125,6 +128,7 @@ const CSS = `
 .md-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13.5px;color:#86868b;padding:8px 4px 0}
 .md-crumbs a{color:#6e6e73;text-decoration:none}.md-crumbs a:hover{color:#1d1d1f}.md-crumbs span{color:#1d1d1f}
 .md .md-hero{padding:16px 16px 0}
+.md-dc{margin-top:24px}
 .md-sec{margin-top:64px}
 .md-line{border-top:1px solid #ececf0;padding-top:40px}
 .md-eyebrow{margin:0;font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#86868b}
