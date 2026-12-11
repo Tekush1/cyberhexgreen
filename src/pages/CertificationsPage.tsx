@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { PentestLabSection } from '../components/sections/PentestLabSection';
 import { CertificationsSection } from '../components/sections/CertificationsSection';
 import { Seo, breadcrumbLd, SITE } from '../features/seo/Seo';
@@ -32,5 +33,13 @@ export const CertificationsPage = () => (
     <div className="pt-16 sm:pt-20" />
     <PentestLabSection />
     <CertificationsSection />
+    <nav aria-label="Certification guides" className="mx-auto max-w-7xl px-5 pb-20 sm:px-6 lg:px-8">
+      <p className="text-[15px] leading-7 text-white/60">
+        Read more: <Link to="/capt" className="text-lime underline underline-offset-4">CAPT certification</Link> ·{' '}
+        <Link to="/capt-exam" className="text-lime underline underline-offset-4">CAPT exam guide</Link> ·{' '}
+        <Link to="/cppt" className="text-lime underline underline-offset-4">CPPT certification</Link> ·{' '}
+        <Link to="/pentest-tools" className="text-lime underline underline-offset-4">Pentest tools</Link>
+      </p>
+    </nav>
   </>
 );

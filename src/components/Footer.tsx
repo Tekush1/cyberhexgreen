@@ -2,6 +2,7 @@ import { Github, Linkedin, Instagram, Mail, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Mascot } from './shared/Mascot';
 import { SubscribeForm } from './shared/SubscribeForm';
+import { LEARN_GUIDES } from '../data/learnList';
 import { LangSwitch } from '../i18n/LangSwitch';
 
 const columns = [
@@ -33,6 +34,10 @@ const columns = [
       { label: 'Collaborations', to: '/collaborations' },
       { label: 'Contact', to: '/contact' },
     ],
+  },
+  {
+    title: 'Learn',
+    links: [...LEARN_GUIDES.map((g) => ({ label: g.label, to: g.path })), { label: 'All guides', to: '/learn' }],
   },
 ];
 
@@ -66,7 +71,7 @@ export const Footer = () => {
           </div>
           <SubscribeForm source="footer" />
         </div>
-        <div className="mt-14 grid grid-cols-2 gap-x-6 gap-y-12 sm:mt-20 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
+        <div className="mt-14 grid grid-cols-2 gap-x-6 gap-y-12 sm:mt-20 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1.2fr]">
           <div className="col-span-2 lg:col-span-1">
             <Link to="/" aria-label="CyberHx home" className="inline-block">
               <img src="/cyberhx-logo.png" alt="CyberHx" className="logo-adapt h-12 w-auto object-contain" />

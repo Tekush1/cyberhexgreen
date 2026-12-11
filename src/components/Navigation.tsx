@@ -58,6 +58,7 @@ const GROUPS: Group[] = [
     label: 'Resources',
     layout: 'list',
     items: [
+      { name: 'Learn', desc: 'Simple guides: CTF, pentest tools, MITRE ATT&CK', to: '/learn' },
       { name: 'Blog', desc: 'Write-ups, news, tutorials and research', to: '/blog' },
       { name: 'CTF write-ups', desc: 'Solutions by event and by writer', to: '/blog/writeups' },
       { name: 'News', desc: 'Events, results and announcements', to: '/blog/news' },

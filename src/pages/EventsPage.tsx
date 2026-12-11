@@ -67,7 +67,8 @@ export const EventsPage = () => {
           '@type': 'CollectionPage',
           name: 'CTF Events by CyberHx',
           url: 'https://cyberhx.com/events',
-          hasPart: events.map((e) => ({ '@type': 'Event', name: e.title, url: `https://cyberhx.com/events/${e.slug}`, startDate: e.startDate })),
+          // A list of links, not Event items: Google needs a full Event (location, dates, organizer…), and each event page has one.
+          mainEntity: { '@type': 'ItemList', itemListElement: events.map((e, i) => ({ '@type': 'ListItem', position: i + 1, name: e.title, url: `https://cyberhx.com/events/${e.slug}` })) },
         }}
       />
 

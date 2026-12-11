@@ -18,6 +18,8 @@ const CompaniesPage = lazy(retryImport(() => import('./pages/CompaniesPage')));
 const ReviewsPage = lazy(retryImport(() => import('./pages/ReviewsPage')));
 const AmbassadorsPage = lazy(retryImport(() => import('./pages/AmbassadorsPage')));
 const HowToOrganizeCtfPage = lazy(retryImport(() => import('./pages/CtfGuidePages').then((m) => ({ default: m.HowToOrganizeCtfPage }))));
+const LearnByPath = lazy(retryImport(() => import('./pages/LearnPage').then((m) => ({ default: m.LearnByPath }))));
+const LearnHubPage = lazy(retryImport(() => import('./pages/LearnPage').then((m) => ({ default: m.LearnHubPage }))));
 const CaptPage = lazy(retryImport(() => import('./pages/CertPages').then((m) => ({ default: m.CaptPage }))));
 const CpptPage = lazy(retryImport(() => import('./pages/CertPages').then((m) => ({ default: m.CpptPage }))));
 const LowCostCtfPage = lazy(retryImport(() => import('./pages/CtfGuidePages').then((m) => ({ default: m.LowCostCtfPage }))));
@@ -153,6 +155,13 @@ export function AppShell() {
               <Route path="/low-cost-ctf" element={<LowCostCtfPage />} />
               <Route path="/capt" element={<CaptPage />} />
               <Route path="/cppt" element={<CpptPage />} />
+              <Route path="/learn" element={<LearnHubPage />} />
+              <Route path="/how-to-start-ctf" element={<LearnByPath path="/how-to-start-ctf" />} />
+              <Route path="/pentest-tools" element={<LearnByPath path="/pentest-tools" />} />
+              <Route path="/mitre-attack-lab" element={<LearnByPath path="/mitre-attack-lab" />} />
+              <Route path="/capt-exam" element={<LearnByPath path="/capt-exam" />} />
+              <Route path="/space-security-ctf" element={<LearnByPath path="/space-security-ctf" />} />
+              <Route path="/penetration-testing-cost" element={<LearnByPath path="/penetration-testing-cost" />} />
               <Route path="/guides" element={<GuidesHubPage />} />
               <Route path="/what-is-a-ctf" element={<GuideByPath path="/what-is-a-ctf" />} />
               <Route path="/ctf-checklist" element={<GuideByPath path="/ctf-checklist" />} />
