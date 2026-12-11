@@ -6,6 +6,7 @@ import { eventBySlug } from '../data/events';
 import { Seo } from '../features/seo/Seo';
 import NotFoundPage from './NotFoundPage';
 import { EVENT_COUNTRIES } from '../data/eventCountries';
+import { FINALE_PER_REGION, regionForCode } from '../data/regions';
 import { BoardingPassModal, FollowCyberHx } from '../components/events/BoardingPass';
 import { DiscordBand } from '../components/events/DiscordBand';
 import { AttendingModal } from '../components/events/AttendingPhoto';
@@ -50,6 +51,7 @@ const EventRegistrationPage = ({ slug }: { slug: string }) => {
   const refParam = (params.get('ref') || '').trim().toUpperCase().slice(0, 20);
 
   const [form, setForm] = useState({ team: '', country: 'India', org: '', name: '', email: '', phone: '', ref: refParam });
+  const formRegion = regionForCode(EVENT_COUNTRIES.find((c) => c.name === form.country)?.code || '');
   const [members, setMembers] = useState<Member[]>([{ name: '', email: '' }]);
   const [agree, setAgree] = useState(false);
   const [inviter, setInviter] = useState<string | null>(null);
@@ -160,6 +162,9 @@ const EventRegistrationPage = ({ slug }: { slug: string }) => {
                 </label>
                 <label className="rg-field">College or organisation<input className="rg-in" required minLength={2} maxLength={120} autoComplete="organization" value={form.org} onChange={set('org')} placeholder="e.g. IIT Delhi, Acme Security" /></label>
               </div>
+              {formRegion && (
+                <p className="rg-hint rg-region"><span className="rg-region-dot" style={{ background: formRegion.color }} aria-hidden /><span>Region: <b>{formRegion.name}</b> · the top {FINALE_PER_REGION} teams of this region reach the Grand Finale.</span></p>
+              )}
             </fieldset>
 
             <fieldset className="rg-set">
@@ -593,6 +598,7 @@ const CSS = `
 .rg-in:focus,.rg-ref:focus-within{background:#fff;border-color:#1d1d1f;box-shadow:0 0 0 4px rgba(0,0,0,.08)}
 .rg-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%236e6e73' stroke-width='2'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:40px}
 .rg-hint{margin:-4px 0 0;font-size:13px;color:var(--faint)}
+.rg-region{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;color:var(--ink,#1d1d1f)}.rg-region-dot{width:9px;height:9px;border-radius:50%;flex:none}
 .rg-mate{display:grid;grid-template-columns:1fr 44px;gap:8px;align-items:center}
 .rg-mate .rg-av{display:none}
 .rg-mate .rg-in:nth-of-type(2){grid-column:1}

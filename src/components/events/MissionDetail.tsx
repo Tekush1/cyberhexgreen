@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Mail, QrCode, Trophy
 import { MissionBanner } from '../sections/MissionBanner';
 import { FollowCyberHx } from './BoardingPass';
 import { DiscordBand } from './DiscordBand';
+import { RegionsSection } from './RegionsSection';
 import { PostCard } from '../../features/blog/PostCard';
 import type { PostCard as Card } from '../../features/blog/api';
 import { events, type Event } from '../../data/events';
@@ -37,6 +38,8 @@ export const MissionDetail = ({ e, writeups }: { e: Event; writeups: Card[] }) =
       <div className="md-wrap md-dc"><DiscordBand /></div>
 
       <div className="md-wrap">
+        <RegionsSection />
+
         <section aria-labelledby="how-h" className="md-sec">
           <p className="md-eyebrow">Mission briefing</p>
           <h2 id="how-h" className="md-h2">How registration works</h2>
