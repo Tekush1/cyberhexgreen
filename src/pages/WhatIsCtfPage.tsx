@@ -12,7 +12,7 @@ export default function WhatIsCtfPage() {
     <ArticleView
       p={page}
       path="/what-is-a-ctf"
-      crumbs={[{ label: 'Home', to: '/', ld: 'CyberHx' }, { label: 'CTF guides', to: '/guides' }, { label: 'What is a CTF?' }]}
+      crumbs={[{ label: 'Home', to: '/', ld: 'CyberHx' }, { label: 'CTF guides', to: '/guides' }, { label: 'What is CTF?' }]}
       eyebrow={{ Icon: Flag, text: 'CTF basics · Beginner guide' }}
       art={<FlagArt />}
       about="Capture the flag (cybersecurity)"

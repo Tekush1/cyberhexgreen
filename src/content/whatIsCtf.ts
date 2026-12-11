@@ -11,39 +11,43 @@ const cat = (slug: string, label: string) => `[${label}](${categoryPath(slug)})`
 
 const page: CategoryPageData = {
   slug: 'what-is-a-ctf',
-  metaTitle: 'What Is a CTF? Capture the Flag in Cybersecurity | CyberHx',
+  // Matched to what people search (Google suggestions, Dec 2026): "what is ctf in cyber security", "ctf full form",
+  // "ctf meaning", "capture the flag cyber security", "ctf competition", "ctf challenge", "ctf examples".
+  metaTitle: 'What Is CTF in Cyber Security? Capture the Flag Explained',
   description:
-    'CTF means Capture the Flag: a cybersecurity contest where you solve challenges to find hidden flags. How it works, the types, scoring and how to start.',
+    'CTF full form is Capture the Flag: a cyber security competition where you solve challenges to find hidden flags. Meaning, types, examples and how to start.',
   keywords: [
+    'what is ctf in cyber security',
     'what is ctf',
     'ctf full form',
+    'ctf full form in cyber security',
     'ctf meaning',
-    'capture the flag cybersecurity',
-    'ctf in cyber security',
-    'what is a ctf competition',
+    'ctf meaning in cyber security',
+    'capture the flag cyber security',
+    'ctf competition',
+    'ctf challenge',
+    'ctf examples',
+    'types of ctf',
     'ctf for beginners',
-    'jeopardy ctf',
-    'ctf categories',
-    'Beyond the Earth CTF',
   ],
-  h1: 'What is a CTF? Capture the Flag, explained',
+  h1: 'What is CTF in cyber security?',
   lead:
-    'CTF stands for **Capture the Flag**. It is a cybersecurity competition where you solve security challenges, and each one hides a secret piece of text called a flag. Find the flag, submit it, score points. This guide explains how CTFs work, the types and categories, how scoring works and how to play your first one.',
+    'CTF (**Capture the Flag**) in cyber security is a competition where you solve security challenges to find hidden pieces of text called flags. Each flag you submit earns points, and the team with the most points wins. This guide explains the meaning of CTF, how a CTF competition works, the types and categories, real examples and how to play your first one.',
   updated: '2026-12-11',
   facts: [
-    ['Full form', 'Capture the Flag'],
+    ['CTF full form', 'Capture the Flag'],
     ['Who can play', 'Anyone, alone or in a team'],
     ['Usual length', 'A few hours to a few days'],
     ['Cost to play', 'Usually free'],
   ],
   sections: [
     {
-      id: 'what-is-a-ctf',
-      title: 'What is a CTF?',
+      id: 'ctf-meaning',
+      title: 'CTF meaning and full form',
       blocks: [
         {
           type: 'p',
-          text: 'CTF stands for Capture the Flag. In cybersecurity, a CTF is a competition where players solve security challenges. Each challenge hides a **flag**: a secret piece of text such as CTF{y0u_f0und_1t}. You find it, submit it on the event website and get points. When time runs out, the player or team with the most points wins.',
+          text: 'The full form of CTF is **Capture the Flag**. In cyber security, a CTF is a competition, played like a game, where players solve security challenges. Each challenge hides a **flag**: a secret piece of text such as CTF{y0u_f0und_1t}. You find it, submit it on the event website and get points. When time runs out, the player or team with the most points wins.',
         },
         {
           type: 'p',
@@ -61,7 +65,7 @@ const page: CategoryPageData = {
     },
     {
       id: 'how-it-works',
-      title: 'How a CTF works, step by step',
+      title: 'How a CTF competition works, step by step',
       blocks: [
         { type: 'figure', figure: 'flag-flow', caption: 'One challenge, from reading the task to points on the scoreboard.' },
         {
@@ -84,7 +88,7 @@ const page: CategoryPageData = {
     },
     {
       id: 'types',
-      title: 'The types of CTF',
+      title: 'Types of CTF',
       blocks: [
         {
           type: 'p',
@@ -134,6 +138,32 @@ const page: CategoryPageData = {
         {
           type: 'p',
           text: 'Many CTFs also have a **misc** category for puzzles that fit nowhere else, and **steganography**, where data is hidden inside images or sound. See [all CTF categories explained](/ctf-challenge-categories).',
+        },
+      ],
+    },
+    {
+      id: 'examples',
+      title: 'CTF challenge examples',
+      blocks: [
+        {
+          type: 'p',
+          text: 'These are the kind of easy challenges you might meet in your first CTF. Each one hides a flag, and each one teaches a single idea.',
+        },
+        {
+          type: 'table',
+          head: ['Category', 'Example challenge', 'What it teaches'],
+          rows: [
+            [cat('web-exploitation', 'Web'), 'A practice website says there is nothing to see. The flag is in a comment inside the page source.', 'A website sends more than you see on screen'],
+            [cat('cryptography', 'Cryptography'), 'Every letter of a message is shifted three places along the alphabet (a Caesar cipher). Shift it back to read the flag.', 'How simple ciphers work, and why they are weak'],
+            [cat('forensics', 'Forensics'), 'A photo whose hidden details (its metadata) contain the flag.', 'Files carry hidden information'],
+            [cat('osint', 'OSINT'), 'A street photo. Signs and buildings tell you the city, and the city name is the flag.', 'Careful observation and searching'],
+            [cat('reverse-engineering', 'Reverse engineering'), 'A small program asks for a password. Work out what it compares your input with.', 'How programs make decisions'],
+            [cat('gnss', 'GNSS'), 'A GPS log of a trip. Draw it on a map and the route spells the flag.', 'How position data is stored'],
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Harder challenges chain several steps together, but the idea stays the same: find the hidden text and prove it.',
         },
       ],
     },
@@ -200,10 +230,14 @@ const page: CategoryPageData = {
       ],
     },
     {
-      id: 'ctf-vs-bug-bounty',
-      title: 'CTF, bug bounty and penetration testing',
+      id: 'ctf-vs',
+      title: 'CTF vs hackathon, bug bounty and penetration testing',
       blocks: [
-        { type: 'p', text: 'All three use hacking skills, but the target and the rules are different.' },
+        {
+          type: 'p',
+          text: 'A **hackathon** is a different kind of event: teams build something new, such as an app, in a set time. A CTF is about security: you break practice systems to find flags. Some hackathons and tech fests add a CTF round, which is why the two get mixed up.',
+        },
+        { type: 'p', text: 'Bug bounties and penetration tests use the same hacking skills as a CTF, but the target and the rules are different.' },
         {
           type: 'table',
           head: ['Compare', 'CTF', 'Bug bounty', 'Penetration test'],
@@ -244,7 +278,7 @@ const page: CategoryPageData = {
     },
     {
       id: 'where-to-play',
-      title: 'Where to find CTFs to play',
+      title: 'Where to find CTF events',
       blocks: [
         {
           type: 'list',
@@ -324,12 +358,20 @@ const page: CategoryPageData = {
     'Null Origin: Beyond the Earth 2027 is the free space security CTF by CyberHx. The 12-hour qualifier is **online**, for teams of 1 to 4 from any country, with nine categories, from web and cryptography to satellites and GNSS. If it will be your first CTF, read the category guides below and aim to solve one challenge.',
   faq: [
     {
-      q: 'What is the full form of CTF?',
-      a: 'CTF stands for Capture the Flag. In cybersecurity, it is a competition where you solve security challenges to find hidden pieces of text called flags.',
+      q: 'What is CTF in cyber security?',
+      a: 'CTF (Capture the Flag) in cyber security is a competition where you solve security challenges to find hidden pieces of text called flags. Each flag earns points, and the team with the most points wins.',
     },
     {
-      q: 'What is a CTF, in simple words?',
-      a: 'It is a hacking game with rules. The organisers build practice systems with hidden security problems. You find the problems, collect the flags and score points.',
+      q: 'What is the full form of CTF in cyber security?',
+      a: 'The full form of CTF is Capture the Flag. The name comes from the outdoor game where teams try to take each other\'s flag; in cyber security, the flag is a secret piece of text.',
+    },
+    {
+      q: 'What is a CTF challenge?',
+      a: 'A CTF challenge is one task in a CTF competition, such as a practice website, a file or a small program with a flag hidden inside. Solving it reveals the flag, and the flag gives you points.',
+    },
+    {
+      q: 'What does CTF mean in a hackathon?',
+      a: 'At a hackathon or tech fest, CTF usually means a Capture the Flag round: a security contest where teams solve challenges to find flags, instead of building a project.',
     },
     {
       q: 'Is a CTF legal?',

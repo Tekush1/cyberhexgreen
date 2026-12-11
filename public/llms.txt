@@ -8,7 +8,7 @@
 - [How to organize a CTF](https://cyberhx.com/how-to-organize-a-ctf): a step-by-step guide for organisers: format, platform, challenges, infrastructure, rules, promotion, event day, with a planning timeline.
 - [Low-cost CTF](https://cyberhx.com/low-cost-ctf): what a CTF costs, DIY versus managed hosting, example budgets and ways to save.
 - [CTF organiser guides](https://cyberhx.com/guides): all guides in one place.
-- [What is a CTF?](https://cyberhx.com/what-is-a-ctf): Capture The Flag explained for beginners: how a CTF works, the types (Jeopardy, Attack-Defence, King of the Hill), challenge categories, flags and scoring, teams, rules, CTF vs bug bounty, and a glossary.
+- [What is CTF in cyber security?](https://cyberhx.com/what-is-a-ctf): CTF full form (Capture the Flag) and meaning, how a CTF competition works, types (Jeopardy, Attack-Defence, King of the Hill), challenge categories and examples, flags and scoring, teams, rules, CTF vs hackathon and bug bounty, and a glossary.
 - [CTF organiser checklist](https://cyberhx.com/ctf-checklist): every task before, during and after the event.
 - [CTF formats](https://cyberhx.com/ctf-formats): Jeopardy, Attack-Defense, King of the Hill and Boot2Root compared.
 - [CTF challenge categories](https://cyberhx.com/ctf-challenge-categories): web, crypto, forensics, OSINT, reverse, pwn, the space categories (SATCOM, RF and SDR, orbital mechanics, GNSS) and more, with links to a full guide for each.

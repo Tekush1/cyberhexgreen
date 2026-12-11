@@ -46,7 +46,7 @@ const guide: LearnGuide = {
         },
         {
           type: 'p',
-          text: 'For the full picture, with scoring, teams, rules and a glossary of CTF words, read [What is a CTF?](/what-is-a-ctf). The rest of this guide shows how to start CTF step by step, even with no experience.',
+          text: 'For the full picture, with scoring, teams, rules and a glossary of CTF words, read [What is CTF?](/what-is-a-ctf). The rest of this guide shows how to start CTF step by step, even with no experience.',
         },
       ],
     },

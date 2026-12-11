@@ -37,7 +37,7 @@ const columns = [
   },
   {
     title: 'Learn',
-    links: [...LEARN_GUIDES.map((g) => ({ label: g.label, to: g.path })), { label: 'All guides', to: '/learn' }],
+    links: [{ label: 'What is CTF?', to: '/what-is-a-ctf' }, ...LEARN_GUIDES.map((g) => ({ label: g.label, to: g.path })), { label: 'All guides', to: '/learn' }],
   },
 ];
 

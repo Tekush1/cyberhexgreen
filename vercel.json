@@ -103,6 +103,21 @@
       "permanent": true
     },
     {
+      "source": "/ctf-full-form",
+      "destination": "/what-is-a-ctf",
+      "permanent": true
+    },
+    {
+      "source": "/capture-the-flag",
+      "destination": "/what-is-a-ctf",
+      "permanent": true
+    },
+    {
+      "source": "/what-is-capture-the-flag",
+      "destination": "/what-is-a-ctf",
+      "permanent": true
+    },
+    {
       "source": "/ctf-types",
       "destination": "/ctf-formats",
       "permanent": true

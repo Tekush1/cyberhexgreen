@@ -48,7 +48,7 @@ const page: CategoryPageData = {
           type: 'p',
           text: 'You get a starting clue and a question, such as "where was this photo taken?" The answer, or a detail you find on the way, is the flag. In Beyond the Earth, **every challenge is online**, so all you need is your own computer and a browser.',
         },
-        { type: 'p', text: 'New to CTFs? [What is a CTF?](/what-is-a-ctf) explains how the game works: flags, points, teams and rules.' },
+        { type: 'p', text: 'New to CTFs? [What is CTF?](/what-is-a-ctf) explains how the game works: flags, points, teams and rules.' },
         { type: 'p', text: 'These are the common types of OSINT challenge:' },
         {
           type: 'table',

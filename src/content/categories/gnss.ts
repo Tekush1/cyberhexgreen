@@ -70,7 +70,7 @@ const page: CategoryPageData = {
           type: 'p',
           text: 'In a CTF, you get data to work with and a short story, and the flag is hidden in the data. In Beyond the Earth, **every challenge is online**, so all you need is your own computer: no radio and no other hardware.',
         },
-        { type: 'p', text: 'New to CTFs? [What is a CTF?](/what-is-a-ctf) explains how the game works: flags, points, teams and rules.' },
+        { type: 'p', text: 'New to CTFs? [What is CTF?](/what-is-a-ctf) explains how the game works: flags, points, teams and rules.' },
         {
           type: 'p',
           text: 'These are the common types of GNSS challenge:',
