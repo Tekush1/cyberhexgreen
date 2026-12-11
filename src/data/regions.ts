@@ -6,15 +6,15 @@ export type RegionId = 'sca' | 'apac' | 'me' | 'africa' | 'europe' | 'americas';
 
 export const FINALE_PER_REGION = 10;
 
-export type Region = { id: RegionId; name: string; color: string; summary: string; flags: string[] };
+export type Region = { id: RegionId; name: string; color: string; summary: string; flags: string[]; cities: [string, string][] };
 
 export const REGIONS: Region[] = [
-  { id: 'sca', name: 'South & Central Asia', color: '#f59e0b', summary: 'India, Pakistan, Bangladesh, Nepal, Sri Lanka, Kazakhstan, Uzbekistan and more', flags: ['IN', 'PK', 'BD', 'NP', 'LK', 'KZ'] },
-  { id: 'apac', name: 'Asia-Pacific', color: '#6366f1', summary: 'China, Japan, South Korea, Singapore, Indonesia, Malaysia, Australia, New Zealand and more', flags: ['CN', 'JP', 'KR', 'SG', 'ID', 'AU'] },
-  { id: 'me', name: 'Middle East', color: '#c99a1a', summary: 'Saudi Arabia, UAE, Qatar, Kuwait, Oman, Bahrain, Jordan, Iraq, Iran, Turkey and more', flags: ['SA', 'AE', 'QA', 'TR', 'IR', 'IQ'] },
-  { id: 'africa', name: 'Africa', color: '#16a34a', summary: 'All 54 African countries, including Egypt, Morocco, Tunisia, Algeria, Nigeria, Kenya, South Africa', flags: ['EG', 'MA', 'NG', 'KE', 'ZA', 'DZ'] },
-  { id: 'europe', name: 'Europe', color: '#2563eb', summary: 'UK, all EU countries, Ukraine, Russia, the Balkans, Azerbaijan, Georgia, Armenia and more', flags: ['GB', 'DE', 'FR', 'UA', 'PL', 'ES'] },
-  { id: 'americas', name: 'Americas', color: '#8b5cf6', summary: 'North, Central and South America and the Caribbean: US, Canada, Mexico, Brazil, Argentina and more', flags: ['US', 'CA', 'MX', 'BR', 'AR', 'CO'] },
+  { id: 'sca', name: 'South & Central Asia', color: '#f59e0b', summary: 'India, Pakistan, Bangladesh, Nepal, Sri Lanka, Kazakhstan, Uzbekistan and more', flags: ['IN', 'PK', 'BD', 'NP', 'LK', 'KZ'], cities: [['New Delhi', 'Asia/Kolkata'], ['Karachi', 'Asia/Karachi'], ['Dhaka', 'Asia/Dhaka'], ['Tashkent', 'Asia/Tashkent']] },
+  { id: 'apac', name: 'Asia-Pacific', color: '#818cf8', summary: 'China, Japan, South Korea, Singapore, Indonesia, Malaysia, Australia, New Zealand and more', flags: ['CN', 'JP', 'KR', 'SG', 'ID', 'AU'], cities: [['Jakarta', 'Asia/Jakarta'], ['Singapore', 'Asia/Singapore'], ['Tokyo', 'Asia/Tokyo'], ['Sydney', 'Australia/Sydney']] },
+  { id: 'me', name: 'Middle East', color: '#eab308', summary: 'Saudi Arabia, UAE, Qatar, Kuwait, Oman, Bahrain, Jordan, Iraq, Iran, Turkey and more', flags: ['SA', 'AE', 'QA', 'TR', 'IR', 'IQ'], cities: [['Istanbul', 'Europe/Istanbul'], ['Riyadh', 'Asia/Riyadh'], ['Tehran', 'Asia/Tehran'], ['Dubai', 'Asia/Dubai']] },
+  { id: 'africa', name: 'Africa', color: '#22c55e', summary: 'All 54 African countries, including Egypt, Morocco, Tunisia, Algeria, Nigeria, Kenya, South Africa', flags: ['EG', 'MA', 'NG', 'KE', 'ZA', 'DZ'], cities: [['Lagos', 'Africa/Lagos'], ['Cairo', 'Africa/Cairo'], ['Johannesburg', 'Africa/Johannesburg'], ['Nairobi', 'Africa/Nairobi']] },
+  { id: 'europe', name: 'Europe', color: '#60a5fa', summary: 'UK, all EU countries, Ukraine, Russia, the Balkans, Azerbaijan, Georgia, Armenia and more', flags: ['GB', 'DE', 'FR', 'UA', 'PL', 'ES'], cities: [['London', 'Europe/London'], ['Berlin', 'Europe/Berlin'], ['Athens', 'Europe/Athens'], ['Moscow', 'Europe/Moscow']] },
+  { id: 'americas', name: 'Americas', color: '#a78bfa', summary: 'North, Central and South America and the Caribbean: US, Canada, Mexico, Brazil, Argentina and more', flags: ['US', 'CA', 'MX', 'BR', 'AR', 'CO'], cities: [['Los Angeles', 'America/Los_Angeles'], ['Mexico City', 'America/Mexico_City'], ['New York', 'America/New_York'], ['São Paulo', 'America/Sao_Paulo']] },
 ];
 
 const LIST: Record<RegionId, string> = {
@@ -32,4 +32,5 @@ export const REGION_OF: Record<string, RegionId> = Object.fromEntries(
 );
 
 export const regionById = (id: RegionId) => REGIONS.find((r) => r.id === id)!;
+export const regionCodes = (id: RegionId) => LIST[id].split(' ');
 export const regionForCode = (code: string) => (REGION_OF[code] ? regionById(REGION_OF[code]) : null);
