@@ -1,13 +1,12 @@
 import { Fragment, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, CalendarDays, ChevronRight, Info, MessagesSquare, Trophy, Users } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CalendarDays, ChevronRight, Info, Laptop, MessagesSquare, Trophy, Users } from 'lucide-react';
 import { Seo } from '../features/seo/Seo';
 import { CATEGORY_PAGES } from '../content/categories';
 import type { CategoryBlock, CategoryPageData } from '../content/categories/types';
 import { CTF_CATEGORIES, categoryBySlug, categoryPath, type CtfCategory } from '../data/ctfCategories';
 import { DISCORD_URL } from '../data/community';
 import { FINALE_PATH } from '../data/regions';
-import { events } from '../data/events';
 import { Figure, OrbitArt } from '../components/categories/Figures';
 import NotFoundPage from './NotFoundPage';
 
@@ -20,7 +19,6 @@ const SITE = 'https://cyberhx.com';
 const ORG = { '@type': 'Organization', name: 'CyberHx', url: SITE, logo: `${SITE}/cyberhx-logo.png` };
 const HUB = '/ctf-challenge-categories';
 const REGISTER = '/beyond-the-earth?registrationform';
-const EVENT = events.find((e) => e.slug === 'beyond-the-earth');
 
 /** [label](href) and **bold**, nothing else. */
 function Inline({ text }: { text: string }) {
@@ -157,8 +155,10 @@ function CategoryView({ p, cat }: { p: CategoryPageData; cat: CtfCategory }) {
             ))}
 
             <section id="beyond-the-earth" aria-labelledby="cg-ev-h" className="cg-event">
-              {/* Cropped from the top: the banner's small first line is older event wording. */}
-              {EVENT?.image && <img src={EVENT.image} alt="" className="cg-event-img" loading="lazy" width={969} height={360} />}
+              <div className="cg-event-media">
+                <img src="/events/bte-astronaut.jpg" alt="" loading="lazy" width={1672} height={941} />
+                <p aria-hidden><span>Null Origin</span>Beyond the Earth 2027</p>
+              </div>
               <div className="cg-event-body">
                 <p className="cg-event-eyebrow">{cat.name} in Beyond the Earth 2027</p>
                 <h2 id="cg-ev-h" className="cg-event-h">Use these skills in Beyond the Earth</h2>
@@ -166,6 +166,7 @@ function CategoryView({ p, cat }: { p: CategoryPageData; cat: CtfCategory }) {
                 <ul className="cg-event-facts">
                   <li><CalendarDays size={16} aria-hidden />Sat 27 Feb 2027 · 04:30 to 16:30 UTC</li>
                   <li><Users size={16} aria-hidden />Free · teams of 1 to 4</li>
+                  <li><Laptop size={16} aria-hidden />All online · just your computer</li>
                   <li><Trophy size={16} aria-hidden />Top teams go to the Grand Finale</li>
                 </ul>
                 <div className="cg-btns">
@@ -295,7 +296,11 @@ const CSS = `
 
 .cg-event{scroll-margin-top:100px;margin:4px 0 56px;overflow:hidden;border-radius:28px;border:1px solid #ececf0;background:#fff;
   box-shadow:0 1px 2px rgba(0,0,0,.04),0 30px 60px -36px rgba(0,0,0,.3)}
-.cg-event-img{display:block;width:100%;height:auto;aspect-ratio:969/360;object-fit:cover;object-position:50% 100%}
+.cg-event-media{position:relative;aspect-ratio:16/7;background:#000;overflow:hidden}
+.cg-event-media img{display:block;width:100%;height:100%;object-fit:cover;object-position:28% 40%}
+.cg-event-media p{position:absolute;right:26px;bottom:22px;margin:0;text-align:right;color:#fff;font-size:clamp(17px,2.4vw,26px);line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.cg-event-media p span{display:block;margin-bottom:6px;font-size:clamp(9.5px,1vw,11.5px);font-weight:700;letter-spacing:.42em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+@media(max-width:520px){.cg-event-media{aspect-ratio:16/9}.cg-event-media p{right:16px;bottom:14px;max-width:46%}}
 .cg-event-body{padding:26px 22px 28px}@media(min-width:640px){.cg-event-body{padding:30px 32px 32px}}
 .cg-event-eyebrow{margin:0;font-size:12.5px;font-weight:750;letter-spacing:.1em;text-transform:uppercase;color:#e11d48}
 .cg-event-h{margin:8px 0 12px;font-size:clamp(24px,2.8vw,30px);line-height:1.12;letter-spacing:-.03em;font-weight:790}

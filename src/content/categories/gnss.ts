@@ -68,7 +68,11 @@ const page: CategoryPageData = {
       blocks: [
         {
           type: 'p',
-          text: 'In a CTF, you get a file and a short story, and the flag is hidden in the data. These are the common types:',
+          text: 'In a CTF, you get data to work with and a short story, and the flag is hidden in the data. In Beyond the Earth, **every challenge is online**, so all you need is your own computer: no radio and no other hardware.',
+        },
+        {
+          type: 'p',
+          text: 'These are the common types of GNSS challenge:',
         },
         {
           type: 'table',
@@ -179,7 +183,7 @@ const page: CategoryPageData = {
       blocks: [
         {
           type: 'note',
-          text: 'Work only with the files and recordings a CTF or lab gives you. **Never transmit on GNSS frequencies.** Jamming or faking real GNSS signals can put aircraft, ships and emergency services at risk, and it is against the law in many countries. In the United States, for example, using a GPS jammer breaks federal law.',
+          text: 'Work only with the files, recordings and online services a CTF or lab gives you. **Never transmit on GNSS frequencies.** Jamming or faking real GNSS signals can put aircraft, ships and emergency services at risk, and it is against the law in many countries. In the United States, for example, using a GPS jammer breaks federal law.',
         },
         {
           type: 'p',
@@ -189,7 +193,7 @@ const page: CategoryPageData = {
     },
   ],
   inEvent:
-    'GNSS is one of the nine challenge categories in Null Origin: Beyond the Earth, the free CyberHx space CTF. Practise the skills on this page, then use them in the 12-hour online qualifier.',
+    'GNSS is one of the nine challenge categories in Null Origin: Beyond the Earth, the free CyberHx space CTF. Every challenge is online, so all you need is your computer. Practise the skills on this page, then use them in the 12-hour qualifier.',
   faq: [
     {
       q: 'What is a GNSS challenge in a CTF?',
@@ -201,7 +205,7 @@ const page: CategoryPageData = {
     },
     {
       q: 'Do I need a radio or an SDR for GNSS challenges?',
-      a: 'Not to start. Many GNSS challenges are files to analyse on your own computer, such as position logs, satellite data files or signal recordings. Never transmit on GNSS frequencies.',
+      a: 'No. Every challenge in Beyond the Earth is online, so you solve it from your own computer. GNSS challenges give you data to analyse, such as position logs, satellite data files or signal recordings. Never transmit on GNSS frequencies.',
     },
     {
       q: 'Is it legal to hack GNSS?',
