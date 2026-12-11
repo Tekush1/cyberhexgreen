@@ -17,7 +17,7 @@ const shell = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8').replace(/\s
 const SITE_FAQ = /\s*<script type="application\/ld\+json">\s*\{\s*"@context": "https:\/\/schema.org",\s*"@type": "FAQPage"[\s\S]*?<\/script>/;
 fs.writeFileSync(path.join(DIST, 'app-shell.html'), shell.replace(SITE_FAQ, '').replace(/\s*<link rel="canonical" href="[^"]*"\s*\/?>/, '').replace(/\s*<meta property="og:url" content="[^"]*"\s*\/?>/, ''));
 
-const { render, events, translateTree, LANGS, TRANSLATED_PAGES, LANG_TAGS, OG_LOCALES, RTL, localize } = await import(pathToFileURL(path.resolve('dist-ssr/entry-server.js')).href);
+const { render, events, CATEGORY_PATHS, translateTree, LANGS, TRANSLATED_PAGES, LANG_TAGS, OG_LOCALES, RTL, localize } = await import(pathToFileURL(path.resolve('dist-ssr/entry-server.js')).href);
 const { parseHTML } = await import('linkedom');
 const dicts = Object.fromEntries(LANGS.map((l) => [l, JSON.parse(fs.readFileSync(path.resolve(`src/i18n/dict/${l}.json`), 'utf8'))]));
 const TRANSLATED = new Set(TRANSLATED_PAGES);
@@ -28,6 +28,8 @@ const routes = [
   '/', '/events', '/host-your-ctf', '/how-to-organize-a-ctf', '/low-cost-ctf', '/guides', '/what-is-a-ctf', '/ctf-checklist', '/ctf-formats', '/ctf-challenge-categories', '/ai-proof-ctf-challenges', '/ctf-anti-cheat', '/ctf-rules-template', '/ctf-sponsorship', '/college-ctf', '/corporate-ctf', '/pricing', '/academy', '/certifications', '/capt', '/cppt', '/learn', '/how-to-start-ctf', '/pentest-tools', '/mitre-attack-lab', '/capt-exam', '/space-security-ctf', '/beyond-the-earth/grand-finale', '/penetration-testing-cost', '/universities', '/companies', '/ambassadors', '/about', '/contact',
   '/reviews', '/collaborations', '/hall-of-fame', '/responsible-disclosure', '/privacy', '/terms',
   ...events.map((e) => `/events/${e.slug}`),
+  // One page per Beyond the Earth challenge category (/ctf-categories/<slug>).
+  ...CATEGORY_PATHS,
   // The translated marketing pages (src/i18n): /es, /es/pricing, …
   ...LANGS.flatMap((l) => TRANSLATED_PAGES.map((p) => localize(p, l))),
 ];

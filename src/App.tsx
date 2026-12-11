@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react';
 import { BLOG_SECTIONS } from '../shared/blogSections';
 import { LocaleSync } from './i18n/LocaleSync';
 import { LANGS } from './i18n/locales';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Navigation } from './components/Navigation';
 import { Footer } from './components/Footer';
 import { LoadingSpinner } from './components/shared/LoadingSpinner';
@@ -51,6 +51,7 @@ const PassVerifyPage = lazy(retryImport(() => import('./pages/PassVerifyPage')))
 const PassPage = lazy(retryImport(() => import('./pages/PassPage')));
 const EventSlugRoute = lazy(retryImport(() => import('./pages/EventRegistrationPage')));
 const GrandFinalePage = lazy(retryImport(() => import('./pages/GrandFinalePage')));
+const CategoryPage = lazy(retryImport(() => import('./pages/CategoryPage')));
 const NotFoundPage = lazy(retryImport(() => import('./pages/NotFoundPage')));
 const CollaborationsPage = lazy(retryImport(() => import('./pages/CollaborationsPage')));
 const BookInterviewPage = lazy(retryImport(() => import('./pages/BookInterviewPage')));
@@ -163,6 +164,8 @@ export function AppShell() {
               <Route path="/capt-exam" element={<LearnByPath path="/capt-exam" />} />
               <Route path="/space-security-ctf" element={<LearnByPath path="/space-security-ctf" />} />
               <Route path="/penetration-testing-cost" element={<LearnByPath path="/penetration-testing-cost" />} />
+              <Route path="/ctf-categories" element={<Navigate to="/ctf-challenge-categories" replace />} />
+              <Route path="/ctf-categories/:slug" element={<CategoryPage />} />
               <Route path="/guides" element={<GuidesHubPage />} />
               <Route path="/what-is-a-ctf" element={<GuideByPath path="/what-is-a-ctf" />} />
               <Route path="/ctf-checklist" element={<GuideByPath path="/ctf-checklist" />} />

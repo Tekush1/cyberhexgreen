@@ -3,6 +3,7 @@
 // discover and re-crawl posts, so new posts show up without any manual step.
 
 import { events } from '../src/data/events.js';
+import { CATEGORY_PATHS } from '../src/data/ctfCategoryList.js';
 import { BLOG_SECTIONS } from '../shared/blogSections.js';
 import { LANGS, LANG_TAGS, isTranslated, localize } from '../src/i18n/locales.js';
 
@@ -25,6 +26,8 @@ const STATIC: { path: string; priority: number; changefreq: string }[] = [
   { path: '/mitre-attack-lab', priority: 0.8, changefreq: 'monthly' },
   { path: '/capt-exam', priority: 0.8, changefreq: 'monthly' },
   { path: '/space-security-ctf', priority: 0.8, changefreq: 'monthly' },
+  // The Beyond the Earth challenge categories, one page each (src/pages/CategoryPage.tsx).
+  ...CATEGORY_PATHS.map((path) => ({ path, priority: 0.7, changefreq: 'monthly' })),
   { path: '/penetration-testing-cost', priority: 0.8, changefreq: 'monthly' },
   { path: '/guides', priority: 0.8, changefreq: 'monthly' },
   { path: '/what-is-a-ctf', priority: 0.8, changefreq: 'monthly' },
