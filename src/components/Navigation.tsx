@@ -174,7 +174,7 @@ export const Navigation = () => {
     <>
       <nav
         className={`fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
-          isScrolled || isOpen || open || /^\/((events\/)?beyond-the-earth|ctf-categories\/)/.test(splitLang(location.pathname).path) ? 'border-b-2 border-line bg-ink/95 backdrop-blur-md' : 'border-b-2 border-transparent'
+          isScrolled || isOpen || open || /^\/((events\/)?beyond-the-earth|ctf-categories\/|what-is-a-ctf$)/.test(splitLang(location.pathname).path) ? 'border-b-2 border-line bg-ink/95 backdrop-blur-md' : 'border-b-2 border-transparent'
         }`}
         aria-label="Main navigation"
       >

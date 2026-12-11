@@ -114,94 +114,7 @@ Thank you,
 [Name, role, phone]`;
 
 const GUIDES: Guide[] = [
-  /* ───────── what is a ctf ───────── */
-  {
-    path: '/what-is-a-ctf',
-    kicker: 'What is a CTF?',
-    h1: <>What is a CTF <span className="text-white/45">in cybersecurity?</span></>,
-    headline: 'What is a CTF (Capture The Flag) in cybersecurity?',
-    title: 'What Is a CTF in Cybersecurity? Capture The Flag Explained | CyberHx',
-    description: 'CTF means Capture The Flag: a cybersecurity competition where you solve hacking challenges to find hidden flags. How it works, the formats, the categories, who can play and how to start.',
-    keywords: 'what is ctf, ctf meaning, capture the flag cybersecurity, ctf full form, ctf in cyber security, what is a ctf competition, ctf for beginners',
-    lead: 'CTF stands for Capture The Flag. It is a cybersecurity competition where players solve security challenges, and each solved challenge reveals a hidden piece of text called a flag. Submit the flag, get points, climb the scoreboard. It is legal, hands-on, and the most common way people learn and prove hacking skills.',
-    sections: [
-      {
-        id: 'how', title: 'How a CTF works',
-        body: (
-          <>
-            <Steps items={[
-              'You register alone or as a team on the CTF platform.',
-              'When the event starts, a board of challenges opens. Each has a description, sometimes a file or a link to a target, and a point value.',
-              <>You find the vulnerability or the hidden data, and it gives you a flag such as <code className="text-white">CTF&#123;y0u_f0und_1t&#125;</code>.</>,
-              'You submit the flag. If it is correct, your team gets the points.',
-              'When the clock stops, the team with the most points wins.',
-            ]} />
-            <p>Events last from a few hours to two days. Most are online and free to enter.</p>
-          </>
-        ),
-      },
-      {
-        id: 'types', title: 'The main types of CTF',
-        body: (
-          <>
-            <Bullets items={[
-              <><B>Jeopardy:</B> independent challenges sorted by category and difficulty. The most common type and the best for beginners.</>,
-              <><B>Attack-Defense:</B> every team gets the same vulnerable services, patches its own and attacks the others.</>,
-              <><B>Boot2Root:</B> a full machine. You get a foothold, then escalate to root.</>,
-              <><B>King of the Hill:</B> teams fight to take and hold control of the same machine.</>,
-            ]} />
-            <p>Our <A to="/ctf-formats">comparison of CTF formats</A> explains each one in detail.</p>
-          </>
-        ),
-      },
-      {
-        id: 'categories', title: 'What the challenges are about',
-        body: (
-          <>
-            <p>A Jeopardy CTF is split into categories. The usual ones are web security, cryptography, forensics, OSINT, reverse engineering, binary exploitation (pwn) and steganography. Each tests a different skill, so a team does best when its members cover different categories.</p>
-            <p>See <A to="/ctf-challenge-categories">CTF challenge categories explained</A> for what each one involves.</p>
-          </>
-        ),
-      },
-      {
-        id: 'why', title: 'Why people play, and why organisations run them', tint: true,
-        body: (
-          <Bullets items={[
-            <><B>Students</B> learn by doing. A solved challenge teaches more than a chapter read.</>,
-            <><B>Job seekers</B> use results and write-ups as proof of skill.</>,
-            <><B>Colleges</B> use CTFs to make security courses practical and to find their strongest students.</>,
-            <><B>Companies</B> use them to train security teams and to hire by skill, not by CV.</>,
-          ]} />
-        ),
-      },
-      {
-        id: 'start', title: 'How to start playing',
-        body: (
-          <>
-            <Steps items={[
-              'Learn the basics of Linux, networking and one scripting language such as Python.',
-              'Solve practice challenges at your own pace before joining a live event.',
-              'Join a beginner-friendly CTF and aim to solve one challenge.',
-              'After the event, read the write-ups for the challenges you could not solve. This is where most of the learning happens.',
-            ]} />
-            <p>Every public CyberHx CTF is free to enter. See the <A to="/events">upcoming events</A>, or practise first on <a href="https://academy.cyberhx.com" className="text-lime underline underline-offset-4">CyberHx Academy</a>.</p>
-          </>
-        ),
-      },
-    ],
-    faqTitle: 'Common questions about CTFs',
-    faq: [
-      { q: 'What does CTF stand for?', a: 'CTF stands for Capture The Flag. In cybersecurity it means a competition where players solve security challenges to find hidden text strings called flags.' },
-      { q: 'Is a CTF legal?', a: 'Yes. CTF challenges are built to be attacked, and you only attack the targets the organisers give you. The skills are the same as real hacking, but the environment is made for it.' },
-      { q: 'Can a beginner play a CTF?', a: 'Yes. Most Jeopardy CTFs have easy challenges for first-time players. Start with a beginner-friendly event, try to solve one challenge, and read the write-ups afterwards.' },
-      { q: 'What is a flag in a CTF?', a: 'A flag is a secret piece of text, usually in a fixed format such as CTF{...}, that proves you solved a challenge. You submit it on the platform to get points.' },
-      { q: 'Do I need a team to play?', a: 'Not always. Many CTFs allow solo players, but teams of two to four do better because members can cover different categories.' },
-      { q: 'How much does it cost to play a CTF?', a: 'Most CTFs are free to play. Every public CyberHx CTF is free to enter.' },
-      { q: 'Does a CTF help in getting a job?', a: 'It can. CTF results, rankings and write-ups show practical skill, and many companies run hiring CTFs to shortlist candidates.' },
-    ],
-    cta: { title: 'Play one, or run your own', text: 'Join a free CyberHx CTF to see how it feels, or host one for your college, company or community.', primary: { label: 'See upcoming CTFs', to: '/events' }, secondary: { label: 'How to organize a CTF', to: '/how-to-organize-a-ctf' } },
-  },
-
+  /* /what-is-a-ctf has its own page now: src/pages/WhatIsCtfPage.tsx (text in src/content/whatIsCtf.ts). */
   /* ───────── checklist ───────── */
   {
     path: '/ctf-checklist',
@@ -330,6 +243,7 @@ const GUIDES: Guide[] = [
         id: 'list', title: 'The categories',
         body: (
           <div className="space-y-6">
+            <p>New to CTFs? Start with <A to="/what-is-a-ctf">what a CTF is and how it works</A>.</p>
             {([
               ['Web', 'Find and exploit flaws in a web application: SQL injection, cross-site scripting, SSRF, broken authentication, logic bugs. The most popular category and the closest to bug bounty work.', '/ctf-categories/web-exploitation'],
               ['Cryptography', 'Break or misuse encryption: classic ciphers for beginners, weak RSA keys, bad randomness and custom schemes for experts. Needs maths and scripting.', '/ctf-categories/cryptography'],

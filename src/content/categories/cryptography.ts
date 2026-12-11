@@ -49,6 +49,7 @@ const page: CategoryPageData = {
           type: 'p',
           text: 'You usually get the encrypted data and the program that made it, or a service to talk to. In Beyond the Earth, **every challenge is online**, so all you need is your own computer.',
         },
+        { type: 'p', text: 'New to CTFs? [What is a CTF?](/what-is-a-ctf) explains how the game works: flags, points, teams and rules.' },
         { type: 'p', text: 'These are the common types of crypto challenge:' },
         {
           type: 'table',

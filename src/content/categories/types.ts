@@ -6,7 +6,7 @@ import type { LearnBlock } from '../learn/types';
    no invented numbers or claims; every fact checkable in the sources list. */
 
 /** A drawing made for one page (src/components/categories/Figures.tsx). */
-export type CategoryFigure = 'gnss-four-satellites' | 'satcom-link' | 'orbit-types';
+export type CategoryFigure = 'gnss-four-satellites' | 'satcom-link' | 'orbit-types' | 'flag-flow' | 'ctf-board';
 
 export type CategoryBlock = LearnBlock | { type: 'figure'; figure: CategoryFigure; caption: string };
 

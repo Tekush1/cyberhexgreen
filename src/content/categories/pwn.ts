@@ -48,6 +48,7 @@ const page: CategoryPageData = {
           type: 'p',
           text: 'You get the program file, sometimes its source code, and an address to connect to. You study the program on your own computer, find the bug, then use it against the challenge server to get the flag. In Beyond the Earth, **every challenge is online**, so all you need is your own computer.',
         },
+        { type: 'p', text: 'New to CTFs? [What is a CTF?](/what-is-a-ctf) explains how the game works: flags, points, teams and rules.' },
         { type: 'p', text: 'These are the bug types you will meet most:' },
         {
           type: 'table',

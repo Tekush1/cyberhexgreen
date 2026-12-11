@@ -74,6 +74,9 @@ export const MissionDetail = ({ e, writeups }: { e: Event; writeups: Card[] }) =
                 return <li key={t} className={c?.page ? 'md-cat-link' : undefined}>{c?.page ? <Link to={categoryPath(c.slug)}>{label}<ArrowUpRight size={13} aria-hidden /></Link> : label}</li>;
               })}
             </ul>
+            {e.tags.some((t) => categoryByName(t)?.page) && (
+              <p className="md-newbie">New to CTFs? <Link to="/what-is-a-ctf">Read what a CTF is<ArrowUpRight size={13} aria-hidden /></Link></p>
+            )}
           </section>
           <aside className="md-side">
             <FollowCyberHx title="Follow CyberHx" sub="Start times, hints and results are posted here first." />
@@ -144,6 +147,7 @@ const CSS = `
 .md-cats .md-cat-link{padding:0;border-color:#ffd5dc;background:#fff5f6}
 .md-cat-link a{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;color:#1d1d1f;text-decoration:none;font-weight:600}
 .md-cat-link a:hover{text-decoration:underline;text-underline-offset:3px}.md-cat-link a svg:last-child{color:#86868b}
+.md-newbie{margin:14px 0 0;font-size:14px;color:#6e6e73}.md-newbie a{display:inline-flex;align-items:center;gap:4px;margin-left:4px;color:#1d1d1f;font-weight:650;text-decoration:underline;text-decoration-color:#d2d2d7;text-underline-offset:3px}.md-newbie a:hover{text-decoration-color:#1d1d1f}.md-newbie svg{color:#86868b}
 .md-dc{margin-top:24px}
 .md-sec{margin-top:64px}
 .md-line{border-top:1px solid #ececf0;padding-top:40px}

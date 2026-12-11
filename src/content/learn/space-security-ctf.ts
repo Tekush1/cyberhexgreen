@@ -104,7 +104,7 @@ const guide: LearnGuide = {
       blocks: [
         {
           type: 'p',
-          text: 'A **CTF** (Capture The Flag) is a cybersecurity contest. You solve puzzles, called challenges, to find a secret piece of text called a **flag**. Each correct flag gives you points.',
+          text: 'A **CTF** (Capture The Flag) is a cybersecurity contest. You solve puzzles, called challenges, to find a secret piece of text called a **flag**. Each correct flag gives you points. [What is a CTF?](/what-is-a-ctf) explains the basics in more detail.',
         },
         {
           type: 'p',

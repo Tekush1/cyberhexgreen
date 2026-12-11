@@ -48,6 +48,7 @@ const page: CategoryPageData = {
           type: 'p',
           text: 'You download a program and a short story. It may ask for a password, unlock a message only with the right key, or behave strangely on purpose. In Beyond the Earth, **every challenge is online**, so all you need is your own computer.',
         },
+        { type: 'p', text: 'New to CTFs? [What is a CTF?](/what-is-a-ctf) explains how the game works: flags, points, teams and rules.' },
         { type: 'p', text: 'These are the common types of reversing challenge:' },
         {
           type: 'table',

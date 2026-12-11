@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import type { CategoryFigure } from '../../content/categories/types';
+import { CTF_FIGURES } from './CtfFigures';
 
 /* Drawings for the CTF category pages (src/pages/CategoryPage.tsx). Plain SVG and CSS, scoped class names,
    no colours from the automatic light/dark theme. Motion stops for people who ask for reduced motion. */
@@ -225,13 +226,18 @@ const FIG_CSS = `
 @media (prefers-reduced-motion:reduce){.cgf-ray,.cgf-pulse,.cgf-spin{animation:none}}
 `;
 
-const FIGURES: Record<CategoryFigure, () => ReactElement> = {
+const FIGURES: Record<Exclude<CategoryFigure, keyof typeof CTF_FIGURES>, () => ReactElement> = {
   'gnss-four-satellites': GnssFourSatellites,
   'satcom-link': SatcomLink,
   'orbit-types': OrbitTypes,
 };
 
+/** The SVG drawings above share FIG_CSS; the /what-is-a-ctf drawings (CtfFigures.tsx) carry their own styles. */
 export const Figure = ({ id }: { id: CategoryFigure }) => {
-  const F = FIGURES[id];
+  if (id in CTF_FIGURES) {
+    const C = CTF_FIGURES[id as keyof typeof CTF_FIGURES];
+    return <C />;
+  }
+  const F = FIGURES[id as keyof typeof FIGURES];
   return F ? <><style>{FIG_CSS}</style><F /></> : null;
 };
