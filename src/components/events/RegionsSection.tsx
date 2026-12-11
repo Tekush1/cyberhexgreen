@@ -34,8 +34,7 @@ export const RegionsSection = () => {
   return (
     <section aria-labelledby="rgn-h" className="rgn">
       <style>{CSS}</style>
-      <p className="rgn-eyebrow">Road to the Grand Finale</p>
-      <h2 id="rgn-h" className="rgn-h2">6 regions. One planet.<br /><span>One champion.</span></h2>
+      <h2 id="rgn-h" className="rgn-h2">Road to the <span>Grand Finale</span></h2>
       <p className="rgn-sub">Every team plays the same global qualifier. The top {FINALE_PER_REGION} teams of each region earn their ticket to the Grand Finale.</p>
 
       <div className="rgn-rounds">
@@ -182,7 +181,7 @@ const CSS = `
   radial-gradient(1.2px 1.2px at 61% 90%,#fff 60%,transparent 62%),radial-gradient(1px 1px at 88% 84%,#fff 60%,transparent 62%)}
 @media(max-width:720px){.rgn{padding:40px 18px 24px;border-radius:26px}}
 .rgn-eyebrow{margin:0;font-size:12.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.55)}
-.rgn-h2{margin:12px 0 0;font-size:clamp(34px,5.4vw,64px);line-height:1;letter-spacing:-.045em;font-weight:800}
+.rgn-h2{margin:0;font-size:clamp(34px,5.4vw,64px);line-height:1;letter-spacing:-.045em;font-weight:800}
 .rgn-h2 span{background:linear-gradient(90deg,#c7d2fe 0%,#818cf8 35%,#38bdf8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .rgn-sub{margin:16px 0 0;font-size:17px;line-height:1.6;color:rgba(255,255,255,.64);max-width:620px}
 .rgn-rounds{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:12px;margin-top:30px}
