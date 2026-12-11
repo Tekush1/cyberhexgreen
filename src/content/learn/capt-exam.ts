@@ -93,8 +93,7 @@ const guide: LearnGuide = {
             '**Your own 24-hour clock.** Each assessment has its own 24 hours, starting the moment it opens for you. There is no fixed time of day.',
             '**When the next day opens.** You must pass the current day, and 24 hours must have gone by since that day opened.',
             '**If your 24 hours run out.** You restart that day with a fresh 24-hour clock and a new lab with a new flag. Your quiz pass is kept.',
-            '**Keep your streak.** Your streak is your run of completed days. If the next day is available and you do not complete it within 24 hours, your progress resets to Day 1.',
-            '**A permanent checkpoint.** Once all 14 days are complete, your streak can never reset.',
+            '**Days you passed stay passed.** A missed day restarts only that day. You never go back to Day 1.',
             '**The lab runs 1 hour at a time.** If it ends, launch it again. Your 24-hour day clock keeps running.',
           ],
         },
@@ -205,11 +204,11 @@ const guide: LearnGuide = {
     },
     {
       q: 'How long does the CAPT exam take?',
-      a: 'Part 1 has 14 assessments, one a day, so it takes about two weeks. It takes longer if you restart a day or your progress resets. Part 2, the CAPT final exam, lasts 6 hours.',
+      a: 'Part 1 has 14 assessments, one a day, so it takes about two weeks. It takes longer if you restart a day. Part 2, the CAPT final exam, lasts 6 hours.',
     },
     {
       q: 'What happens if I miss a day in CAPT?',
-      a: "If a day's 24 hours run out, you restart that day. You get a fresh clock, a new lab and a new flag, and your quiz pass is kept. If the next day is available and you do not complete it within 24 hours, your progress resets to Day 1. After all 14 days are complete, your progress can never reset.",
+      a: "If a day's 24 hours run out, you restart that day. You get a fresh clock, a new lab and a new flag, and your quiz pass is kept. The days you already passed stay passed, so you never go back to Day 1.",
     },
     {
       q: 'How many attempts do I get at the CAPT final exam?',

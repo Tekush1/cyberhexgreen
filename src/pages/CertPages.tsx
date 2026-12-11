@@ -133,7 +133,7 @@ const CAPT_FAQ: Faq[] = [
   { q: 'How much does CAPT cost?', a: `CAPT costs USD ${capt.usd}, a one-time payment that gives 1 year of access to the modules, labs and exam. Learners in India can pay the same price in rupees.` },
   { q: 'How does the CAPT exam work?', a: 'CAPT has two parts. Part 1 is 14 daily assessments: each day you open your own lab machine, capture a flag and upload a short pentest report as a PDF, within 24 hours. Part 2 is a 6-hour final exam with four sections worth 100 points: a vulnerability chain (30), a live industry challenge (30), theory questions (20) and a speed test (20). The final exam opens only after all 14 days are complete.' },
   { q: 'What is the passing score for CAPT?', a: 'You need 70 out of 100 in the final exam. You get two attempts. If both fail, the enrollment ends and you can buy CAPT again to restart.' },
-  { q: 'What happens if I miss a day?', a: 'Each daily assessment has its own 24-hour clock that starts when it opens for you. If the clock runs out, you restart that day with a fresh lab and a new flag. If you do not complete the next day within 24 hours of it opening, your progress goes back to Day 1. Once all 14 days are complete, that progress is kept for good.' },
+  { q: 'What happens if I miss a day?', a: 'Each daily assessment has its own 24-hour clock that starts when it opens for you. If the clock runs out, you restart that day with a fresh lab and a new flag. The days you already passed stay passed, so you never go back to Day 1.' },
   { q: 'Who is CAPT for?', a: 'Students and beginners who know basic Linux and networking and want their first real, practical step into offensive security. No earlier certification is needed.' },
   { q: 'How do I get and verify the CAPT certificate?', a: `When you pass, you get the CAPT badge on the Pentest Lab, and the certificate is emailed to you. Anyone can verify it on ${CREDS.replace('https://', '')}.` },
   { q: 'Can AI tools solve the CAPT labs for me?', a: 'Every learner works on their own lab machine with its own flag, and each day also needs a written report of how you found the issue. The exam uses live targets and timed challenges, so the score reflects your own skill.' },
@@ -177,7 +177,7 @@ export function CaptPage() {
         <Bullets items={[
           'Each day has its own 24-hour clock, starting when it opens for you. There is no fixed time of day.',
           'Miss the clock and you restart that day with a fresh lab and a new flag.',
-          'Leave the next day untouched for 24 hours and your progress goes back to Day 1. All 14 days complete is a permanent checkpoint.',
+          'Days you have passed stay passed: a missed day never sends you back to Day 1.',
         ]} />
         <p><strong className="text-white">Part 2: the 6-hour final exam.</strong> It opens after all 14 days are complete.</p>
         <Table head={['Section', 'Points', 'What it tests']} rows={[
