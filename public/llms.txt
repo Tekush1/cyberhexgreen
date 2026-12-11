@@ -11,7 +11,7 @@
 - [What is a CTF?](https://cyberhx.com/what-is-a-ctf): Capture The Flag explained for beginners.
 - [CTF organiser checklist](https://cyberhx.com/ctf-checklist): every task before, during and after the event.
 - [CTF formats](https://cyberhx.com/ctf-formats): Jeopardy, Attack-Defense, King of the Hill and Boot2Root compared.
-- [CTF challenge categories](https://cyberhx.com/ctf-challenge-categories): web, crypto, forensics, OSINT, reverse, pwn and more.
+- [CTF challenge categories](https://cyberhx.com/ctf-challenge-categories): web, crypto, forensics, OSINT, reverse, pwn, the space categories (SATCOM, RF and SDR, orbital mechanics, GNSS) and more, with links to a full guide for each.
 - [AI-proof CTF challenges](https://cyberhx.com/ai-proof-ctf-challenges): CyberHx challenges are built so AI tools cannot solve them for the player.
 - [Stop cheating in a CTF](https://cyberhx.com/ctf-anti-cheat): dynamic flags, write-up checks and rules.
 - [CTF rules template](https://cyberhx.com/ctf-rules-template): a copy-ready rule set.
@@ -27,6 +27,16 @@
 - [CAPT exam](https://cyberhx.com/capt-exam): how the CyberHx CAPT exam works: 14 daily lab assessments with a 24-hour clock, the 6-hour final exam (four sections, pass mark 70/100, two attempts) and how to prepare.
 - [Space security CTF](https://cyberhx.com/space-security-ctf): what space security is and how a space security CTF works, and the free CyberHx event Null Origin: Beyond the Earth.
 - [Road to the Grand Finale](https://cyberhx.com/beyond-the-earth/grand-finale): how teams reach the Beyond the Earth 2027 Grand Finale. Six regions, the top 10 teams of each region from the 27 February 2027 qualifier, and the local qualifier time in each region.
+- CTF challenge categories, one simple guide each (what the category is, example challenges, skills, free tools, how to start, staying legal; every Beyond the Earth challenge is online):
+  - [SATCOM, RF and SDR](https://cyberhx.com/ctf-categories/satcom-rf-sdr): radio signals and satellite links, recordings, demodulation and packets.
+  - [Orbital mechanics](https://cyberhx.com/ctf-categories/orbital-mechanics): orbits (LEO, MEO, GEO), TLE data, satellite passes and manoeuvres.
+  - [GNSS](https://cyberhx.com/ctf-categories/gnss): GPS and other satellite navigation data, NMEA logs, RINEX files and GPS time.
+  - [PWN](https://cyberhx.com/ctf-categories/pwn): binary exploitation, memory bugs and the protections against them.
+  - [Web exploitation](https://cyberhx.com/ctf-categories/web-exploitation): common web bugs, the OWASP Top 10 and free practice labs.
+  - [Reverse engineering](https://cyberhx.com/ctf-categories/reverse-engineering): understanding compiled programs with tools such as Ghidra.
+  - [Cryptography](https://cyberhx.com/ctf-categories/cryptography): encodings, classic ciphers, XOR, RSA and hashes.
+  - [Forensics](https://cyberhx.com/ctf-categories/forensics): files, steganography, network captures, memory and disk images.
+  - [OSINT](https://cyberhx.com/ctf-categories/osint): answers from public information, with a simple method and ethics.
 - [Penetration testing cost](https://cyberhx.com/penetration-testing-cost): what decides the price of a penetration test, common pricing models, the cost of pentest tools and of learning penetration testing.
 - [CAPT certification](https://cyberhx.com/capt): Certified Associate Penetration Tester, for beginners. 14 daily hands-on lab assessments (flag plus PDF report each day), then a 6-hour final exam in four sections, pass mark 70/100, two attempts. USD 149, 1 year of access. Certificate emailed and verified on creds.cyberhx.com.
 - [CPPT certification](https://cyberhx.com/cppt): Certified Professional Penetration Tester, intermediate to advanced. Advanced web exploitation, Linux and Windows privilege escalation, Active Directory attacks and professional reporting, 60+ hours, gated section tests at 70%. USD 199, lifetime access. Certificate emailed and verified on creds.cyberhx.com.

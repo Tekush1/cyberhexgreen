@@ -81,9 +81,126 @@ const FourSatellites = ({ w, xs, className }: { w: number; xs: [number, number, 
 
 const GnssFourSatellites = () => (
   <>
-    <style>{FIG_CSS}</style>
     <FourSatellites w={680} xs={[96, 236, 444, 584]} className="cgf-wide" />
     <FourSatellites w={400} xs={[46, 140, 260, 354]} className="cgf-narrow" />
+  </>
+);
+
+/** A small satellite (solar panels, body), centred on 0,0. */
+const SatGlyph = ({ fill }: { fill: string }) => (
+  <g fill={fill}>
+    <rect x={-29} y={-6} width={17} height={12} rx={2} />
+    <rect x={12} y={-6} width={17} height={12} rx={2} />
+    <rect x={-12} y={-1} width={24} height={2} />
+    <rect x={-8} y={-9} width={16} height={18} rx={4} />
+  </g>
+);
+
+/** A ground station dish on a stand; the base sits on 0,0. */
+const DishGlyph = () => (
+  <g>
+    <rect x={-15} y={-5} width={30} height={5} rx={2} fill="#1d1d1f" />
+    <rect x={-2} y={-22} width={4} height={18} fill="#1d1d1f" />
+    <g transform="translate(0 -26) rotate(-32)">
+      <path d="M-20 -8 Q0 16 20 -8" fill="none" stroke="#1d1d1f" strokeWidth={4.5} strokeLinecap="round" />
+      <line x1={0} y1={4} x2={0} y2={-14} stroke="#1d1d1f" strokeWidth={2.5} />
+      <circle cx={0} cy={-16} r={3} fill="#1d1d1f" />
+    </g>
+  </g>
+);
+
+type LinkLayout = {
+  w: number; h: number; earth: [number, number, number]; ground: [number, number]; sat: [number, number];
+  up: string; down: string; upLabel: [number, number, 'start' | 'end']; downLabel: [number, number, 'start' | 'end']; groundLabelY: number;
+};
+
+/** SATCOM: commands go up (uplink), telemetry and data come down (downlink). */
+const LinkDrawing = ({ l, className }: { l: LinkLayout; className: string }) => (
+  <svg viewBox={`0 0 ${l.w} ${l.h}`} className={`cgf ${className}`} role="img" aria-label="A ground station sends commands up to a satellite on the uplink, and the satellite sends telemetry and data down on the downlink.">
+    <defs>
+      <linearGradient id={`cgl-earth-${l.w}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#eef1f6" /><stop offset="1" stopColor="#f8f9fb" /></linearGradient>
+      <marker id={`cgl-ar-${l.w}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e11d48" /></marker>
+      <marker id={`cgl-ak-${l.w}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1d1d1f" /></marker>
+    </defs>
+    <circle cx={l.earth[0]} cy={l.earth[1]} r={l.earth[2]} fill={`url(#cgl-earth-${l.w})`} stroke="#e3e6ec" />
+    <path d={l.up} fill="none" className="cgf-ray cgf-ray-r" markerEnd={`url(#cgl-ar-${l.w})`} />
+    <path d={l.down} fill="none" className="cgf-ray cgf-ray-k" markerEnd={`url(#cgl-ak-${l.w})`} />
+    <g transform={`translate(${l.ground[0]} ${l.ground[1]})`}><DishGlyph /></g>
+    <text x={l.ground[0]} y={l.groundLabelY} textAnchor="middle" className="cgf-t cgf-strong">Ground station</text>
+    <g transform={`translate(${l.sat[0]} ${l.sat[1]})`}><SatGlyph fill="#1d1d1f" /></g>
+    <text x={l.sat[0]} y={l.sat[1] - 24} textAnchor="middle" className="cgf-t cgf-strong">Satellite</text>
+    <text x={l.upLabel[0]} y={l.upLabel[1]} textAnchor={l.upLabel[2]} className="cgf-t cgf-red cgf-strong-red">Uplink</text>
+    <text x={l.upLabel[0]} y={l.upLabel[1] + 18} textAnchor={l.upLabel[2]} className="cgf-t">commands</text>
+    <text x={l.downLabel[0]} y={l.downLabel[1]} textAnchor={l.downLabel[2]} className="cgf-t cgf-strong">Downlink</text>
+    <text x={l.downLabel[0]} y={l.downLabel[1] + 18} textAnchor={l.downLabel[2]} className="cgf-t">telemetry and data</text>
+  </svg>
+);
+
+const SatcomLink = () => (
+  <>
+    <LinkDrawing className="cgf-wide" l={{ w: 600, h: 290, earth: [300, 1300, 1060], ground: [130, 254], sat: [470, 80],
+      up: 'M150 222 Q250 110 444 88', down: 'M462 104 Q360 212 166 236', upLabel: [262, 112, 'end'], downLabel: [376, 212, 'start'], groundLabelY: 280 }} />
+    <LinkDrawing className="cgf-narrow" l={{ w: 380, h: 340, earth: [190, 1350, 1060], ground: [70, 296], sat: [300, 74],
+      up: 'M86 262 Q120 120 278 86', down: 'M292 100 Q250 252 98 282', upLabel: [24, 104, 'start'], downLabel: [372, 214, 'end'], groundLabelY: 326 }} />
+  </>
+);
+
+type OrbitLayout = { w: number; h: number; c: [number, number]; earthR: number; r: [number, number, number]; legend: 'side' | 'below' };
+
+const ORBITS = [
+  { name: 'LEO', note: 'below 2,000 km', ring: '#1d1d1f', dot: '#1d1d1f', secs: 9, start: 200 },
+  { name: 'MEO', note: 'about 2,000 to 35,500 km', ring: '#a1a1a6', dot: '#86868b', secs: 18, start: 320 },
+  { name: 'GEO', note: '35,786 km, above the equator', ring: '#e11d48', dot: '#e11d48', secs: 36, start: 60 },
+] as const;
+
+/** Orbital mechanics: LEO, MEO and GEO rings around Earth (not to scale). Lower orbits lap faster. */
+const OrbitDrawing = ({ l, className }: { l: OrbitLayout; className: string }) => {
+  const [cx, cy] = l.c;
+  const at = (r: number, deg: number) => [cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180)];
+  const side = l.legend === 'side';
+  return (
+    <svg viewBox={`0 0 ${l.w} ${l.h}`} className={`cgf ${className}`} role="img" aria-label="Three orbits around Earth, not to scale: low Earth orbit below 2,000 km, medium Earth orbit about 2,000 to 35,500 km, and geostationary orbit at 35,786 km above the equator.">
+      <defs>
+        <radialGradient id={`cgo-earth-${l.w}`} cx="40%" cy="35%" r="70%"><stop offset="0" stopColor="#f4f7fc" /><stop offset="1" stopColor="#dde5f1" /></radialGradient>
+      </defs>
+      {ORBITS.map((o, i) => <circle key={o.name} cx={cx} cy={cy} r={l.r[i]} fill="none" stroke={o.ring} strokeWidth={1.6} strokeDasharray={i === 1 ? '3 6' : undefined} opacity={i === 2 ? 0.85 : 0.7} />)}
+      <circle cx={cx} cy={cy} r={l.earthR} fill={`url(#cgo-earth-${l.w})`} stroke="#d3dbe8" />
+      <text x={cx} y={cy + 4.5} textAnchor="middle" className="cgf-t">Earth</text>
+      {ORBITS.map((o, i) => {
+        const [x, y] = at(l.r[i], o.start);
+        return (
+          <g key={o.name} className="cgf-spin" style={{ transformOrigin: `${cx}px ${cy}px`, animationDuration: `${o.secs}s` }}>
+            <circle cx={x} cy={y} r={6.5} fill={o.dot} stroke="#fff" strokeWidth={2.5} />
+          </g>
+        );
+      })}
+      {side
+        ? ORBITS.map((o, i) => {
+            const ly = [100, 156, 214][i];
+            const [px, py] = at(l.r[i], [-38, 0, 32][i]);
+            return (
+              <g key={o.name}>
+                <line x1={px} y1={py} x2={428} y2={ly - 5} stroke="#d2d2d7" />
+                <text x={436} y={ly} className={i === 2 ? 'cgf-t cgf-strong-red cgf-red' : 'cgf-t cgf-strong'}>{o.name}</text>
+                <text x={436} y={ly + 18} className="cgf-t">{o.note}</text>
+              </g>
+            );
+          })
+        : ORBITS.map((o, i) => (
+            <g key={o.name} transform={`translate(28 ${310 + i * 28})`}>
+              <circle cx={6} cy={-5} r={6} fill={o.dot} />
+              <text x={20} y={0} className={i === 2 ? 'cgf-t cgf-strong-red cgf-red' : 'cgf-t cgf-strong'}>{o.name}</text>
+              <text x={62} y={0} className="cgf-t">{o.note}</text>
+            </g>
+          ))}
+    </svg>
+  );
+};
+
+const OrbitTypes = () => (
+  <>
+    <OrbitDrawing className="cgf-wide" l={{ w: 640, h: 300, c: [250, 150], earthR: 34, r: [56, 94, 136], legend: 'side' }} />
+    <OrbitDrawing className="cgf-narrow" l={{ w: 360, h: 390, c: [180, 140], earthR: 30, r: [50, 86, 126], legend: 'below' }} />
   </>
 );
 
@@ -100,14 +217,21 @@ const FIG_CSS = `
 .cgf-n{font-size:12px;font-weight:800}
 @keyframes cgf-flow{to{stroke-dashoffset:-24}}
 @keyframes cgf-pulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.9);opacity:0}}
-@media (prefers-reduced-motion:reduce){.cgf-ray,.cgf-pulse{animation:none}}
+.cgf-ray-k{stroke:#1d1d1f;opacity:.7}
+.cgf-strong-red{font-weight:700}
+.cgf-small{font-size:12px;fill:#a1a1a6}
+.cgf-spin{transform-box:view-box;animation:cgf-rot linear infinite}
+@keyframes cgf-rot{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.cgf-ray,.cgf-pulse,.cgf-spin{animation:none}}
 `;
 
 const FIGURES: Record<CategoryFigure, () => ReactElement> = {
   'gnss-four-satellites': GnssFourSatellites,
+  'satcom-link': SatcomLink,
+  'orbit-types': OrbitTypes,
 };
 
 export const Figure = ({ id }: { id: CategoryFigure }) => {
   const F = FIGURES[id];
-  return F ? <F /> : null;
+  return F ? <><style>{FIG_CSS}</style><F /></> : null;
 };

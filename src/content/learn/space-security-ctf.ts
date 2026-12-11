@@ -191,6 +191,10 @@ const guide: LearnGuide = {
           type: 'p',
           text: 'The space categories sound new, but they rest on the same basics as any CTF. Good Linux, network and data skills help in most challenges.',
         },
+        {
+          type: 'p',
+          text: 'Each category of Beyond the Earth has its own guide, with examples, free tools and how to start: [SATCOM, RF and SDR](/ctf-categories/satcom-rf-sdr), [orbital mechanics](/ctf-categories/orbital-mechanics), [GNSS](/ctf-categories/gnss), [PWN](/ctf-categories/pwn), [web exploitation](/ctf-categories/web-exploitation), [reverse engineering](/ctf-categories/reverse-engineering), [cryptography](/ctf-categories/cryptography), [forensics](/ctf-categories/forensics) and [OSINT](/ctf-categories/osint).',
+        },
       ],
     },
     {
@@ -279,7 +283,7 @@ const guide: LearnGuide = {
             ['Who can play', 'Students or professionals, from any country'],
             [
               'Challenges',
-              'SATCOM, RF & SDR, orbital mechanics and GNSS, plus pwn, web exploitation, reverse engineering, cryptography, forensics and OSINT',
+              '[SATCOM, RF & SDR](/ctf-categories/satcom-rf-sdr), [orbital mechanics](/ctf-categories/orbital-mechanics) and [GNSS](/ctf-categories/gnss), plus [pwn](/ctf-categories/pwn), [web exploitation](/ctf-categories/web-exploitation), [reverse engineering](/ctf-categories/reverse-engineering), [cryptography](/ctf-categories/cryptography), [forensics](/ctf-categories/forensics) and [OSINT](/ctf-categories/osint)',
             ],
             ['Boarding pass', 'Every player gets one, with a QR code'],
             ['Referrals', 'A referral link for each team, and a referral leaderboard'],

@@ -6,14 +6,14 @@
 export type CtfCategoryInfo = { slug: string; name: string; blurb: string; page?: boolean };
 
 export const CTF_CATEGORY_LIST: CtfCategoryInfo[] = [
-  { slug: 'satcom-rf-sdr', name: 'SATCOM, RF & SDR', blurb: 'Radio signals and satellite links: recordings, frequencies and decoding.' },
-  { slug: 'orbital-mechanics', name: 'Orbital Mechanics', blurb: 'How satellites move: orbits, positions and passes over the ground.' },
-  { slug: 'pwn', name: 'PWN', blurb: 'Find memory bugs in a program and use them to take control of it.' },
-  { slug: 'web-exploitation', name: 'Web Exploitation', blurb: 'Find and exploit flaws in web applications.' },
-  { slug: 'reverse-engineering', name: 'Reverse Engineering', blurb: 'Work out what a compiled program does without its source code.' },
-  { slug: 'cryptography', name: 'Cryptography', blurb: 'Break weak or misused encryption.' },
-  { slug: 'forensics', name: 'Forensics', blurb: 'Investigate files, logs, captures and memory for evidence.' },
-  { slug: 'osint', name: 'OSINT', blurb: 'Use public information to find people, places and secrets.' },
+  { slug: 'satcom-rf-sdr', name: 'SATCOM, RF & SDR', blurb: 'Radio signals and satellite links: recordings, frequencies and decoding.', page: true },
+  { slug: 'orbital-mechanics', name: 'Orbital Mechanics', blurb: 'How satellites move: orbits, positions and passes over the ground.', page: true },
+  { slug: 'pwn', name: 'PWN', blurb: 'Find memory bugs in a program and use them to take control of it.', page: true },
+  { slug: 'web-exploitation', name: 'Web Exploitation', blurb: 'Find and exploit flaws in web applications.', page: true },
+  { slug: 'reverse-engineering', name: 'Reverse Engineering', blurb: 'Work out what a compiled program does without its source code.', page: true },
+  { slug: 'cryptography', name: 'Cryptography', blurb: 'Break weak or misused encryption.', page: true },
+  { slug: 'forensics', name: 'Forensics', blurb: 'Investigate files, logs, captures and memory for evidence.', page: true },
+  { slug: 'osint', name: 'OSINT', blurb: 'Use public information such as photos, maps and old web pages to answer questions.', page: true },
   { slug: 'gnss', name: 'GNSS', blurb: 'Satellite navigation data: positions, tracks and time.', page: true },
 ];
 

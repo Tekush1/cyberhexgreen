@@ -331,19 +331,43 @@ const GUIDES: Guide[] = [
         body: (
           <div className="space-y-6">
             {([
-              ['Web', 'Find and exploit flaws in a web application: SQL injection, cross-site scripting, SSRF, broken authentication, logic bugs. The most popular category and the closest to bug bounty work.'],
-              ['Cryptography', 'Break or misuse encryption: classic ciphers for beginners, weak RSA keys, bad randomness and custom schemes for experts. Needs maths and scripting.'],
-              ['Forensics', 'Investigate evidence: network captures, memory dumps, disk images, logs and damaged files. The job of an incident responder in miniature.'],
-              ['OSINT', 'Open-source intelligence. Use public information such as photos, usernames, maps and old web pages to track down a person, place or secret. Very beginner-friendly.'],
-              ['Reverse engineering', 'Work out what a compiled program does without its source code, then find the input or key it checks for.'],
-              ['Pwn (binary exploitation)', 'Exploit memory bugs such as buffer overflows in a running program to take control of it. The hardest category for most players.'],
+              ['Web', 'Find and exploit flaws in a web application: SQL injection, cross-site scripting, SSRF, broken authentication, logic bugs. The most popular category and the closest to bug bounty work.', '/ctf-categories/web-exploitation'],
+              ['Cryptography', 'Break or misuse encryption: classic ciphers for beginners, weak RSA keys, bad randomness and custom schemes for experts. Needs maths and scripting.', '/ctf-categories/cryptography'],
+              ['Forensics', 'Investigate evidence: network captures, memory dumps, disk images, logs and damaged files. The job of an incident responder in miniature.', '/ctf-categories/forensics'],
+              ['OSINT', 'Open-source intelligence. Use public information such as photos, usernames, maps and old web pages to track down a person, place or secret. Very beginner-friendly.', '/ctf-categories/osint'],
+              ['Reverse engineering', 'Work out what a compiled program does without its source code, then find the input or key it checks for.', '/ctf-categories/reverse-engineering'],
+              ['Pwn (binary exploitation)', 'Exploit memory bugs such as buffer overflows in a running program to take control of it. The hardest category for most players.', '/ctf-categories/pwn'],
               ['Steganography', 'Find data hidden inside images, audio or other files.'],
               ['Mobile', 'Take apart an Android app to find hidden secrets, weak storage or insecure communication.'],
               ['Boot2Root', 'A complete machine. Get a foothold from outside, then escalate to root.'],
               ['Misc', 'Anything else: programming puzzles, trivia, hardware, games, and the "sanity check" that gives every team a first flag.'],
-            ] as const).map(([name, text]) => (
-              <div key={name}><h3 className="font-display text-2xl text-white">{name}</h3><p className="mt-2">{text}</p></div>
+            ] as [string, string, string?][]).map(([name, text, href]) => (
+              <div key={name}>
+                <h3 className="font-display text-2xl text-white">{name}</h3>
+                <p className="mt-2">{text}</p>
+                {href && <p className="mt-2"><A to={href}>Read the full {({ Web: 'web exploitation', OSINT: 'OSINT', 'Pwn (binary exploitation)': 'PWN' } as Record<string, string>)[name] ?? name.toLowerCase()} guide</A></p>}
+              </div>
             ))}
+          </div>
+        ),
+      },
+      {
+        id: 'space', title: 'Space CTF categories',
+        body: (
+          <div className="space-y-6">
+            <p>Space security CTFs, such as <A to="/events/beyond-the-earth">Null Origin: Beyond the Earth</A>, add categories about satellites and the systems around them:</p>
+            {([
+              ['SATCOM, RF and SDR', 'Radio signals and satellite links. Find a signal in a recording, demodulate it and decode the packets inside.', '/ctf-categories/satcom-rf-sdr', 'SATCOM, RF and SDR'],
+              ['Orbital mechanics', 'How satellites move. Work out where a satellite is, when it passes over a ground station or how to move it on a fuel budget.', '/ctf-categories/orbital-mechanics', 'orbital mechanics'],
+              ['GNSS', 'Satellite navigation data, the data behind GPS. Read position logs, tracks, timestamps and satellite files to find the flag.', '/ctf-categories/gnss', 'GNSS'],
+            ] as const).map(([name, text, href, label]) => (
+              <div key={name}>
+                <h3 className="font-display text-2xl text-white">{name}</h3>
+                <p className="mt-2">{text}</p>
+                <p className="mt-2"><A to={href}>Read the full {label} guide</A></p>
+              </div>
+            ))}
+            <p>New to space CTFs? Start with our <A to="/space-security-ctf">space security CTF guide</A>.</p>
           </div>
         ),
       },
