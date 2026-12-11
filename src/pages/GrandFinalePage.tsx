@@ -12,6 +12,9 @@ import { FINALE_PATH, FINALE_PER_REGION } from '../data/regions';
 
 const SITE = 'https://cyberhx.com';
 
+/** "More ways to the Grand Finale" (locked route cards): hidden for now by the owner (2026-12-11). Set to true to bring it back. */
+const SHOW_ROUTES = false;
+
 /** More ways into the Grand Finale. Each stays locked until its reveal date (IST), then the owner fills in the details. */
 const ROUTES: { title: string; teaser: string; reveal: string }[] = [
   { title: 'Student teams', teaser: 'A route for teams of college students.', reveal: '2027-01-05' },
@@ -23,7 +26,7 @@ const ROUTES: { title: string; teaser: string; reveal: string }[] = [
 ];
 
 const FAQ: { q: string; a: string }[] = [
-  { q: 'How do teams reach the Beyond the Earth Grand Finale?', a: `Every team plays the global qualifier on Saturday 27 February 2027, 04:30 to 16:30 UTC. The top ${FINALE_PER_REGION} teams of each of the six regions earn a place in the Grand Finale. More ways in are revealed on this page between 5 January and 9 February 2027.` },
+  { q: 'How do teams reach the Beyond the Earth Grand Finale?', a: `Every team plays the global qualifier on Saturday 27 February 2027, 04:30 to 16:30 UTC. The top ${FINALE_PER_REGION} teams of each of the six regions earn a place in the Grand Finale.` },
   { q: 'Which region is my team in?', a: 'Your region comes from the country on your team\'s registration. Use "Which region are you in?" on this page to check.' },
   { q: 'When is the Grand Finale?', a: 'The date will be announced on this page and on the CyberHx Discord.' },
   { q: 'What time does the qualifier start where I live?', a: 'The qualifier runs from 04:30 to 16:30 UTC, which is 10:00 AM to 10:00 PM in India. Open your region to see the local time in its main cities.' },
@@ -74,7 +77,7 @@ export default function GrandFinalePage() {
 
         <RegionsSection asH1 deepLink note={<>Grand Finale date: announced soon on Discord</>} />
 
-        <section aria-labelledby="gf-more" className="gf-sec">
+        {SHOW_ROUTES && <section aria-labelledby="gf-more" className="gf-sec">
           <p className="gf-eyebrow">More ways to the Grand Finale</p>
           <h2 id="gf-more" className="gf-h2">Six more routes. Unlocking soon.</h2>
           <p className="gf-sub">Each route opens on its reveal date. Join the Discord to hear first.</p>
@@ -96,7 +99,7 @@ export default function GrandFinalePage() {
               );
             })}
           </ul>
-        </section>
+        </section>}
 
         <section className="gf-sec">
           <DiscordBand />
