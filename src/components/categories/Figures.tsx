@@ -1,7 +1,11 @@
 import type { ReactElement } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import type { CategoryFigure } from '../../content/categories/types';
-import { CTF_FIGURES } from './CtfFigures';
+import { CTF_FIGURES as CTF_ONLY } from './CtfFigures';
+import { BOUNTY_FIGURES } from './BountyFigures';
+
+/** Drawings that carry their own styles (the /what-is-a-ctf and /bug-bounty-roadmap pages). */
+const CTF_FIGURES = { ...CTF_ONLY, ...BOUNTY_FIGURES };
 
 /* Drawings for the CTF category pages (src/pages/CategoryPage.tsx). Plain SVG and CSS, scoped class names,
    no colours from the automatic light/dark theme. Motion stops for people who ask for reduced motion. */

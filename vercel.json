@@ -93,6 +93,26 @@
       "permanent": true
     },
     {
+      "source": "/bug-bounty",
+      "destination": "/bug-bounty-roadmap",
+      "permanent": true
+    },
+    {
+      "source": "/bug-bounty-for-beginners",
+      "destination": "/bug-bounty-roadmap",
+      "permanent": true
+    },
+    {
+      "source": "/how-to-start-bug-bounty",
+      "destination": "/bug-bounty-roadmap",
+      "permanent": true
+    },
+    {
+      "source": "/bug-bounty-guide",
+      "destination": "/bug-bounty-roadmap",
+      "permanent": true
+    },
+    {
       "source": "/what-is-ctf",
       "destination": "/what-is-a-ctf",
       "permanent": true

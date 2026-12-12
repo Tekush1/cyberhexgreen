@@ -31,6 +31,7 @@ const STATIC: { path: string; priority: number; changefreq: string }[] = [
   { path: '/penetration-testing-cost', priority: 0.8, changefreq: 'monthly' },
   { path: '/guides', priority: 0.8, changefreq: 'monthly' },
   { path: '/what-is-a-ctf', priority: 0.8, changefreq: 'monthly' },
+  { path: '/bug-bounty-roadmap', priority: 0.8, changefreq: 'monthly' },
   { path: '/ctf-checklist', priority: 0.8, changefreq: 'monthly' },
   { path: '/ctf-formats', priority: 0.8, changefreq: 'monthly' },
   { path: '/ctf-challenge-categories', priority: 0.8, changefreq: 'monthly' },

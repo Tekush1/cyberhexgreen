@@ -53,6 +53,7 @@ const EventSlugRoute = lazy(retryImport(() => import('./pages/EventRegistrationP
 const GrandFinalePage = lazy(retryImport(() => import('./pages/GrandFinalePage')));
 const CategoryPage = lazy(retryImport(() => import('./pages/CategoryPage')));
 const WhatIsCtfPage = lazy(retryImport(() => import('./pages/WhatIsCtfPage')));
+const BugBountyRoadmapPage = lazy(retryImport(() => import('./pages/BugBountyRoadmapPage')));
 const NotFoundPage = lazy(retryImport(() => import('./pages/NotFoundPage')));
 const CollaborationsPage = lazy(retryImport(() => import('./pages/CollaborationsPage')));
 const BookInterviewPage = lazy(retryImport(() => import('./pages/BookInterviewPage')));
@@ -169,6 +170,7 @@ export function AppShell() {
               <Route path="/ctf-categories/:slug" element={<CategoryPage />} />
               <Route path="/guides" element={<GuidesHubPage />} />
               <Route path="/what-is-a-ctf" element={<WhatIsCtfPage />} />
+              <Route path="/bug-bounty-roadmap" element={<BugBountyRoadmapPage />} />
               <Route path="/ctf-checklist" element={<GuideByPath path="/ctf-checklist" />} />
               <Route path="/ctf-formats" element={<GuideByPath path="/ctf-formats" />} />
               <Route path="/ctf-challenge-categories" element={<GuideByPath path="/ctf-challenge-categories" />} />

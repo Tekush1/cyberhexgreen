@@ -237,7 +237,7 @@ const page: CategoryPageData = {
           type: 'p',
           text: 'A **hackathon** is a different kind of event: teams build something new, such as an app, in a set time. A CTF is about security: you break practice systems to find flags. Some hackathons and tech fests add a CTF round, which is why the two get mixed up.',
         },
-        { type: 'p', text: 'Bug bounties and penetration tests use the same hacking skills as a CTF, but the target and the rules are different.' },
+        { type: 'p', text: 'Bug bounties and penetration tests use the same hacking skills as a CTF, but the target and the rules are different. Want to move from CTFs to real programs? Follow our [bug bounty roadmap](/bug-bounty-roadmap).' },
         {
           type: 'table',
           head: ['Compare', 'CTF', 'Bug bounty', 'Penetration test'],

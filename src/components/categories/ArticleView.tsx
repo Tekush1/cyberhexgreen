@@ -36,6 +36,12 @@ export type ArticleViewProps = {
   event: { eyebrow: ReactNode; title: string; toc: string };
   /** the category cards at the end */
   more: { title: string; cats: CtfCategory[] };
+  /** optional: other buttons under the hero text (default: register for Beyond the Earth + Discord) */
+  cta?: ReactNode;
+  /** optional: a box of the page's own in place of the Beyond the Earth box (`id` is its anchor) */
+  promo?: { id: string; node: ReactNode };
+  /** optional: a section of the page's own in place of the category cards */
+  moreNode?: ReactNode;
 };
 
 /** [label](href) and **bold**, nothing else. */
@@ -125,9 +131,9 @@ function jsonLd(p: CategoryPageData, path: string, crumbs: Crumb[], about: strin
 const updatedLabel = (d: string) =>
   new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-export function ArticleView({ p, path, crumbs, eyebrow, art, about, event, more }: ArticleViewProps) {
+export function ArticleView({ p, path, crumbs, eyebrow, art, about, event, more, cta, promo, moreNode }: ArticleViewProps) {
   const { Icon } = eyebrow;
-  const toc = [...p.sections.map((s) => [s.id, s.title]), ['beyond-the-earth', event.toc], ['faq', 'Questions people ask']];
+  const toc = [...p.sections.map((s) => [s.id, s.title]), [promo?.id ?? 'beyond-the-earth', event.toc], ['faq', 'Questions people ask']];
 
   return (
     <article className="cg">
@@ -145,10 +151,12 @@ export function ArticleView({ p, path, crumbs, eyebrow, art, about, event, more 
             <p className="cg-eyebrow"><span className="cg-mini"><Icon size={15} aria-hidden /></span>{eyebrow.text}</p>
             <h1 className="cg-h1">{p.h1}</h1>
             <p className="cg-lead"><Inline text={p.lead} /></p>
-            <div className="cg-btns">
-              <Link to={REGISTER} className="cg-btn">Register for Beyond the Earth <ArrowRight size={17} aria-hidden /></Link>
-              <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="cg-btn cg-btn-ghost"><MessagesSquare size={17} aria-hidden />Join the Discord</a>
-            </div>
+            {cta ?? (
+              <div className="cg-btns">
+                <Link to={REGISTER} className="cg-btn">Register for Beyond the Earth <ArrowRight size={17} aria-hidden /></Link>
+                <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="cg-btn cg-btn-ghost"><MessagesSquare size={17} aria-hidden />Join the Discord</a>
+              </div>
+            )}
             <p className="cg-meta">Updated {updatedLabel(p.updated)} · By CyberHx</p>
           </div>
           <div className="cg-art">{art}</div>
@@ -172,7 +180,7 @@ export function ArticleView({ p, path, crumbs, eyebrow, art, about, event, more 
               </section>
             ))}
 
-            <section id="beyond-the-earth" aria-labelledby="cg-ev-h" className="cg-event">
+            {promo ? promo.node : <section id="beyond-the-earth" aria-labelledby="cg-ev-h" className="cg-event">
               <div className="cg-event-media">
                 <img src="/events/bte-astronaut.jpg" alt="" loading="lazy" width={1672} height={941} />
                 <p aria-hidden><span>Null Origin</span>Beyond the Earth 2027</p>
@@ -193,7 +201,7 @@ export function ArticleView({ p, path, crumbs, eyebrow, art, about, event, more 
                 </div>
                 <Link to={FINALE_PATH} className="cg-textlink">Road to the Grand Finale <ArrowRight size={15} aria-hidden /></Link>
               </div>
-            </section>
+            </section>}
 
             <section id="faq" className="cg-sec">
               <h2 className="cg-h2">Questions people ask</h2>
@@ -209,7 +217,7 @@ export function ArticleView({ p, path, crumbs, eyebrow, art, about, event, more 
           </div>
         </div>
 
-        <section aria-labelledby="cg-more-h" className="cg-more">
+        {moreNode ?? <section aria-labelledby="cg-more-h" className="cg-more">
           <div className="cg-row">
             <h2 id="cg-more-h" className="cg-h2">{more.title}</h2>
             <Link to={HUB} className="cg-textlink">All CTF categories explained <ArrowRight size={15} aria-hidden /></Link>
@@ -226,7 +234,7 @@ export function ArticleView({ p, path, crumbs, eyebrow, art, about, event, more 
               return <li key={c.slug}>{c.page ? <Link to={categoryPath(c.slug)} className="cg-cat">{inner}<ArrowUpRight className="cg-cat-go" size={17} aria-hidden /></Link> : <div className="cg-cat cg-cat-off">{inner}</div>}</li>;
             })}
           </ul>
-        </section>
+        </section>}
 
         <section aria-labelledby="cg-src-h" className="cg-src">
           <h2 id="cg-src-h">Sources</h2>
