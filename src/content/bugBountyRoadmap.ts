@@ -11,7 +11,7 @@ const page: CategoryPageData = {
   slug: 'bug-bounty-roadmap',
   metaTitle: 'Bug Bounty Roadmap 2027: How to Start for Beginners',
   description:
-    'A step-by-step bug bounty roadmap for beginners: skills to learn, free labs, rules and law in India, platforms, your first report and what hunters earn.',
+    'A step-by-step bug bounty roadmap for beginners anywhere: skills, free labs, the law in the US, UK, EU and India, platforms, your first report and earnings.',
   keywords: [
     'bug bounty roadmap',
     'bug bounty roadmap 2027',
@@ -25,11 +25,14 @@ const page: CategoryPageData = {
     'bug bounty programs in india',
     'bug bounty platforms in india',
     'bug bounty salary in india',
+    'is bug bounty legal',
     'is bug bounty legal in india',
+    'bug bounty program',
+    'how to get into bug bounty',
   ],
   h1: 'Bug bounty roadmap for beginners (2027)',
   lead:
-    'A **bug bounty** is a reward a company pays you for finding and reporting a security bug in its systems, inside rules it publishes. This roadmap takes you from zero to your first valid report in seven steps: the skills to learn, where to practise for free, the rules and the law (including India), how to choose a platform, how to hunt and how to write a report that gets accepted.',
+    'A **bug bounty** is a reward a company pays you for finding and reporting a security bug in its systems, inside rules it publishes. This roadmap takes you from zero to your first valid report in seven steps: the skills to learn, where to practise for free, the rules and the law (including India), how to choose a platform, how to hunt and how to write a report that gets accepted. It is written for hunters everywhere, with the law explained for the USA, the UK, the European Union and India.',
   updated: '2026-12-12',
   facts: [
     ['Main skill', 'Web application security'],
@@ -86,7 +89,7 @@ const page: CategoryPageData = {
             '**Learn how the web works**: HTTP, cookies, sessions, APIs and a little code.',
             '**Learn the common web vulnerabilities**: start with the OWASP Top 10:2025.',
             '**Practise legally**: free labs, practice apps and CTFs until you can find each bug type on purpose.',
-            '**Learn the rules and the law**: scope, safe harbour, disclosure, and what the IT Act says in India.',
+            '**Learn the rules and the law**: scope, safe harbour, disclosure, and what the law says where you live (USA, UK, EU, India).',
             '**Choose a platform and a first program**: a vulnerability disclosure program or a wide-scope bounty.',
             '**Hunt with a method**: one application, one bug class at a time, with notes.',
             '**Write a clear report**: steps to reproduce, proof and real impact. Then repeat.',
@@ -194,15 +197,25 @@ const page: CategoryPageData = {
         },
         {
           type: 'p',
-          text: '**The law in India.** Under Section 43 of the Information Technology Act, 2000, accessing a computer system without the permission of its owner is penalised. If it is done dishonestly or fraudulently, Section 66 makes it a crime punishable with up to three years in prison, a fine of up to ₹5 lakh, or both. A program\'s policy is your permission; outside it, you have none. This is general information, not legal advice.',
+          text: '**The law.** In the USA, the UK, the EU and India, getting into a computer system without the owner\'s permission is against the law. A program\'s policy is that permission; outside it, you have none. The table shows the main law in four regions, and where to report a bug when there is no program:',
+        },
+        {
+          type: 'table',
+          head: ['Where', 'Main law', 'Good to know', 'Report a bug with no program to'],
+          rows: [
+            ['**USA**', 'Computer Fraud and Abuse Act (CFAA)', 'Since May 2022, US Justice Department policy says good-faith security research should not be charged under the CFAA. It is not a free pass, and state laws still apply.', '[CISA](https://www.cisa.gov/resources-tools/programs/coordinated-vulnerability-disclosure-program), the national coordinated vulnerability disclosure program'],
+            ['**United Kingdom**', 'Computer Misuse Act 1990', 'Unauthorised access to computer material is an offence under section 1.', '[NCSC](https://www.ncsc.gov.uk/information/vulnerability-reporting) Vulnerability Reporting Service, for UK government services'],
+            ['**European Union**', 'National laws based on Directive 2013/40/EU', 'The directive makes illegal access to information systems a crime in EU countries. Under NIS2, each country names a national CSIRT to coordinate disclosure, and you can report anonymously if you ask.', 'Your country\'s national CSIRT. [ENISA](https://www.enisa.europa.eu/topics/vulnerability-disclosure) runs the EU Vulnerability Database.'],
+            ['**India**', 'Information Technology Act, 2000 (sections 43 and 66)', 'Access without permission is penalised; done dishonestly or fraudulently, it can mean up to three years in prison, a fine of up to ₹5 lakh, or both.', '[CERT-In](https://www.cert-in.org.in/RVDCP.jsp), or [NCIIPC](https://nciipc.gov.in/trending/RVDP.html) for critical infrastructure'],
+          ],
         },
         {
           type: 'p',
-          text: 'India also has official ways to report bugs. **CERT-In**, the national computer emergency response team, accepts vulnerability reports about any product under its Responsible Vulnerability Disclosure and Coordination Policy, and says it acknowledges them within 72 working hours. Its policy also says that reporting to CERT-In does not exempt you from the IT Act. **NCIIPC** runs a Responsible Vulnerability Disclosure Program for India\'s critical information infrastructure.',
+          text: 'National teams coordinate reports; they do not give you permission to test. CERT-In, for example, says that reporting to it does not exempt you from the law. Laws differ by country and change over time, and the law of the place where the system is can apply too. This is general information, not legal advice.',
         },
         {
           type: 'note',
-          text: 'Found something on a site that has no program? Stop testing, do not access any data, and report it through the site\'s security contact or to CERT-In.',
+          text: 'Found something on a site that has no program? Stop testing, do not access any data, and report it through the site\'s security contact (often listed in its security.txt file) or to your national team from the table above.',
         },
       ],
     },
@@ -212,7 +225,7 @@ const page: CategoryPageData = {
       blocks: [
         {
           type: 'p',
-          text: 'Most programs are run on bug bounty platforms. A platform hosts the programs, receives your reports, helps the company check them and pays you. Hunters in India use the same global platforms as everyone else. You can join several:',
+          text: 'Most programs are run on bug bounty platforms. A platform hosts the programs, receives your reports, helps the company check them and pays you. The big platforms are global: hunters in the USA, Europe, India and everywhere else use the same ones, and you can join several:',
         },
         {
           type: 'table',
@@ -284,7 +297,7 @@ const page: CategoryPageData = {
         },
         {
           type: 'p',
-          text: 'CERT-In\'s reporting form asks for the same core pieces: the affected product and version, a description with steps to reproduce, supporting evidence and the impact. A report written this way works almost anywhere.',
+          text: 'National teams ask for the same core pieces. CERT-In\'s form, for example, asks for the affected product and version, a description with steps to reproduce, supporting evidence and the impact. A report written this way works almost anywhere.',
         },
         {
           type: 'p',
@@ -316,7 +329,7 @@ const page: CategoryPageData = {
     },
     {
       id: 'earnings',
-      title: 'How much do bug bounty hunters earn? (India and worldwide)',
+      title: 'How much do bug bounty hunters earn?',
       blocks: [
         {
           type: 'p',
@@ -328,7 +341,7 @@ const page: CategoryPageData = {
         },
         {
           type: 'p',
-          text: 'Hunters in India are paid by the platforms in the same way as hunters elsewhere. Bounty income is income: ask a chartered accountant how to declare it. The skills you build also lead to steady jobs, such as penetration tester or application security engineer, where a [certification](/certifications) can help you show what you know.',
+          text: 'Platforms pay out through the payment methods they support for your country. Bounty income is usually taxable: ask a tax adviser where you live (in India, a chartered accountant) how to declare it. The skills you build also lead to steady jobs, such as penetration tester or application security engineer, where a [certification](/certifications) can help you show what you know.',
         },
       ],
     },
@@ -382,6 +395,14 @@ const page: CategoryPageData = {
       a: 'Learn how the web works, then the OWASP Top 10, and practise on free labs such as PortSwigger Web Security Academy, Hacker101 and OWASP Juice Shop. When you can find common bugs on purpose, read a program policy carefully and start with a VDP or a wide-scope program.',
     },
     {
+      q: 'Is bug bounty legal?',
+      a: 'Yes, when you stay inside a program\'s published scope and rules, because the program gives you permission. Without permission, getting into someone else\'s system is against the law in most countries, for example under the CFAA in the USA and the Computer Misuse Act in the UK. This is general information, not legal advice.',
+    },
+    {
+      q: 'Is bug bounty legal in the USA and Europe?',
+      a: 'Yes, inside a program\'s rules. In the USA, Justice Department policy since May 2022 says good-faith security research should not be charged under the CFAA, though state laws still apply. In the EU, NIS2 makes each country name a national team to coordinate vulnerability reports, which you can send anonymously if you ask.',
+    },
+    {
       q: 'Is bug bounty legal in India?',
       a: 'Yes, when you stay inside a program\'s published scope and rules, because the program gives you permission. Testing a system without the owner\'s permission can be an offence under Sections 43 and 66 of the IT Act, 2000. This is general information, not legal advice.',
     },
@@ -395,11 +416,11 @@ const page: CategoryPageData = {
     },
     {
       q: 'Are there bug bounty platforms in India?',
-      a: 'Hunters in India use the same global platforms as everyone else. For bugs in Indian products or government systems, CERT-In accepts vulnerability reports, and NCIIPC runs a disclosure program for critical information infrastructure.',
+      a: 'Hunters in India use the same global platforms as everyone else, such as HackerOne, Bugcrowd, Intigriti and YesWeHack. For bugs in Indian products or government systems, CERT-In accepts vulnerability reports, and NCIIPC runs a disclosure program for critical information infrastructure.',
     },
     {
-      q: 'What is the bug bounty salary in India?',
-      a: 'There is no fixed salary: you are paid per valid bug, so income varies and most beginners earn little at first. For scale, HackerOne reports an average bounty of USD 1,090 across its programs from July 2024 to June 2025.',
+      q: 'What is the bug bounty salary in India, the USA or Europe?',
+      a: 'There is no fixed salary anywhere: you are paid per valid bug, so income varies and most beginners earn little at first. For scale, HackerOne reports an average bounty of USD 1,090 across its programs from July 2024 to June 2025.',
     },
     {
       q: 'Do I need coding for bug bounty?',
@@ -434,6 +455,14 @@ const page: CategoryPageData = {
     { title: 'HackerOne docs: Hacker101 CTF and private invitations', url: 'https://docs.hackerone.com/hackers/hacker101.html' },
     { title: 'OWASP Juice Shop', url: 'https://owasp.org/www-project-juice-shop/' },
     { title: 'OWASP Developer Guide: Juice Shop covers the whole OWASP Top Ten', url: 'https://devguide.owasp.org/07-training-education/01-vulnerable-apps/01-juice-shop' },
+    { title: 'Lawfare: US Justice Department revises its CFAA charging policy (May 2022)', url: 'https://www.lawfaremedia.org/article/department-justice-revises-policy-charging-cases-under-computer-fraud-and-abuse-act' },
+    { title: 'Greenberg Traurig: the DOJ policy does not affect state law', url: 'https://www.gtlaw.com/he/insights/2022/5/doj-limits-application-of-computer-fraud-and-abuse-act' },
+    { title: 'CISA: Coordinated Vulnerability Disclosure Program', url: 'https://www.cisa.gov/resources-tools/programs/coordinated-vulnerability-disclosure-program' },
+    { title: 'UK Computer Misuse Act 1990, section 1 (legislation.gov.uk)', url: 'https://www.legislation.gov.uk/ukpga/1990/18/section/1' },
+    { title: 'UK NCSC: Vulnerability reporting', url: 'https://ncsc.gov.uk/information/vulnerability-reporting' },
+    { title: 'EUR-Lex: Directive 2013/40/EU on attacks against information systems', url: 'https://eur-lex.europa.eu/eli/dir/2013/40' },
+    { title: 'NIS2 Article 12: coordinated vulnerability disclosure', url: 'https://advisera.com/nis2/coordinated-vulnerability-disclosure-and-a-european-vulnerability-database/' },
+    { title: 'ENISA: Vulnerability disclosure and the EU Vulnerability Database', url: 'https://www.enisa.europa.eu/topics/vulnerability-disclosure' },
     { title: 'CERT-In: Responsible Vulnerability Disclosure and Coordination Policy', url: 'https://www.cert-in.org.in/RVDCP.jsp' },
     { title: 'NCIIPC: Responsible Vulnerability Disclosure Program', url: 'https://nciipc.gov.in/trending/RVDP.html' },
     { title: 'Information Technology Act, 2000: Section 43 (Income Tax Department)', url: 'https://incometaxindia.gov.in/Acts/Information%20Technology%20Act,%202000/102120000000005390.htm' },
