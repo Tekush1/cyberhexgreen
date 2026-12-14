@@ -56,7 +56,7 @@ export const HiringBanner = () => {
             <img src="/mascots/laugh-point.webp" alt="" className="h-14 w-14 shrink-0 object-contain" loading="lazy" />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-white">We're hiring</p>
-              <p className="mt-0.5 text-[13px] leading-5 text-muted">Sales and relationship roles. Help colleges and companies run their CTFs.</p>
+              <p className="mt-0.5 text-[13px] leading-5 text-muted">Content creator and sales roles are open now.</p>
               <Link
                 to="/contact?apply"
                 onClick={() => setVisible(false)}

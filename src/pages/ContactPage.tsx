@@ -22,12 +22,10 @@ const TOPICS = [
 ] as const;
 type Topic = (typeof TOPICS)[number]['id'];
 
+// Open roles (14 Dec 2026): content creator and sales only.
 const ROLES = [
-  { id: 'sales-relationship', label: 'Sales and relationship' },
-  { id: 'content-design', label: 'Content and design' },
-  { id: 'security-research', label: 'Security research' },
-  { id: 'development', label: 'Development' },
-  { id: 'other', label: 'Other' },
+  { id: 'content-creator', label: 'Content creator' },
+  { id: 'sales-relationship', label: 'Sales' },
 ];
 
 const DIRECT = [
@@ -41,7 +39,7 @@ const emptyApp = {
   full_name: '',
   email: '',
   phone: '',
-  position: 'sales-relationship',
+  position: 'content-creator',
   college: '',
   year: '',
   portfolio: '',
@@ -191,7 +189,7 @@ export const ContactPage = () => {
     <div className="min-h-screen bg-ink text-white">
       <Seo
         title="Contact CyberHx — Questions, Partnerships & Careers"
-        description="Talk to the CyberHx team about hosting a CTF, partnerships, training, or join us in sales and relationship roles. We reply by email."
+        description="Talk to the CyberHx team about hosting a CTF, partnerships, training, or join us as a content creator or in sales. We reply by email."
         path="/contact"
       />
 
@@ -301,7 +299,7 @@ export const ContactPage = () => {
               ) : (
                 <motion.form key="apply" {...fade} onSubmit={sendApplication} noValidate className="mt-7 space-y-6">
                   <p className="rounded-xl border border-glow/25 bg-glow/[0.06] px-4 py-3 text-sm leading-6 text-white/80">
-                    We're hiring for <strong className="text-white">sales and relationship</strong> roles right now. You can apply for other roles too.
+                    We're hiring for two roles right now: <strong className="text-white">content creator</strong> and <strong className="text-white">sales</strong>.
                   </p>
 
                   <Field id="a-role" label="Role">
