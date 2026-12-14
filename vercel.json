@@ -93,6 +93,21 @@
       "permanent": true
     },
     {
+      "source": "/upcoming-ctfs",
+      "destination": "/ctf-calendar",
+      "permanent": true
+    },
+    {
+      "source": "/ctf-events",
+      "destination": "/ctf-calendar",
+      "permanent": true
+    },
+    {
+      "source": "/ctf-schedule",
+      "destination": "/ctf-calendar",
+      "permanent": true
+    },
+    {
       "source": "/sponsorship",
       "destination": "/partnership",
       "permanent": true

@@ -85,6 +85,7 @@ export const EventsPage = () => {
           <div className="flex flex-wrap gap-3 lg:justify-end">
             <Link to="/host-your-ctf" className="btn btn-lime">Host a CTF <ArrowRight size={17} /></Link>
             <Link to="/pricing" className="btn btn-ghost">Pricing</Link>
+            <Link to="/ctf-calendar" className="btn btn-ghost">CTF calendar</Link>
           </div>
         </header>
 
