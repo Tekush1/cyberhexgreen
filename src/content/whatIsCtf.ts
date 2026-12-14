@@ -13,9 +13,9 @@ const page: CategoryPageData = {
   slug: 'what-is-a-ctf',
   // Matched to what people search (Google suggestions, Dec 2026): "what is ctf in cyber security", "ctf full form",
   // "ctf meaning", "capture the flag cyber security", "ctf competition", "ctf challenge", "ctf examples".
-  metaTitle: 'What Is CTF in Cyber Security? Capture the Flag Explained',
+  metaTitle: 'CTF Full Form & Meaning in Cyber Security (Capture the Flag)',
   description:
-    'CTF full form is Capture the Flag: a cyber security competition where you solve challenges to find hidden flags. Meaning, types, examples and how to start.',
+    'CTF full form: Capture the Flag. What CTF means in cyber security, how a CTF competition works, its types and categories, real examples and how to play your first one.',
   keywords: [
     'what is ctf in cyber security',
     'what is ctf',

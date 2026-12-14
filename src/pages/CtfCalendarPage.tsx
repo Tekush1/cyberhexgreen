@@ -163,7 +163,7 @@ export default function CtfCalendarPage() {
           {UPCOMING_CTFS.length
             ? <ul className="cc-list">{UPCOMING_CTFS.map((c) => <CtfCard key={c.key} c={c} now={now} />)}</ul>
             : <p className="cc-p">No upcoming CTFs are listed right now. Follow <a href="https://www.instagram.com/cyberhx__" target="_blank" rel="noopener noreferrer" className="cc-a">@cyberhx__</a> to hear about the next one.</p>}
-          <div className="cc-note"><Info size={19} aria-hidden /><p>This calendar lists only CTFs that CyberHx runs or sponsors. For every other upcoming CTF, see <a href={CTFTIME} target="_blank" rel="noopener noreferrer" className="cc-a">CTFtime's upcoming events</a>.</p></div>
+          <div className="cc-note"><Info size={19} aria-hidden /><p>This calendar lists only CTFs that CyberHx runs or sponsors. For every other upcoming CTF, see <a href={CTFTIME} target="_blank" rel="noopener noreferrer" className="cc-a">CTFtime's upcoming events</a>. This December, see also the <Link to="/holiday-hacking-challenges" className="cc-a">free holiday hacking challenges</Link>.</p></div>
         </section>
 
         <section className="cc-sec" aria-labelledby="cc-org-h">
