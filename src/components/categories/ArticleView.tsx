@@ -42,6 +42,8 @@ export type ArticleViewProps = {
   promo?: { id: string; node: ReactNode };
   /** optional: a section of the page's own in place of the category cards */
   moreNode?: ReactNode;
+  /** optional: heading of the links list at the end (default "Sources") */
+  sourcesTitle?: string;
 };
 
 /** [label](href) and **bold**, nothing else. */
@@ -131,7 +133,7 @@ function jsonLd(p: CategoryPageData, path: string, crumbs: Crumb[], about: strin
 const updatedLabel = (d: string) =>
   new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-export function ArticleView({ p, path, crumbs, eyebrow, art, about, event, more, cta, promo, moreNode }: ArticleViewProps) {
+export function ArticleView({ p, path, crumbs, eyebrow, art, about, event, more, cta, promo, moreNode, sourcesTitle }: ArticleViewProps) {
   const { Icon } = eyebrow;
   const toc = [...p.sections.map((s) => [s.id, s.title]), [promo?.id ?? 'beyond-the-earth', event.toc], ['faq', 'Questions people ask']];
 
@@ -237,7 +239,7 @@ export function ArticleView({ p, path, crumbs, eyebrow, art, about, event, more,
         </section>}
 
         <section aria-labelledby="cg-src-h" className="cg-src">
-          <h2 id="cg-src-h">Sources</h2>
+          <h2 id="cg-src-h">{sourcesTitle ?? 'Sources'}</h2>
           <ul>{p.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a></li>)}</ul>
         </section>
       </div>

@@ -570,6 +570,7 @@ const GUIDES: Guide[] = [
           <Bullets items={[
             <><B>Companies that sponsored similar CTFs.</B> Look at the sponsor sections of last year's events. They already know what a CTF is.</>,
             <><B>Training and certification providers.</B> Course and exam vouchers cost them little and are worth a lot to students.</>,
+            <><B>CyberHx.</B> We sponsor CTFs with fewer than 1,000 participants with Pentest Lab vouchers for the top three teams. <Link to="/partnership" className="underline underline-offset-4">See the terms</Link>.</>,
             <><B>Security tool makers.</B> Licences and subscriptions as prizes.</>,
             <><B>Cloud and hosting providers.</B> Credits for your servers or for winners.</>,
             <><B>Local companies that hire security people.</B> A CTF is a recruiting channel for them.</>,
@@ -637,6 +638,7 @@ const GUIDES: Guide[] = [
     faq: [
       { q: 'How do I get sponsors for a CTF?', a: 'Start six to eight weeks ahead, approach companies that sponsored similar events, ask for something specific such as vouchers or licences, say exactly what they get in return, and send a report after the event.' },
       { q: 'What do sponsors get from a CTF?', a: 'Visibility with security students and professionals through logos and mentions, a recruiting channel to skilled players, and sometimes a challenge built around their product.' },
+      { q: 'Does CyberHx sponsor CTFs?', a: 'Yes. CyberHx gives Pentest Lab vouchers worth USD 100, 80 and 50 to the top three teams of CTFs with fewer than 1,000 participants. The terms are at cyberhx.com/partnership.' },
       { q: 'Can a CTF run without sponsors?', a: 'Yes. Prizes are optional. Certificates, a public ranking and published write-ups cost nothing and still motivate players.' },
       { q: 'Who sponsors CTF events?', a: 'Security companies, training and certification providers, tool makers, cloud providers, companies that hire security staff, and the organising college or employer.' },
       { q: 'Should I ask sponsors for cash or products?', a: 'For a first event, products. Vouchers, licences, credits and merchandise are easier for a company to approve and work well as prizes.' },

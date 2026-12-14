@@ -93,6 +93,26 @@
       "permanent": true
     },
     {
+      "source": "/sponsorship",
+      "destination": "/partnership",
+      "permanent": true
+    },
+    {
+      "source": "/ctf-partnership",
+      "destination": "/partnership",
+      "permanent": true
+    },
+    {
+      "source": "/partner-with-us",
+      "destination": "/partnership",
+      "permanent": true
+    },
+    {
+      "source": "/sponsor-my-ctf",
+      "destination": "/partnership",
+      "permanent": true
+    },
+    {
       "source": "/bug-bounty",
       "destination": "/bug-bounty-roadmap",
       "permanent": true

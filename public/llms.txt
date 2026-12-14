@@ -64,6 +64,7 @@
 - [CTF competitions for students](https://cyberhx.com/blog/ctf-competitions-for-students): where to find CTFs, how to prepare as a team, and the free Beyond the Earth 2027 CTF.
 
 ## Other
+- [CTF sponsorship and partnership](https://cyberhx.com/partnership): CyberHx sponsors CTFs with fewer than 1,000 registered participants, anywhere in the world, at no fee. The top three teams get CyberHx Pentest Lab vouchers worth USD 100 (1st), USD 80 (2nd) and USD 50 (3rd), one per team. A winning team must have solved at least 75% of the CTF's web exploitation challenges. The organizer publishes one dedicated post and one dedicated story on LinkedIn, Instagram and X tagging CyberHx (@cyberhx__ on Instagram, @cyberhxofficial on X, linkedin.com/company/cyberhx). CyberHx promotes a CTF only when CyberHx organises it. Apply: partnership@cyberhx.com; other sponsorship: sponsorship@cyberhx.com.
 - [Partners and collaborations](https://cyberhx.com/collaborations)
 - [Responsible disclosure](https://cyberhx.com/responsible-disclosure)
 - [Pentest Lab](https://pentestlab.cyberhx.com)
