@@ -57,6 +57,7 @@ const BugBountyRoadmapPage = lazy(retryImport(() => import('./pages/BugBountyRoa
 const PartnershipPage = lazy(retryImport(() => import('./pages/PartnershipPage')));
 const CtfCalendarPage = lazy(retryImport(() => import('./pages/CtfCalendarPage')));
 const HolidayHackingPage = lazy(retryImport(() => import('./pages/HolidayHackingPage')));
+const CtfdAlternativesPage = lazy(retryImport(() => import('./pages/CtfdAlternativesPage')));
 const NotFoundPage = lazy(retryImport(() => import('./pages/NotFoundPage')));
 const CollaborationsPage = lazy(retryImport(() => import('./pages/CollaborationsPage')));
 const BookInterviewPage = lazy(retryImport(() => import('./pages/BookInterviewPage')));
@@ -177,6 +178,7 @@ export function AppShell() {
               <Route path="/partnership" element={<PartnershipPage />} />
               <Route path="/ctf-calendar" element={<CtfCalendarPage />} />
               <Route path="/holiday-hacking-challenges" element={<HolidayHackingPage />} />
+              <Route path="/ctfd-alternatives" element={<CtfdAlternativesPage />} />
               <Route path="/ctf-checklist" element={<GuideByPath path="/ctf-checklist" />} />
               <Route path="/ctf-formats" element={<GuideByPath path="/ctf-formats" />} />
               <Route path="/ctf-challenge-categories" element={<GuideByPath path="/ctf-challenge-categories" />} />

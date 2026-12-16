@@ -1,6 +1,7 @@
 /** The "Learn" guides for players and learners (src/content/learn), in the order the hub and footer show them.
  *  Small on purpose: the footer imports it, so it must not pull in the page text. */
 export const LEARN_GUIDES: { path: string; label: string; blurb: string }[] = [
+  { path: '/ctfd-alternatives', label: 'CTFd alternatives', blurb: 'Eight CTF platforms, hosted and open source, compared on price, dynamic flags, containers and scale.' },
   { path: '/holiday-hacking-challenges', label: 'Holiday hacking challenges 2026', blurb: 'Advent of Cyber and the SANS Holiday Hack Challenge: dates, prizes, how to join and which to play.' },
   { path: '/bug-bounty-roadmap', label: 'Bug bounty roadmap', blurb: 'How to start bug bounty: skills, free labs, the law in the US, UK, EU and India, platforms and your first report.' },
   { path: '/how-to-start-ctf', label: 'How to start CTF', blurb: 'A simple plan for your first Capture The Flag, step by step.' },
