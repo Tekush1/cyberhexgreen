@@ -108,6 +108,16 @@
       "permanent": true
     },
     {
+      "source": "/university-partners",
+      "destination": "/campus-partners",
+      "permanent": true
+    },
+    {
+      "source": "/college-partners",
+      "destination": "/campus-partners",
+      "permanent": true
+    },
+    {
       "source": "/sponsorship",
       "destination": "/partnership",
       "permanent": true

@@ -13,6 +13,7 @@ const columns = [
       { label: 'Host a CTF', to: '/host-your-ctf' },
       { label: 'Hosting prices', to: '/host-your-ctf#packages' },
       { label: 'CTF sponsorship', to: '/partnership' },
+      { label: 'Campus Partners', to: '/campus-partners' },
       { label: 'CTF calendar', to: '/ctf-calendar' },
       { label: 'How to organize a CTF', to: '/how-to-organize-a-ctf' },
       { label: 'Low-cost CTF', to: '/low-cost-ctf' },
