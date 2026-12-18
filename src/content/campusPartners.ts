@@ -9,6 +9,8 @@ import { PARTNERSHIP_EMAIL, SOCIAL } from './partnership';
    Keywords: "university partner ctf", "college partnership cybersecurity event", "campus partner ctf",
    "ctf for colleges", "student cybersecurity competition partner". */
 
+export const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSe8CRkyykiS3PAwtb1wbZKxbqPasUPAXPjuTZkiHFIjM3_AFw/viewform';
+
 export const EVENT = {
   name: 'Null Origin: Beyond the Earth 2027',
   date: '27 February 2027',
@@ -101,7 +103,7 @@ const page: CategoryPageData = {
           type: 'list',
           ordered: true,
           items: [
-            `Email [${PARTNERSHIP_EMAIL}](mailto:${PARTNERSHIP_EMAIL}?subject=Campus%20Partner%3A%20) with your college's name, city and country, the coordinator's name, role and official email, and your logo (PNG or SVG).`,
+            `Fill in the [Campus Partner application form](${FORM_URL}), or email [${PARTNERSHIP_EMAIL}](mailto:${PARTNERSHIP_EMAIL}?subject=Campus%20Partner%3A%20) with your college's name, city and country, the coordinator's name, role and official email, and your logo (PNG or SVG).`,
             'We reply to confirm the partnership in writing, with the voucher\'s value.',
             'Send the official notice to your students and publish one post, tagging CyberHx.',
             'We add your logo to the Beyond the Earth page.',
@@ -158,7 +160,7 @@ const page: CategoryPageData = {
     { q: 'What does the college need to do?', a: 'Send an official notice to students, name a faculty or club coordinator, and publish one post on its social accounts tagging CyberHx.' },
     { q: 'How is the top campus team decided?', a: 'It is the highest-placed team on the final scoreboard that registered under the college\'s name.' },
     { q: 'Do students have to play in teams from the same college?', a: 'No. Teams have 1 to 4 players from anywhere. A team counts for your campus leaderboard when it registers under your college\'s name.' },
-    { q: 'How do we apply?', a: `Email ${PARTNERSHIP_EMAIL} with the college's name, city and country, the coordinator's details and your logo. We confirm in writing.` },
+    { q: 'How do we apply?', a: `Fill in the Campus Partner application form linked on this page, or email ${PARTNERSHIP_EMAIL} with the college's name, city and country, the coordinator's details and your logo. We confirm in writing.` },
   ],
   sources: [
     { title: 'Null Origin: Beyond the Earth 2027', url: 'https://cyberhx.com/beyond-the-earth' },

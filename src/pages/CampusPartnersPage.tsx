@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
-import { ArrowRight, ArrowUpRight, GraduationCap, Handshake, Instagram, Linkedin, Mail, Rocket, Trophy, Users } from 'lucide-react';
-import page, { EVENT } from '../content/campusPartners';
+import { ArrowRight, ArrowUpRight, ClipboardList, GraduationCap, Handshake, Instagram, Linkedin, Mail, Rocket, Trophy, Users } from 'lucide-react';
+import page, { EVENT, FORM_URL } from '../content/campusPartners';
 import { PARTNERSHIP_EMAIL, SOCIAL } from '../content/partnership';
 import { ArticleView } from '../components/categories/ArticleView';
 import { CampusArt } from '../components/categories/CampusArt';
@@ -15,7 +15,8 @@ const APPLY = `mailto:${PARTNERSHIP_EMAIL}?subject=Campus%20Partner%3A%20`;
 type Card = { Icon: LucideIcon; tag: string; title: string; text: string; href: string };
 
 const CONTACTS: Card[] = [
-  { Icon: Mail, tag: 'Apply by email', title: PARTNERSHIP_EMAIL, text: 'College name, city and country, coordinator\'s name, role and official email, and your logo.', href: APPLY },
+  { Icon: ClipboardList, tag: 'Apply online', title: 'Campus Partner application form', text: '12 short questions. We reply by email to confirm in writing.', href: FORM_URL },
+  { Icon: Mail, tag: 'Or apply by email', title: PARTNERSHIP_EMAIL, text: 'College name, city and country, coordinator\'s name, role and official email, and your logo.', href: APPLY },
   { Icon: Rocket, tag: 'Share with students', title: 'Registration link', text: 'cyberhx.com/beyond-the-earth, free for every team.', href: EVENT.register },
   { Icon: Instagram, tag: 'Tag on Instagram', title: SOCIAL.instagram.handle, text: 'Tag us in your college or club post.', href: SOCIAL.instagram.url },
   { Icon: Linkedin, tag: 'Tag on LinkedIn', title: 'CyberHx', text: 'linkedin.com/company/cyberhx', href: SOCIAL.linkedin.url },
@@ -84,7 +85,7 @@ export default function CampusPartnersPage() {
       sourcesTitle="Links"
       cta={(
         <div className="cg-btns">
-          <a href={APPLY} className="cg-btn"><Mail size={17} aria-hidden />Apply by email</a>
+          <a href={FORM_URL} className="cg-btn" target="_blank" rel="noopener noreferrer"><ClipboardList size={17} aria-hidden />Apply now</a>
           <a href="#the-deal" className="cg-btn cg-btn-ghost"><Trophy size={17} aria-hidden />See the deal</a>
         </div>
       )}
