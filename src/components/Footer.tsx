@@ -32,6 +32,7 @@ const columns = [
       { label: 'Pricing', to: '/pricing' },
       { label: 'CAPT certification', to: '/capt' },
       { label: 'CPPT certification', to: '/cppt' },
+      { label: 'CyberHx Academy', to: 'https://academy.cyberhx.com' },
       { label: 'For universities', to: '/universities' },
       { label: 'Student ambassadors', to: '/ambassadors' },
       { label: 'Collaborations', to: '/collaborations' },
@@ -104,9 +105,15 @@ export const Footer = () => {
               <ul className="mt-4 space-y-3">
                 {col.links.map((l) => (
                   <li key={l.label}>
-                    <Link to={l.to} className="text-muted transition-colors hover:text-lime">
-                      {l.label}
-                    </Link>
+                    {/^https:\/\//.test(l.to) ? (
+                      <a href={l.to} className="text-muted transition-colors hover:text-lime">
+                        {l.label}
+                      </a>
+                    ) : (
+                      <Link to={l.to} className="text-muted transition-colors hover:text-lime">
+                        {l.label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>
