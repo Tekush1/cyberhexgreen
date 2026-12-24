@@ -363,6 +363,12 @@ function Composer({ prov, onStarted, preset }: { prov: ProvidersRes | null; onSt
     if (first && CAMPAIGN_TEMPLATES.find((t) => t.id === tpl)?.kind !== k) setTpl(first.id);
   };
 
+  const pickTpl = (t: CampaignTemplateId) => {
+    setTpl(t);
+    const look = CAMPAIGN_TEMPLATES.find((x) => x.id === t)?.look;
+    if (look) setVars((x) => ({ ...x, style: look }));
+  };
+
   const preview = useMemo(
     () => renderCampaign(tpl, { ...vars, ctaLabel: vars.ctaLabel || '' }, { name: 'Aman Verma', unsubscribeUrl: promo ? 'https://cyberhx.com/unsubscribe?t=preview' : undefined }),
     [tpl, vars, promo],
@@ -525,7 +531,7 @@ function Composer({ prov, onStarted, preset }: { prov: ProvidersRes | null; onSt
 
               <div>
                 <label htmlFor={id('tpl')} className="text-xs text-gray-300">Template</label>
-                <select id={id('tpl')} value={tpl} onChange={(e) => setTpl(e.target.value as CampaignTemplateId)} className={`${input} mt-1 ${focusRing}`}>
+                <select id={id('tpl')} value={tpl} onChange={(e) => pickTpl(e.target.value as CampaignTemplateId)} className={`${input} mt-1 ${focusRing}`}>
                   {CAMPAIGN_TEMPLATES.filter((t) => t.kind === kind).map((t) => <option key={t.id} value={t.id}>{t.label} · {t.hint}</option>)}
                 </select>
               </div>
@@ -540,9 +546,9 @@ function Composer({ prov, onStarted, preset }: { prov: ProvidersRes | null; onSt
                     <div key={f} className={meta.long || f === 'subject' || f === 'link' || f === 'image' ? 'sm:col-span-2' : ''}>
                       <label htmlFor={fid} className="text-xs text-gray-300">{meta.label}{req && <span className="text-[#a3e635]" aria-hidden="true"> *</span>}</label>
                       {meta.long ? (
-                        <textarea id={fid} value={vars[f] || ''} onChange={(e) => set(f, e.target.value)} rows={f === 'body' ? 7 : 2} placeholder={meta.placeholder} className={`${input} mt-1 ${focusRing}`} />
+                        <textarea id={fid} value={vars[f] || ''} onChange={(e) => set(f, e.target.value)} rows={f === 'body' ? 7 : 2} placeholder={info.defaults?.[f] ?? meta.placeholder} className={`${input} mt-1 ${focusRing}`} />
                       ) : (
-                        <input id={fid} value={vars[f] || ''} onChange={(e) => set(f, e.target.value)} placeholder={f === 'ctaLabel' ? info.defaultCta : meta.placeholder}
+                        <input id={fid} value={vars[f] || ''} onChange={(e) => set(f, e.target.value)} placeholder={info.defaults?.[f] ?? (f === 'ctaLabel' ? info.defaultCta : meta.placeholder)}
                           aria-invalid={bad || undefined} required={req}
                           className={`${input} mt-1 ${focusRing} ${bad ? '!border-red-500/70' : ''}`} inputMode={f === 'link' || f === 'image' ? 'url' : undefined} />
                       )}

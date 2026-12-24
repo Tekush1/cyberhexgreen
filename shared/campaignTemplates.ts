@@ -1,10 +1,11 @@
 // CyberHx campaign templates: event blasts, newsletters, notifications.
-// Used by api/campaign.ts (to send) and Admin -> Campaigns (to preview). No imports beyond the shared layout.
+// Used by api/campaign.ts (to send) and Admin -> Campaigns (to preview). No imports beyond the shared layouts.
 
 import { layout, textVersion, firstName, safeUrl, BRANDS, type Layout, type BrandId } from './emailTemplates.js';
+import { santaLayout, santaBody, SANTA_IDEAS, SANTA_LINK } from './santaMail.js';
 
 export type CampaignKind = 'event' | 'newsletter' | 'notification';
-export type CampaignTemplateId = 'event_announce' | 'event_reminder' | 'event_live' | 'event_thanks' | 'newsletter' | 'notice';
+export type CampaignTemplateId = 'event_announce' | 'event_reminder' | 'event_live' | 'event_thanks' | 'santa' | 'newsletter' | 'notice';
 
 export interface CampaignVars {
   eventName?: string;
@@ -58,6 +59,10 @@ export interface CampaignTemplateInfo {
   /** Fields that must be filled before sending. */
   required: (keyof CampaignVars)[];
   defaultCta: string;
+  /** The look this template is made for; picked together with it. */
+  look?: 'designed';
+  /** What is sent when a field is left empty (the composer shows it in grey). */
+  defaults?: Partial<Record<keyof CampaignVars, string>>;
 }
 
 export const CAMPAIGN_TEMPLATES: CampaignTemplateInfo[] = [
@@ -69,6 +74,9 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplateInfo[] = [
     fields: ['eventName', 'where', 'link', 'ctaLabel', 'subject', 'body', 'note'], required: ['eventName', 'link'], defaultCta: 'Join now' },
   { id: 'event_thanks', label: 'Thanks for joining', hint: 'After the event: results, recording', kind: 'notification',
     fields: ['eventName', 'link', 'ctaLabel', 'subject', 'body', 'note'], required: ['eventName'], defaultCta: 'See the results' },
+  { id: 'santa', label: 'Santa: send your wishes', hint: 'Christmas mail, ready to send', kind: 'event',
+    fields: ['subject', 'body', 'link', 'ctaLabel', 'note'], required: [], defaultCta: 'Write my wish', look: 'designed',
+    defaults: { subject: 'Send your wish to Santa', body: santaBody('CyberHx').join('\n\n'), link: SANTA_LINK } },
   { id: 'newsletter', label: 'Newsletter', hint: 'Updates, news, write your own', kind: 'newsletter',
     fields: ['subject', 'heading', 'image', 'body', 'link', 'ctaLabel', 'note'], required: ['subject', 'body'], defaultCta: 'Read more' },
   { id: 'notice', label: 'Notification', hint: 'Short notice, write your own', kind: 'notification',
@@ -99,7 +107,7 @@ export function renderCampaign(
   const who = firstName(name);
   const hi = who ? `Hi ${who},` : 'Hi there,';
   const ev = v.eventName || 'our event';
-  const link = safeUrl(v.link);
+  const link = safeUrl(v.link || info.defaults?.link);
   const cta = link ? { label: v.ctaLabel || info.defaultCta, url: link } : undefined;
   const paras = (v.body || '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
   const details: [string, string][] = [['Event', v.eventName || ''], ['When', v.when || ''], ['Where', v.where || '']];
@@ -155,6 +163,17 @@ export function renderCampaign(
         note: v.note,
       };
       break;
+    case 'santa':
+      subject = v.subject || (who ? `${who}, send your wish to Santa` : 'Send your wish to Santa');
+      o = {
+        preheader: 'Write one wish and get a card for your story.',
+        eyebrow: '',
+        heading: 'Send your wishes to Santa',
+        paragraphs: [hi, ...(paras.length ? paras : [...santaBody(B.name), ...(v.style === 'designed' ? [] : [SANTA_IDEAS])])],
+        cta,
+        note: v.note,
+      };
+      break;
     case 'newsletter':
       subject = v.subject || `News from ${B.name}`;
       o = {
@@ -184,6 +203,10 @@ export function renderCampaign(
   o.brand = brandOf(raw);
   const who2 = SENDERS[raw.sender === undefined ? DEFAULT_SENDER : String(raw.sender)];
   if (who2) o.signer = who2;
+  if (info.id === 'santa' && !o.plain) {
+    const ideas = !paras.length; // shown as pictures in the email, as a sentence in its text version
+    return { subject: subject.slice(0, 200), html: santaLayout(o, ideas), text: textVersion(ideas ? { ...o, paragraphs: [...o.paragraphs, SANTA_IDEAS] } : o) };
+  }
   return { subject: subject.slice(0, 200), html: layout(o), text: textVersion(o) };
 }
 
