@@ -122,6 +122,9 @@ const FORM_LABEL: Record<string, string> = {
   other: 'Other',
 };
 
+/** Santa wishes (cyberhx.com/santa) are saved as 'other', so their page names them. */
+const formLabel = (r: Row) => (r.page === '/santa' ? 'Santa wish' : FORM_LABEL[r.form] || pretty(r.form));
+
 const INBOX: Config = {
   table: 'form_submissions',
   kind: 'other',
@@ -133,10 +136,10 @@ const INBOX: Config = {
     { value: 'archived', label: 'Archived', cls: STATUS_CLS.bad },
   ],
   name: (r) => r.name,
-  tag: (r) => r.subject || FORM_LABEL[r.form] || pretty(r.form),
+  tag: (r) => r.subject || formLabel(r),
   tagIcon: <MessageSquare size={13} />,
   tagLabel: 'About',
-  subline: (r) => [FORM_LABEL[r.form] || pretty(r.form), r.page && `from ${r.page}`].filter(Boolean).join(' · '),
+  subline: (r) => [formLabel(r), r.page && `from ${r.page}`].filter(Boolean).join(' · '),
   fields: [
     { label: 'Email', key: 'email', link: true },
     { label: 'Phone', key: 'phone' },

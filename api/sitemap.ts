@@ -37,6 +37,7 @@ const STATIC: { path: string; priority: number; changefreq: string }[] = [
   { path: '/holiday-hacking-challenges', priority: 0.8, changefreq: 'weekly' },
   { path: '/ctfd-alternatives', priority: 0.8, changefreq: 'monthly' },
   { path: '/campus-partners', priority: 0.8, changefreq: 'weekly' },
+  { path: '/santa', priority: 0.6, changefreq: 'weekly' },
   { path: '/ctf-checklist', priority: 0.8, changefreq: 'monthly' },
   { path: '/ctf-formats', priority: 0.8, changefreq: 'monthly' },
   { path: '/ctf-challenge-categories', priority: 0.8, changefreq: 'monthly' },
