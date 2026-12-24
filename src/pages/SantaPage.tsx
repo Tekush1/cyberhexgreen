@@ -524,7 +524,7 @@ const CSS = `
 .lt input:-webkit-autofill{-webkit-text-fill-color:#22315f;box-shadow:0 0 0 99px #fffdf7 inset}
 .lt .lt-f textarea{--lh:calc(var(--pw)*.118);display:block;resize:none;border:0;padding:0 2px;line-height:var(--lh);background:repeating-linear-gradient(transparent 0 calc(var(--lh) - 5.5px),var(--rule,#bfa67c) calc(var(--lh) - 5.5px) calc(var(--lh) - 4px),transparent calc(var(--lh) - 4px) var(--lh))}
 .lt .lt-f textarea:focus{--rule:#ad1226;border-radius:0;box-shadow:-6px 0 0 #fffdf7,6px 0 0 #fffdf7}
-.lt .lt-line{display:flex;align-items:center;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lt .lt-line{display:flex;align-items:center;gap:8px;font-size:calc(var(--pw)*.067);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .lt-line span{flex:1;min-width:0;white-space:nowrap}.lt-line svg{flex:none;transition:transform .18s}.lt-line[aria-expanded=true] svg{transform:rotate(180deg)}
 .lt-pick{position:relative}
 .lt-pick ul{position:absolute;scroll-margin:120px 0 14px;z-index:6;left:-8px;right:-8px;top:calc(100% + 8px);margin:0;padding:6px;list-style:none;background:#fff;border-radius:14px;box-shadow:0 0 0 1.5px #d9c39b,0 22px 48px -10px rgba(40,16,4,.5);outline:0}
@@ -532,7 +532,7 @@ const CSS = `
 .lt-pick li span{flex:1}.lt-pick li span::first-letter{text-transform:uppercase}.lt-pick li span{display:block}
 .lt-pick li.on{background:#f6ecd9}.lt-pick li[aria-selected=true]{color:#ad1226}
 .lt-pay{display:flex;align-items:flex-end;gap:14px}.lt-pay .lt-f{flex:1}
-.lt-amt{display:flex;gap:8px}.lt .lt-amt .lt-line{flex:none;width:calc(var(--pw)*.115)}
+.lt-amt{display:flex;gap:8px}.lt .lt-amt .lt-line{flex:none;width:calc(var(--pw)*.115);font-size:calc(var(--pw)*.072)}
 .lt-stamp{flex:none;margin:0 0 2px;padding:7px 9px;border:3px solid #b3142a;border-radius:9px;transform:rotate(-6deg);color:#b3142a;text-align:center;font-size:13px;font-weight:700;line-height:1.2}
 .lt-stamp b{display:block;font-weight:900;font-stretch:112%;font-size:clamp(17px,calc(var(--pw)*.05),24px);line-height:1.1;letter-spacing:-.01em;white-space:nowrap}
 .lt-hint,.lt-err{margin:5px 0 0;font-size:14px;line-height:1.35;color:#6a4527}.lt-err{color:#b3142a;font-weight:700}.lt-fail{margin-top:12px}
