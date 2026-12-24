@@ -9,7 +9,7 @@
 // Env: SUPABASE_URL / SUPABASE_ANON_KEY, provider keys. Never commit them.
 
 import { renderEmail, renderRegistrationEmail, renderTeamCodeEmail, type EmailVars } from '../shared/emailTemplates.js';
-import { rpc, sendDirect, viaOrder, type ProviderId } from '../server/mailer.js';
+import { EVENT_FROM, EVENT_ORDER, rpc, sendDirect, viaOrder, type ProviderId } from '../server/mailer.js';
 import crypto from 'node:crypto';
 
 const PER_RUN = 5; // emails per minute in total
@@ -169,9 +169,7 @@ async function sendOutreach(auth: string, secret: string) {
    sender (mail that hops between services and n1/n3-style subdomains builds no reputation and lands in spam).
    All four services below sign mail for cyberhx.com itself (DKIM on the root domain), so it passes DMARC; the next
    one only takes over when the one before is not connected or at its limit. */
-const EVENT_FROM = 'events@cyberhx.com';
-const EVENT_FROM_NAME = 'CyberHx Events';
-const EVENT_ORDER: ProviderId[] = ['mailtrap', 'maileroo', 'sender', 'mailjet'];
+const EVENT_FROM_NAME = 'CyberHx Events'; // EVENT_FROM and EVENT_ORDER are in server/mailer.ts, where campaigns are kept away from them
 
 /* ───────── Registration confirmations (event_registrations.mail_status) ─────────
    One email to each team captain after cyberhx.com/<event>?registrationform, from events@cyberhx.com (above),

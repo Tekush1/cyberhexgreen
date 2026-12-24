@@ -15,7 +15,7 @@ import {
   type CampaignKind, type CampaignTemplateId, type CampaignVars,
 } from '../shared/campaignTemplates.js';
 import { canAny } from '../server/staff.js';
-import { allProviders, checkProvider, isProviderId, isTeamOnly, LANES, PRIMARY_LANE, route, rpc, sbGet, type OutMsg, type ProviderId } from '../server/mailer.js';
+import { allProviders, CAMPAIGN_PRIMARY_LANE, checkProvider, isProviderId, isTeamOnly, LANES, route, rpc, sbGet, type OutMsg, type ProviderId } from '../server/mailer.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const KINDS: CampaignKind[] = ['event', 'newsletter', 'notification'];
@@ -77,7 +77,7 @@ export default async function handler(req: any, res: any) {
           teamOnly: isTeamOnly(p.id), // shown, but never used by campaigns
         };
       });
-      return res.status(200).json({ providers, lanes: LANES, primaryLane: PRIMARY_LANE, site: site(), tablesMissing });
+      return res.status(200).json({ providers, lanes: LANES, primaryLane: CAMPAIGN_PRIMARY_LANE, site: site(), tablesMissing });
     }
 
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -101,7 +101,7 @@ export default async function handler(req: any, res: any) {
       let only: ProviderId | undefined;
       if (body.provider && body.provider !== 'auto') {
         if (!isProviderId(body.provider)) return res.status(400).json({ error: 'Unknown email service.' });
-        if (isTeamOnly(body.provider)) return res.status(400).json({ error: 'This service is kept for team emails (meetings / Outreach). Pick another one, or Automatic.' });
+        if (isTeamOnly(body.provider)) return res.status(400).json({ error: 'This service is kept for OTP codes, registration confirmations and team emails, so campaigns cannot use it. Pick another one, or Automatic.' });
         const info = allProviders().find((p) => p.id === body.provider)!;
         if (!info.configured) return res.status(400).json({ error: `${info.label} is not connected yet (add ${info.missingEnv.join(' + ')} in Vercel).` });
         only = body.provider;

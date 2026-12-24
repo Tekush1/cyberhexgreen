@@ -17,26 +17,30 @@ Supabase → SQL Editor → paste `supabase/mailing.sql` → **Run**.
 
 | Service | Free limit | Used first for | Sending domain / address | Status (14 Oct) |
 |---|---|---|---|---|
-| Sender (sender.net) | 15,000 / month, no daily cap | Event blasts | `events@cyberhx.com` (root domain) | key set |
-| Brevo | 300 / day | Newsletters | `mail@n1.cyberhx.com` (n1 is delegated to Brevo nameservers) | verified, DKIM + DMARC ok |
-| Mailgun | 100 / day | Notifications | `alerts@n3.cyberhx.com` | key set |
-| Mailjet | 200 / day, 6,000 / month | Notifications | `alerts@notification.cyberhx.com` | not set up |
-| Mailtrap | 150 / day, 4,000 / month | Backup | `alerts@n2.cyberhx.com` | not set up |
-| Maileroo | 3,000 / month | Backup | `alerts@n5.cyberhx.com` | not set up |
+| Sender (sender.net) | 15,000 / month, no daily cap | Payment receipts; OTPs and confirmations (backup). Never campaigns | `events@cyberhx.com` (root domain) | key set |
+| Brevo | 300 / day | Campaigns: event blasts, newsletters | `mail@n1.cyberhx.com` (n1 is delegated to Brevo nameservers) | verified, DKIM + DMARC ok |
+| Mailgun | 100 / day | Campaigns: notifications, Simple style | `alerts@n3.cyberhx.com` | key set |
+| Mailjet | 200 / day, 6,000 / month | OTPs and confirmations (backup). Never campaigns | `alerts@notification.cyberhx.com` | not set up |
+| Mailtrap | 150 / day, 4,000 / month | OTPs and confirmations (first choice), Outreach. Never campaigns | `alerts@n2.cyberhx.com` | not set up |
+| Maileroo | 3,000 / month | OTPs and confirmations (backup). Never campaigns | `alerts@n5.cyberhx.com` | not set up |
 | SMTP2GO | 1,000 / month | Backup | `alerts@n6.cyberhx.com` | not set up |
 | AhaSend | 1,000 / month | Backup | `alerts@n7.cyberhx.com` | not set up |
-| Resend | 100 / day (campaigns use max 70) | Interview emails, last backup | `team@mail.cyberhx.com` | live |
+| Resend | 100 / day | Meeting and interview emails. Never campaigns | `team@mail.cyberhx.com` | live |
 | Resend #2 (Pinaka) | 100 / day, 3,000 / month | Only when sending as **Pinaka CTF** | `mail@pinakactf.com` | add `RESEND2_API_KEY` |
 
 MailerLite (n4.cyberhx.com) is **not** used: its free plan does not allow sending through the API. Use it from its own dashboard if you like.
 
 All replies go to **mail@cyberhx.com** (fixed in code: `DEFAULT_REPLY_TO` in server/mailer.ts).
 
-Order per type (unconnected services are skipped):
+**Campaigns never use the services that send OTPs and confirmations** (owner's rule, 25 Dec 2026). OTP codes and registration
+confirmations always go from `events@cyberhx.com` through Mailtrap → Maileroo → Sender → Mailjet (`EVENT_ORDER` in
+server/mailer.ts), and Resend is kept for meeting emails. `TEAM_ONLY` keeps all five away from campaigns, and the router also
+refuses any service whose From address is `events@cyberhx.com`.
 
-- Event blast: Sender → Brevo → Mailgun → Mailjet → Mailtrap → Maileroo → SMTP2GO → AhaSend → Resend
-- Newsletter: Brevo → Sender → Mailgun → Mailjet → Mailtrap → Maileroo → SMTP2GO → AhaSend → Resend
-- Notification: Mailgun → Mailjet → Mailtrap → Maileroo → SMTP2GO → AhaSend → Brevo → Sender → Resend
+Order per type for campaigns (unconnected services are skipped):
+
+- Event blast and newsletter: Brevo → Mailgun → SMTP2GO → AhaSend
+- Notification, and every email in the Simple style: Mailgun → SMTP2GO → AhaSend → Brevo
 
 One account per service. Do not open several free accounts on the same service: their terms forbid it and they can close all of them.
 

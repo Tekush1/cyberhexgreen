@@ -15,7 +15,7 @@ import { AudienceFilter, describeFilter, type AudFilter } from './AudienceFilter
 interface Provider {
   id: string; label: string; configured: boolean; missingEnv: string[]; from: string;
   day: number | null; month: number | null; usedToday: number; usedMonth: number; dashboard: string;
-  /** Kept for team emails (meetings, Outreach): shown here, never used by campaigns. */
+  /** Kept for OTP codes, registration confirmations and team emails: shown here, never used by campaigns. */
   teamOnly?: boolean;
 }
 interface ProvidersRes { providers: Provider[]; lanes: Record<CampaignKind, string[]>; primaryLane?: string[]; site: string; tablesMissing?: boolean }
@@ -189,7 +189,7 @@ function ProvidersCard({ prov, err, onRefresh }: { prov: ProvidersRes | null; er
             {prov ? (
               connected.length
                 ? <><b className="text-white">{connected.length}</b> of {list.length - teamOnly.length} campaign services connected · you can still send about <b className="text-[#a3e635]">{fmtN(today)}</b> emails today
-                  {teamOnly.length > 0 && <> · {teamOnly.map((p) => p.label).join(' and ')} kept for team emails</>}</>
+                  {teamOnly.length > 0 && <> · {teamOnly.map((p) => p.label).join(', ')} kept for OTPs, confirmations and team emails</>}</>
                 : <>No service connected yet. Add API keys in Vercel (see <code>MAILING_SETUP.md</code>).</>
             ) : err || 'Loading…'}
           </p>
@@ -211,13 +211,13 @@ function ProvidersCard({ prov, err, onRefresh }: { prov: ProvidersRes | null; er
           const pct = cap ? Math.min(100, (used / cap) * 100) : 0;
           return (
             <div key={p.id} className={`rounded-xl border p-2.5 ${p.teamOnly ? 'border-dashed border-white/10 bg-transparent' : p.configured ? 'border-white/10 bg-white/[0.02]' : 'border-dashed border-white/8 opacity-60'}`}
-              title={p.teamOnly ? `${p.from} · kept for team emails, never used by campaigns` : p.configured ? `${p.from}` : `Not connected: add ${p.missingEnv.join(' + ')} in Vercel`}>
+              title={p.teamOnly ? `Kept for ${p.id === 'resend' ? 'meeting emails' : 'OTP codes and registration confirmations'}, never used by campaigns` : p.configured ? `${p.from}` : `Not connected: add ${p.missingEnv.join(' + ')} in Vercel`}>
               <div className="flex items-center gap-1.5">
                 <span className={`w-1.5 h-1.5 rounded-full ${p.teamOnly ? 'bg-[#0A84FF]' : p.configured ? (left ? 'bg-[#a3e635]' : 'bg-amber-400') : 'bg-gray-600'}`} />
                 <span className="text-xs text-white font-medium truncate">{p.label}</span>
               </div>
               <p className="mt-1 text-[11px] text-gray-500 tabular-nums">
-                {p.teamOnly ? `Team only · ${p.id === 'mailtrap' ? 'Outreach' : 'meetings'}` : p.configured ? `${fmtN(left)} left ${p.day !== null ? 'today' : 'this month'}` : 'Not connected'}
+                {p.teamOnly ? p.id === 'resend' ? 'Kept for meetings' : 'Kept for OTPs' : p.configured ? `${fmtN(left)} left ${p.day !== null ? 'today' : 'this month'}` : 'Not connected'}
               </p>
               <div className="mt-1.5 h-1 rounded bg-white/5 overflow-hidden"><div className="h-full bg-[#a3e635]/70" style={{ width: `${pct}%` }} /></div>
             </div>
@@ -266,7 +266,7 @@ function ProvidersCard({ prov, err, onRefresh }: { prov: ProvidersRes | null; er
               </div>
             ))}
           </div>
-          <p className="text-[11px] text-gray-600">Limits count from 05:30 IST (midnight UTC). Resend (meeting & interview emails) and Mailtrap (Outreach emails) are kept for the team and never used by campaigns. Change any limit with an env var like <code>BREVO_DAILY_LIMIT</code>.</p>
+          <p className="text-[11px] text-gray-600">Limits count from 05:30 IST (midnight UTC). Campaigns never use Mailtrap, Maileroo, Sender or Mailjet (OTP codes and registration confirmations, from events@cyberhx.com) or Resend (meeting &amp; interview emails). Change any limit with an env var like <code>BREVO_DAILY_LIMIT</code>.</p>
         </div>
       )}
     </div>
@@ -350,7 +350,7 @@ function Composer({ prov, onStarted, preset }: { prov: ProvidersRes | null; onSt
   const lane = (plain && prov?.primaryLane) || prov?.lanes[kind] || [];
   const connected = (prov?.providers || []).filter((p) => p.configured && !p.teamOnly);
   const brandSender = BRAND_SENDERS[String(vars.sender ?? '')];
-  const effVia = brandSender ? brandSender.provider : via;
+  const effVia = brandSender ? brandSender.provider : prov && !connected.some((p) => p.id === via) ? 'auto' : via; // an old draft may name a service campaigns can't use now
   const brandInfo = brandSender ? (prov?.providers || []).find((p) => p.id === brandSender.provider) || null : null;
   const viaInfo = effVia === 'auto' ? null : connected.find((p) => p.id === effVia) || null;
   const autoOrder = lane.map((id) => connected.find((p) => p.id === id)).filter(Boolean) as Provider[];
@@ -628,7 +628,7 @@ function Composer({ prov, onStarted, preset }: { prov: ProvidersRes | null; onSt
                     {!brandSender && (
                       <div>
                         <label htmlFor={id('via')} className="text-xs text-gray-300">Send through</label>
-                        <select id={id('via')} value={via} onChange={(e) => setVia(e.target.value)} className={`${input} mt-1 ${focusRing}`}>
+                        <select id={id('via')} value={effVia} onChange={(e) => setVia(e.target.value)} className={`${input} mt-1 ${focusRing}`}>
                           <option value="auto">Automatic (recommended, switches when one is full)</option>
                           {connected.filter((p) => p.id !== 'resend2').map((p) => {
                             const left = remainingToday(p);

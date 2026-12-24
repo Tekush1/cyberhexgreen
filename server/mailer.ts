@@ -356,17 +356,25 @@ const PROVIDERS: ProviderDef[] = [
 ];
 
 /**
- * Kept for the team, never used by campaigns: Resend sends interview / meeting emails,
- * Mailtrap sends Outreach emails (yashika@, pratyaksha@...). A campaign must never use up their daily limit.
+ * OTP codes (team changes) and registration confirmations go out through these services, always from EVENT_FROM
+ * (api/voucher-queue.ts). The next one only takes over when the one before is not connected or at its limit.
  */
-export const TEAM_ONLY: ProviderId[] = ['resend', 'mailtrap'];
+export const EVENT_FROM = 'events@cyberhx.com';
+export const EVENT_ORDER: ProviderId[] = ['mailtrap', 'maileroo', 'sender', 'mailjet'];
+
+/**
+ * Never used by campaigns (owner's rule, 25 Dec 2026): a blast would use up the limits, and the good name with Gmail,
+ * of the services that OTPs and confirmations depend on. Resend sends interview / meeting emails; Mailtrap also
+ * sends Outreach emails. Pentest Lab sign-in codes use Mailjet too.
+ */
+export const TEAM_ONLY: ProviderId[] = ['resend', ...EVENT_ORDER];
 export const isTeamOnly = (id: unknown) => TEAM_ONLY.includes(id as ProviderId);
 
-/** Provider order per lane for campaigns. Unconfigured providers are skipped; team-only services are never here. */
+/** Provider order per lane for campaigns. Unconfigured providers are skipped; TEAM_ONLY services are never here. */
 export const LANES: Record<Lane, ProviderId[]> = {
-  event: ['sender', 'brevo', 'mailgun', 'mailjet', 'maileroo', 'smtp2go', 'ahasend'],
-  newsletter: ['brevo', 'sender', 'mailgun', 'mailjet', 'maileroo', 'smtp2go', 'ahasend'],
-  notification: ['mailgun', 'mailjet', 'maileroo', 'smtp2go', 'ahasend', 'brevo', 'sender'],
+  event: ['brevo', 'mailgun', 'smtp2go', 'ahasend'],
+  newsletter: ['brevo', 'mailgun', 'smtp2go', 'ahasend'],
+  notification: ['mailgun', 'smtp2go', 'ahasend', 'brevo'],
 };
 
 /**
@@ -375,6 +383,8 @@ export const LANES: Record<Lane, ProviderId[]> = {
  * so they are only used when the others are full.
  */
 export const PRIMARY_LANE: ProviderId[] = ['mailgun', 'mailjet', 'maileroo', 'smtp2go', 'ahasend', 'brevo', 'sender'];
+/** The same order for campaigns, without the services kept for OTPs and confirmations. */
+export const CAMPAIGN_PRIMARY_LANE: ProviderId[] = PRIMARY_LANE.filter((p) => !isTeamOnly(p));
 /** Services that add tracking/marketing markup we can't switch off per email. */
 export const PROMO_PRONE: ProviderId[] = ['brevo', 'sender'];
 
@@ -485,13 +495,18 @@ export async function route<R>(
   let anyConfigured = false;
 
   /** Order to try when picking automatically. */
-  const order = only ? [only] : primary ? PRIMARY_LANE : LANES[lane];
+  const order = only ? [only] : primary ? CAMPAIGN_PRIMARY_LANE : LANES[lane];
   for (const pid of order) {
     if (!pool.length) break;
     const def = PROVIDERS.find((p) => p.id === pid)!;
     const info = providerInfo(def);
     if (!info.configured) continue;
     anyConfigured = true;
+    // Last check, whatever the settings say: campaigns never use the services or the address that OTPs and confirmations use.
+    if (isTeamOnly(pid) || parseFrom(info.from).email.toLowerCase() === EVENT_FROM) {
+      providerErrors[pid] = `${info.label} (${parseFrom(info.from).email}) is kept for OTP codes and confirmations`;
+      continue;
+    }
     const cd = cooldown.get(pid);
     // A provider picked by hand is always tried, so you see its real error (no cool-down).
     if (!only && cd && cd.until > Date.now()) { providerErrors[pid] = cd.error; continue; }
