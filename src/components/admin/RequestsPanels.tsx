@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Search, RefreshCw, Loader2, Trash2, ChevronDown, ChevronUp, Mail, Phone, CalendarClock,
-  Briefcase, Flag, Building2, Inbox, AlertTriangle, Save, GraduationCap, ExternalLink, FileText, MessageSquare,
+  Briefcase, Flag, Building2, Inbox, AlertTriangle, Save, GraduationCap, ExternalLink, FileText, MessageSquare, Gift,
 } from 'lucide-react';
 import { sbSelect, sbUpdate, sbRemove, timeAgo, fmtDateTime, SUPABASE_URL, SUPABASE_KEY, getAdminToken } from './adminApi';
 import type { MeetingKind } from './MeetingsPanel';
@@ -16,11 +16,15 @@ interface Config {
   table: string;
   kind: MeetingKind;
   noun: string; // "application" | "request"
+  plural?: string; // when it is not noun + s
+  /** Only these rows of the table (PostgREST filters). */
+  only?: Record<string, string>;
   statuses: { value: string; label: string; cls: string }[];
   name: (r: Row) => string;
   tag: (r: Row) => string;
   tagIcon: React.ReactNode;
   tagLabel: string; // "Applied for" | "CTF event"
+  longTag?: boolean; // show all of it instead of one cut line
   subline: (r: Row) => string;
   fields: Field[];
   searchKeys: string[];
@@ -122,13 +126,15 @@ const FORM_LABEL: Record<string, string> = {
   other: 'Other',
 };
 
-/** Santa wishes (cyberhx.com/santa) are saved as 'other', so their page names them. */
-const formLabel = (r: Row) => (r.page === '/santa' ? 'Santa wish' : FORM_LABEL[r.form] || pretty(r.form));
+/* Wishes from cyberhx.com/santa sit in the same table (form 'other'); their page tells them apart. */
+export const NOT_SANTA = { or: '(page.is.null,page.neq."/santa")' };
+export const ONLY_SANTA = { page: 'eq./santa' };
 
 const INBOX: Config = {
   table: 'form_submissions',
   kind: 'other',
   noun: 'message',
+  only: NOT_SANTA,
   statuses: [
     { value: 'new', label: 'New', cls: STATUS_CLS.new },
     { value: 'read', label: 'Read', cls: STATUS_CLS.mid },
@@ -136,10 +142,10 @@ const INBOX: Config = {
     { value: 'archived', label: 'Archived', cls: STATUS_CLS.bad },
   ],
   name: (r) => r.name,
-  tag: (r) => r.subject || formLabel(r),
+  tag: (r) => r.subject || FORM_LABEL[r.form] || pretty(r.form),
   tagIcon: <MessageSquare size={13} />,
   tagLabel: 'About',
-  subline: (r) => [formLabel(r), r.page && `from ${r.page}`].filter(Boolean).join(' · '),
+  subline: (r) => [FORM_LABEL[r.form] || pretty(r.form), r.page && `from ${r.page}`].filter(Boolean).join(' · '),
   fields: [
     { label: 'Email', key: 'email', link: true },
     { label: 'Phone', key: 'phone' },
@@ -149,6 +155,30 @@ const INBOX: Config = {
   ],
   searchKeys: ['name', 'email', 'subject', 'message', 'form'],
   mailSubject: (r) => `Re: ${r.subject || 'your message to CyberHx'}`,
+};
+
+const SANTA: Config = {
+  ...INBOX,
+  noun: 'wish',
+  plural: 'wishes',
+  only: ONLY_SANTA,
+  statuses: [
+    { value: 'new', label: 'New', cls: STATUS_CLS.new },
+    { value: 'read', label: 'Read', cls: STATUS_CLS.mid },
+    { value: 'replied', label: 'Picked', cls: STATUS_CLS.done }, // the table has no status of its own for this
+    { value: 'archived', label: 'Archived', cls: STATUS_CLS.bad },
+  ],
+  tag: (r) => r.message || r.subject,
+  tagIcon: <Gift size={13} />,
+  tagLabel: 'Wish',
+  longTag: true,
+  subline: (r) => String(r.subject || '').replace(/^Santa wish: /, ''),
+  fields: [
+    { label: 'Email', key: 'email', link: true },
+    { label: 'Kind of wish', key: 'subject' },
+    { label: 'The whole wish', key: 'message', long: true },
+  ],
+  mailSubject: () => 'Your wish to Santa at CyberHx',
 };
 
 /** Opens a private file (e.g. a resume) with a link that works for 10 minutes. */
@@ -197,7 +227,7 @@ const RequestCard: React.FC<{
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#a3e635]/10 border border-[#a3e635]/25 text-[#a3e635] text-sm mb-3 max-w-full">
           {cfg.tagIcon}
           <span className="text-[#a3e635]/70 text-xs">{cfg.tagLabel}:</span>
-          <span className="font-semibold truncate">{cfg.tag(row)}</span>
+          <span className={cfg.longTag ? 'min-w-0 break-words font-semibold' : 'font-semibold truncate'}>{cfg.tag(row)}</span>
         </div>
 
         <div className="flex items-center gap-4 flex-wrap text-xs text-gray-400 mb-4">
@@ -340,11 +370,11 @@ const RequestsPanel: React.FC<{
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
-    const res = await sbSelect<Row>(cfg.table, { select: '*', order: 'created_at.desc', limit: '500' });
+    const res = await sbSelect<Row>(cfg.table, { select: '*', order: 'created_at.desc', limit: '500', ...cfg.only });
     if (res.ok && Array.isArray(res.data)) { setRows(res.data); setMissing(false); }
     else { setMissing(res.missingTable); setError(res.error); }
     setLoading(false);
-  }, [cfg.table]);
+  }, [cfg.table, cfg.only]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -397,7 +427,7 @@ const RequestsPanel: React.FC<{
       <div className="flex flex-col sm:flex-row gap-3 mb-4">
         <div className="relative flex-1">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={`Search ${cfg.noun}s…`}
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={`Search ${cfg.plural ?? `${cfg.noun}s`}…`}
             className="w-full bg-[#0a0f1a] border border-white/8 rounded-xl pl-10 pr-4 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[#a3e635]/40" />
         </div>
         <button onClick={load} className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0a0f1a] border border-white/8 text-gray-400 hover:text-white text-sm">
@@ -421,7 +451,7 @@ const RequestsPanel: React.FC<{
       ) : shown.length === 0 ? (
         <div className="text-center py-20 text-gray-500">
           <Inbox size={48} className="mx-auto mb-4 text-gray-700" />
-          <p className="font-medium">No {filter !== 'all' ? filter : ''} {cfg.noun}s yet</p>
+          <p className="font-medium">No {filter !== 'all' ? filter : ''} {cfg.plural ?? `${cfg.noun}s`} yet</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -446,4 +476,7 @@ export const CtfRequestsPanel: React.FC<{ onSchedule: (n: string, e: string, k: 
 );
 export const InboxPanel: React.FC<{ onSchedule: (n: string, e: string, k: MeetingKind) => void; onChanged?: () => void }> = (p) => (
   <RequestsPanel cfg={INBOX} {...p} />
+);
+export const SantaPanel: React.FC<{ onSchedule: (n: string, e: string, k: MeetingKind) => void; onChanged?: () => void }> = (p) => (
+  <RequestsPanel cfg={SANTA} {...p} />
 );

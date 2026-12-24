@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Seo } from '../features/seo/Seo';
 import { MeetingsPanel, type MeetingKind, type MeetingPrefill } from '../components/admin/MeetingsPanel';
-import { ApplicationsPanel, CtfRequestsPanel, InboxPanel } from '../components/admin/RequestsPanels';
+import { ApplicationsPanel, CtfRequestsPanel, InboxPanel, SantaPanel, NOT_SANTA, ONLY_SANTA } from '../components/admin/RequestsPanels';
 import { FeedbackPanel } from '../components/admin/FeedbackPanel';
 import { VouchersPanel } from '../components/admin/VouchersPanel';
 import { AvailabilityPanel } from '../components/admin/AvailabilityPanel';
@@ -367,7 +367,7 @@ const AdminPage: React.FC = () => {
   const [tab, setTab] = useState<TabId>('inbox');
   const [me, setMe] = useState<{ role: Role; email: string } | null>(null);
   const [meErr, setMeErr] = useState('');
-  const [newCounts, setNewCounts] = useState({ inbox: 0, applications: 0, ctf: 0 });
+  const [newCounts, setNewCounts] = useState({ inbox: 0, santa: 0, applications: 0, ctf: 0 });
   const [prefill, setPrefill] = useState<MeetingPrefill | null>(null);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [posts, setPosts] = useState<BlogPost[]>([]);
@@ -414,12 +414,13 @@ const AdminPage: React.FC = () => {
 
   const loadCounts = async () => {
     const has = (t: TabId) => allowed.includes(t);
-    const [inbox, applications, ctf] = await Promise.all([
-      has('inbox') ? sbCount('form_submissions', { status: 'eq.new' }) : 0,
+    const [inbox, santa, applications, ctf] = await Promise.all([
+      has('inbox') ? sbCount('form_submissions', { status: 'eq.new', ...NOT_SANTA }) : 0,
+      has('santa') ? sbCount('form_submissions', { status: 'eq.new', ...ONLY_SANTA }) : 0,
       has('applications') ? sbCount('job_applications', { status: 'eq.new' }) : 0,
       has('ctf') ? sbCount('ctf_requests', { status: 'eq.new' }) : 0,
     ]);
-    setNewCounts({ inbox, applications, ctf });
+    setNewCounts({ inbox, santa, applications, ctf });
   };
 
   const goSchedule = (name: string, email: string, kind: MeetingKind) => {
@@ -554,6 +555,7 @@ const AdminPage: React.FC = () => {
           className={`${allowed.length < 2 ? 'hidden' : 'flex'} ios-noscroll sticky top-[70px] sm:top-[86px] z-30 mb-6 w-fit max-w-full gap-0.5 overflow-x-auto rounded-[14px] border border-white/[0.08] bg-[#1c1c1e]/70 p-[3px] backdrop-blur-2xl`}>
           {([
             { id: 'inbox', label: 'Inbox', badge: newCounts.inbox },
+            { id: 'santa', label: 'Santa wishes', badge: newCounts.santa },
             { id: 'feedback', label: 'Feedback', badge: 0 },
             { id: 'submissions', label: 'Blog submissions', badge: stats.pending },
             { id: 'posts', label: 'Published Posts', badge: 0 },
@@ -623,7 +625,8 @@ const AdminPage: React.FC = () => {
         )}
 
         {go(tab) === 'meetings' && <MeetingsPanel prefill={prefill} />}
-        {go(tab) === 'inbox' && <InboxPanel onSchedule={goSchedule} onChanged={loadCounts} />}
+        {go(tab) === 'inbox' && <InboxPanel key="inbox" onSchedule={goSchedule} onChanged={loadCounts} />}
+        {go(tab) === 'santa' && <SantaPanel key="santa" onSchedule={goSchedule} onChanged={loadCounts} />}
         {go(tab) === 'feedback' && <FeedbackPanel />}
         {go(tab) === 'applications' && <ApplicationsPanel onSchedule={goSchedule} onChanged={loadCounts} />}
         {go(tab) === 'ctf' && <CtfRequestsPanel onSchedule={goSchedule} onChanged={loadCounts} />}

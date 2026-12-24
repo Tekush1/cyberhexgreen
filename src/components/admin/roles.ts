@@ -3,7 +3,7 @@
 
 export type Role = 'owner' | 'hr' | 'campaign' | 'event' | 'outreach' | 'support';
 export type TabId =
-  | 'inbox' | 'feedback' | 'submissions' | 'posts' | 'meetings' | 'applications' | 'ctf'
+  | 'inbox' | 'santa' | 'feedback' | 'submissions' | 'posts' | 'meetings' | 'applications' | 'ctf'
   | 'availability' | 'emails' | 'vouchers' | 'campaigns' | 'subscribers' | 'payments' | 'outreach' | 'contacts' | 'team' | 'registrations' | 'leaderboard';
 
 export const ROLES: Record<Role, { label: string; short: string; about: string; tabs: TabId[] }> = {
@@ -11,7 +11,7 @@ export const ROLES: Record<Role, { label: string; short: string; about: string; 
     label: 'Owner',
     short: 'Owner',
     about: 'Everything, plus adding and removing team members.',
-    tabs: ['inbox', 'feedback', 'submissions', 'posts', 'meetings', 'applications', 'ctf', 'registrations', 'leaderboard', 'payments', 'availability', 'emails', 'vouchers', 'campaigns', 'subscribers', 'outreach', 'contacts', 'team'],
+    tabs: ['inbox', 'santa', 'feedback', 'submissions', 'posts', 'meetings', 'applications', 'ctf', 'registrations', 'leaderboard', 'payments', 'availability', 'emails', 'vouchers', 'campaigns', 'subscribers', 'outreach', 'contacts', 'team'],
   },
   hr: {
     label: 'HR',
@@ -29,7 +29,7 @@ export const ROLES: Record<Role, { label: string; short: string; about: string; 
     label: 'Event manager',
     short: 'Events',
     about: 'CTF requests, event registrations and referrals, payments, the contact inbox, event feedback, leaderboard vouchers, meetings and event campaigns.',
-    tabs: ['ctf', 'registrations', 'leaderboard', 'payments', 'inbox', 'feedback', 'vouchers', 'meetings', 'campaigns'],
+    tabs: ['ctf', 'registrations', 'leaderboard', 'payments', 'inbox', 'santa', 'feedback', 'vouchers', 'meetings', 'campaigns'],
   },
   outreach: {
     label: 'Outreach',
@@ -41,7 +41,7 @@ export const ROLES: Record<Role, { label: string; short: string; about: string; 
     label: 'Meetings & inbox',
     short: 'Inbox',
     about: 'Only the contact inbox and meetings. Nothing else.',
-    tabs: ['inbox', 'meetings'],
+    tabs: ['inbox', 'santa', 'meetings'],
   },
 };
 

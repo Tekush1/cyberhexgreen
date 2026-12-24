@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, Copy, Download, Loader2, Share2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Copy, Download, Loader2, Share2 } from 'lucide-react';
 import { Seo } from '../features/seo/Seo';
 import { isEmail, submitForm } from '../lib/forms';
 import { detectCurrency } from '../lib/currency';
@@ -14,7 +14,7 @@ import { CARD_KINDS, CARD_LABEL, drawCard, type CardKind } from '../components/s
    3. card:   their wish as a 1080 x 1920 story card, as a letter or as a gift box.
    The scene lives in the history state, so the phone's Back button goes one scene back.
    Wishes are saved in form_submissions (form = 'other', page = '/santa': the table only accepts a fixed list of form
-   names) and read in Admin. The art is in public/santa. */
+   names) and read in Admin, Santa wishes. The art is in public/santa. */
 
 type Scene = 'box' | 'letter' | 'card';
 const IMG = '/santa';
@@ -135,6 +135,56 @@ const Field = ({ id, label, error, hint, children }: { id: string; label: string
     {error ? <p id={`${id}-e`} className="lt-err">{error}</p> : hint ? <p id={`${id}-e`} className="lt-hint">{hint}</p> : null}
   </div>
 );
+
+/** The wish list on the letter. Our own list, not the browser's: that one turned dark on dark in dark mode. */
+const WishPicker = ({ value, onPick }: { value: string; onPick: (id: string) => void }) => {
+  const [open, setOpen] = useState(false);
+  const [on, setOn] = useState(0); // the row the keyboard is on
+  const root = useRef<HTMLDivElement>(null);
+  const line = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+
+  const show = () => { setOn(Math.max(0, WISHES.findIndex((w) => w.id === value))); setOpen(true); };
+  const hide = () => { setOpen(false); line.current?.focus({ preventScroll: true }); };
+  const pick = (id: string) => { onPick(id); hide(); };
+  useEffect(() => {
+    if (!open) return;
+    list.current?.focus({ preventScroll: true });
+    list.current?.scrollIntoView({ block: 'nearest' });
+    const out = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('pointerdown', out);
+    return () => document.removeEventListener('pointerdown', out);
+  }, [open]);
+  const keys = (e: KeyboardEvent) => {
+    const last = WISHES.length - 1;
+    const to = { ArrowDown: Math.min(last, on + 1), ArrowUp: Math.max(0, on - 1), Home: 0, End: last }[e.key];
+    if (to !== undefined) { e.preventDefault(); setOn(to); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(WISHES[on].id); }
+    else if (e.key === 'Escape') { e.preventDefault(); hide(); }
+    else if (e.key === 'Tab') setOpen(false);
+  };
+
+  return (
+    <div className="lt-f">
+      <span id="s-w-l" className="lt-lb" onClick={show}>This year I wish for</span>
+      <div className="lt-pick" ref={root}>
+        <button ref={line} type="button" id="s-w" className="lt-line" aria-haspopup="listbox" aria-expanded={open} aria-labelledby="s-w-l s-w"
+          onClick={() => (open ? hide() : show())} onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); show(); } }}>
+          <span>{WISHES.find((w) => w.id === value)!.title}</span><ChevronDown size={24} strokeWidth={2.2} aria-hidden />
+        </button>
+        {open && (
+          <ul ref={list} role="listbox" tabIndex={-1} aria-labelledby="s-w-l" aria-activedescendant={`s-w-${WISHES[on].id}`} onKeyDown={keys}>
+            {WISHES.map((w, i) => (
+              <li key={w.id} id={`s-w-${w.id}`} role="option" aria-selected={w.id === value} className={i === on ? 'on' : ''} onClick={() => pick(w.id)} onPointerMove={(e) => e.pointerType === 'mouse' && i !== on && setOn(i)}>
+                <span>{w.title}</span>{w.id === value && <Check size={20} strokeWidth={3} aria-hidden />}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+};
 
 const SantaPage = () => {
   const nav = useNavigate();
@@ -273,20 +323,15 @@ const SantaPage = () => {
             <form onSubmit={send} noValidate>
               <h1 id="lt-h" tabIndex={-1}>Send your wishes</h1>
               <p className="lt-dear">Dear Santa,</p>
-              <Field id="s-w" label="This year I wish for">
-                <span className="lt-sel">
-                  <select id="s-w" value={wishId} onChange={(e) => { setWishId(e.target.value); setExtra(''); setErr({}); }}>
-                    {WISHES.map((w) => <option key={w.id} value={w.id}>{w.title}</option>)}
-                  </select>
-                </span>
-              </Field>
+              <WishPicker value={wishId} onPick={(id) => { if (id !== wishId) { setWishId(id); setExtra(''); setErr({}); } }} />
               {wish.field && (
                 <div className={wish.field.amount ? 'lt-pay' : undefined}>
                   <Field id="s-x" label={wish.field.label} error={err.x}>
                     {wish.field.amount ? (
                       <span className="lt-amt">
-                        <select value={cur} onChange={(e) => { const c = e.target.value as Currency; setCur(c); setAmount((a) => digits(a, c)); }} aria-label="Currency"><option value="INR">Rs</option><option value="USD">$</option></select>
-                        <input {...attrs('x')} value={amount} inputMode="numeric" autoComplete="off" placeholder={cur === 'INR' ? '5,000' : '60'} onChange={(e) => { setAmount(digits(e.target.value, cur)); fix('x'); }} />
+                        <button type="button" className="lt-line" title="Change currency" aria-label={cur === 'INR' ? 'Rupees. Change to dollars' : 'Dollars. Change to rupees'}
+                          onClick={() => { const c = cur === 'INR' ? 'USD' : 'INR'; setCur(c); setAmount((a) => digits(a, c)); }}>{cur === 'INR' ? 'Rs' : '$'}</button>
+                        <input {...attrs('x')} value={amount} inputMode="numeric" autoComplete="off" placeholder={cur === 'INR' ? 'e.g. 5,000' : 'e.g. 60'} onChange={(e) => { setAmount(digits(e.target.value, cur)); fix('x'); }} />
                       </span>
                     ) : (
                       <input {...attrs('x')} value={extra} maxLength={MAX_EXTRA} autoComplete="off" placeholder={wish.field.placeholder} onChange={(e) => { setExtra(e.target.value); fix('x'); }} />
@@ -299,10 +344,10 @@ const SantaPage = () => {
                 <textarea ref={lines} {...attrs('y')} rows={2} value={why} maxLength={MAX_WHY} placeholder={wish.why.placeholder} onChange={(e) => { setWhy(e.target.value.replace(/\n+/g, ' ')); fix('y'); }} />
               </Field>
               <Field id="s-n" label="Love," error={err.n}>
-                <input {...attrs('n')} value={name} maxLength={MAX_NAME} autoComplete="given-name" placeholder="your name" onChange={(e) => { setName(e.target.value); fix('n'); }} />
+                <input {...attrs('n')} value={name} maxLength={MAX_NAME} autoComplete="given-name" placeholder="Your name" onChange={(e) => { setName(e.target.value); fix('n'); }} />
               </Field>
               <Field id="s-m" label="My email" error={err.m}>
-                <input {...attrs('m')} type="email" value={email} maxLength={200} autoComplete="email" autoCapitalize="none" placeholder="so Santa can reply" onChange={(e) => { setEmail(e.target.value); fix('m'); }} />
+                <input {...attrs('m')} type="email" value={email} maxLength={200} autoComplete="email" autoCapitalize="none" placeholder="So Santa can reply" onChange={(e) => { setEmail(e.target.value); fix('m'); }} />
               </Field>
               <input ref={honeypot} type="text" name="company_website" tabIndex={-1} autoComplete="off" className="lt-hp" aria-hidden />
               <button type="submit" className="lt-send" disabled={busy || sent}>
@@ -399,7 +444,7 @@ const CardScene = ({ card, again }: { card: SantaCard; again: () => void }) => {
 
 const CSS = `
 @font-face{font-family:'La Belle Aurore';src:url(/santa/la-belle-aurore.woff2) format('woff2');font-display:swap}
-.sn{--red:#c40d22;--ink:#0d0e12;--hand:'La Belle Aurore','Segoe Script','Bradley Hand',cursive;background:#fff;color:var(--ink);font-family:Archivo,system-ui,sans-serif;overflow-x:clip}
+.sn{color-scheme:light;--red:#c40d22;--ink:#0d0e12;--hand:'La Belle Aurore','Segoe Script','Bradley Hand',cursive;background:#fff;color:var(--ink);font-family:Archivo,system-ui,sans-serif;overflow-x:clip}
 .sn h1:focus{outline:0}
 .sn button{font-family:inherit}
 .s-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:0 30px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-weight:800;font-size:18px;line-height:1;cursor:pointer;transition:background .15s,transform .15s}
@@ -463,21 +508,31 @@ const CSS = `
 .lt h1{margin:0 0 calc(var(--pw)*.03);padding-bottom:calc(var(--pw)*.036);border-bottom:2px solid #ad1226;text-align:center;color:#ad1226;font-weight:850;font-stretch:118%;font-size:calc(var(--pw)*.078);line-height:1;letter-spacing:-.015em}
 .lt-dear{margin:0 0 calc(var(--pw)*.02);font:400 calc(var(--pw)*.112)/1.25 var(--hand)}
 .lt-f{margin-top:14px;min-width:0}
-.lt-f label{display:block;font-size:15px;line-height:1.3;font-weight:650;color:#6a4527}
-.lt :is(input,select,textarea){box-sizing:border-box;width:100%;margin:0;padding:5px 2px 0;border:0;border-bottom:1.5px solid #bfa67c;border-radius:0;background:transparent;color:inherit;font:400 calc(var(--pw)*.072)/1.3 var(--hand);-webkit-appearance:none;appearance:none}
+.lt-f :is(label,.lt-lb){display:block;font-size:15px;line-height:1.3;font-weight:650;color:#6a4527}
+.lt-f:focus-within :is(label,.lt-lb){color:#ad1226}
+.lt :is(input,textarea,.lt-line){box-sizing:border-box;width:100%;margin:0;padding:5px 2px 0;border:0;border-bottom:1.5px solid #bfa67c;border-radius:0;background:transparent;color:inherit;caret-color:#ad1226;font:400 calc(var(--pw)*.072)/1.3 var(--hand);-webkit-appearance:none;appearance:none}
 /* index.css sets 16px with !important on phones, to stop iOS zooming into small fields; these are never smaller than that */
-.sn.sn .lt.lt :is(input,select,textarea){font-size:max(16px,calc(var(--pw)*.072))!important}
+.sn.sn .lt.lt :is(input,textarea){font-size:max(16px,calc(var(--pw)*.072))!important}
 .sn.sn .lt.lt input[type=email]{font-size:max(16px,calc(var(--pw)*.06))!important}
-.lt :is(input,select){height:calc(var(--pw)*.128)}
-.lt :is(input,textarea)::placeholder{color:#22315f;opacity:.5}
+.lt :is(input,.lt-line){height:calc(var(--pw)*.128)}
+/* the examples are printed, never handwritten, so they don't look like text that is already there; they go away on tap */
+.lt :is(input,textarea)::placeholder{color:#7d5a35;opacity:1;font-family:Archivo,system-ui,sans-serif;font-size:16px;font-weight:500}
+.lt :is(input,textarea):focus::placeholder{opacity:0}
 .lt-f.bad :is(input,textarea){border-bottom-color:#c0122f}
-.lt :is(input,select,textarea):focus-visible{outline:0;border-bottom-color:#ad1226;box-shadow:0 1.5px 0 #ad1226}
-.lt textarea{--lh:calc(var(--pw)*.118);display:block;resize:none;border:0;padding:0 2px;line-height:var(--lh);background:repeating-linear-gradient(transparent 0 calc(var(--lh) - 5.5px),#bfa67c calc(var(--lh) - 5.5px) calc(var(--lh) - 4px),transparent calc(var(--lh) - 4px) var(--lh))}
-.lt textarea:focus-visible{box-shadow:none}
-.lt-sel{position:relative;display:block}.lt-sel::after{content:'';position:absolute;right:8px;top:36%;width:9px;height:9px;border:solid #22315f;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
-.lt select{padding-right:28px;cursor:pointer;text-overflow:ellipsis}
+/* the box being written in is lit up */
+.lt :is(input,textarea,.lt-line):focus{outline:0;background-color:#fffdf7;border-bottom-color:#ad1226;border-radius:0;box-shadow:0 1.5px 0 #ad1226,-6px 0 0 #fffdf7,6px 0 0 #fffdf7}
+.lt input:-webkit-autofill{-webkit-text-fill-color:#22315f;box-shadow:0 0 0 99px #fffdf7 inset}
+.lt .lt-f textarea{--lh:calc(var(--pw)*.118);display:block;resize:none;border:0;padding:0 2px;line-height:var(--lh);background:repeating-linear-gradient(transparent 0 calc(var(--lh) - 5.5px),var(--rule,#bfa67c) calc(var(--lh) - 5.5px) calc(var(--lh) - 4px),transparent calc(var(--lh) - 4px) var(--lh))}
+.lt .lt-f textarea:focus{--rule:#ad1226;border-radius:0;box-shadow:-6px 0 0 #fffdf7,6px 0 0 #fffdf7}
+.lt .lt-line{display:flex;align-items:center;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lt-line span{flex:1;min-width:0;white-space:nowrap}.lt-line svg{flex:none;transition:transform .18s}.lt-line[aria-expanded=true] svg{transform:rotate(180deg)}
+.lt-pick{position:relative}
+.lt-pick ul{position:absolute;scroll-margin:120px 0 14px;z-index:6;left:-8px;right:-8px;top:calc(100% + 8px);margin:0;padding:6px;list-style:none;background:#fff;border-radius:14px;box-shadow:0 0 0 1.5px #d9c39b,0 22px 48px -10px rgba(40,16,4,.5);outline:0}
+.lt-pick li{display:flex;align-items:center;gap:10px;min-height:46px;padding:4px 12px;border-radius:9px;color:#0d0e12;font-size:17px;font-weight:650;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lt-pick li span{flex:1}.lt-pick li span::first-letter{text-transform:uppercase}.lt-pick li span{display:block}
+.lt-pick li.on{background:#f6ecd9}.lt-pick li[aria-selected=true]{color:#ad1226}
 .lt-pay{display:flex;align-items:flex-end;gap:14px}.lt-pay .lt-f{flex:1}
-.lt-amt{display:flex;gap:8px}.lt .lt-amt select{flex:none;width:calc(var(--pw)*.115);padding-right:0}
+.lt-amt{display:flex;gap:8px}.lt .lt-amt .lt-line{flex:none;width:calc(var(--pw)*.115)}
 .lt-stamp{flex:none;margin:0 0 2px;padding:7px 9px;border:3px solid #b3142a;border-radius:9px;transform:rotate(-6deg);color:#b3142a;text-align:center;font-size:13px;font-weight:700;line-height:1.2}
 .lt-stamp b{display:block;font-weight:900;font-stretch:112%;font-size:clamp(17px,calc(var(--pw)*.05),24px);line-height:1.1;letter-spacing:-.01em;white-space:nowrap}
 .lt-hint,.lt-err{margin:5px 0 0;font-size:14px;line-height:1.35;color:#6a4527}.lt-err{color:#b3142a;font-weight:700}.lt-fail{margin-top:12px}
@@ -537,7 +592,7 @@ const CSS = `
 .sb-go{grid-column:1;grid-row:3;align-items:flex-start;text-align:left;margin-top:34px;gap:18px;max-width:520px}
 .sb-lead{order:0;font-size:22px;line-height:1.35}.sb-go .s-btn{width:auto;min-height:66px;padding:0 40px;font-size:20px}.sb-pay{font-size:16px}
 .sl{padding:84px 40px 96px}.sl h2{margin-bottom:26px}.sl li button{min-height:80px}
-.lt-f label{font-size:17px}.lt-hint,.lt-err{font-size:16px}.lt-press b{font-size:20px}.lt-press small{font-size:16px}.lt-stamp{font-size:15px;padding:9px 13px}
+.lt-f :is(label,.lt-lb){font-size:17px}.lt :is(input,textarea)::placeholder{font-size:19px}.lt-pick li{min-height:50px;font-size:19px}.lt-hint,.lt-err{font-size:16px}.lt-press b{font-size:20px}.lt-press small{font-size:16px}.lt-stamp{font-size:15px;padding:9px 13px}
 .cd{--cw:min(calc((100vh - 176px)*.5625),440px);flex-direction:row;justify-content:center;align-items:center;gap:7vw;min-height:calc(100vh - 40px);padding:104px 40px 48px;box-sizing:border-box}
 .cd-side{display:flex;flex-direction:column;align-items:flex-start;max-width:460px;gap:16px}
 .cd h1{font-size:64px;line-height:.95;text-align:left}.cd-lead{margin:0 0 8px;font-size:20px;text-align:left}
