@@ -18,7 +18,7 @@ interface Provider {
   /** Kept for OTP codes, registration confirmations and team emails: shown here, never used by campaigns. */
   teamOnly?: boolean;
 }
-interface ProvidersRes { providers: Provider[]; lanes: Record<CampaignKind, string[]>; primaryLane?: string[]; site: string; tablesMissing?: boolean }
+interface ProvidersRes { providers: Provider[]; lanes: Record<CampaignKind, string[]>; primaryLane?: string[]; personalLane?: string[]; site: string; tablesMissing?: boolean }
 /** Services that add tracking / marketing markup we can't turn off: Gmail tends to file their mail under Promotions. */
 const PROMO_PRONE = ['brevo', 'sender'];
 interface Campaign {
@@ -348,7 +348,7 @@ function Composer({ prov, onStarted, preset }: { prov: ProvidersRes | null; onSt
   const parsed = useMemo(() => parsePeople(listText), [listText]);
   const recipients = aud === 'filter' ? filterTotal ?? 0 : parsed.people.length;
   const plain = vars.style !== 'designed';
-  const lane = (plain && prov?.primaryLane) || prov?.lanes[kind] || [];
+  const lane = (info.personal && prov?.personalLane) || (plain && prov?.primaryLane) || prov?.lanes[kind] || [];
   const connected = (prov?.providers || []).filter((p) => p.configured && !p.teamOnly);
   const brandSender = BRAND_SENDERS[String(vars.sender ?? '')];
   const effVia = brandSender ? brandSender.provider : prov && !connected.some((p) => p.id === via) ? 'auto' : via; // an old draft may name a service campaigns can't use now
@@ -528,7 +528,7 @@ function Composer({ prov, onStarted, preset }: { prov: ProvidersRes | null; onSt
                   <button role="radio" aria-checked={!plain} onClick={() => set('style', 'designed')} className={segBtn(!plain)}>Designed</button>
                 </div>
               </div>
-              <p className="-mt-2 text-[12.5px] text-gray-500">{plain ? 'Simple looks like a normal typed email and usually lands in the main inbox.' : 'Designed has a banner and button; Gmail usually puts it in Promotions.'}</p>
+              <p className="-mt-2 text-[12.5px] text-gray-500">{info.personal ? 'This mail goes out like a personal one: no unsubscribe header or tracking, and never through Brevo on its own (Brevo adds them).' : plain ? 'Simple looks like a normal typed email and usually lands in the main inbox.' : 'Designed has a banner and button; Gmail usually puts it in Promotions.'}</p>
 
               <div>
                 <label htmlFor={id('tpl')} className="text-xs text-gray-300">Template</label>

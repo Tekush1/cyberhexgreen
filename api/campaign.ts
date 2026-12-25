@@ -11,11 +11,11 @@
 // Provider keys live only in Vercel env vars: see MAILING_SETUP.md.
 
 import {
-  CAMPAIGN_TEMPLATES, CAMPAIGN_FIELDS, CAMPAIGN_MAX, renderCampaign, missingField, senderName, BRAND_SENDERS,
+  CAMPAIGN_TEMPLATES, CAMPAIGN_FIELDS, CAMPAIGN_MAX, isPersonal, renderCampaign, missingField, senderName, BRAND_SENDERS,
   type CampaignKind, type CampaignTemplateId, type CampaignVars,
 } from '../shared/campaignTemplates.js';
 import { canAny } from '../server/staff.js';
-import { allProviders, CAMPAIGN_PRIMARY_LANE, checkProvider, isProviderId, isTeamOnly, LANES, route, rpc, sbGet, type OutMsg, type ProviderId } from '../server/mailer.js';
+import { allProviders, CAMPAIGN_PRIMARY_LANE, checkProvider, isProviderId, isTeamOnly, LANES, PERSONAL_LANE, route, rpc, sbGet, type OutMsg, type ProviderId } from '../server/mailer.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const KINDS: CampaignKind[] = ['event', 'newsletter', 'notification'];
@@ -34,7 +34,8 @@ function cleanVars(v: any): CampaignVars {
 interface QueueRow { id: number; email: string; name: string; unsub_token: string | null; attempts: number }
 
 function buildMsg(kind: CampaignKind, template: CampaignTemplateId, vars: CampaignVars, row: { email: string; name: string; unsub_token: string | null }): OutMsg {
-  const promo = kind !== 'notification';
+  const personal = isPersonal(template);
+  const promo = kind !== 'notification' && !personal; // personal mail: opt out by reply, no unsubscribe link or header
   const unsubPage = promo && row.unsub_token ? `${site()}/unsubscribe?t=${row.unsub_token}` : '';
   const mail = renderCampaign(template, vars, { name: row.name, unsubscribeUrl: unsubPage || undefined });
   const headers: Record<string, string> = {};
@@ -42,8 +43,10 @@ function buildMsg(kind: CampaignKind, template: CampaignTemplateId, vars: Campai
     headers['List-Unsubscribe'] = `<${site()}/api/subscribe?unsub=${row.unsub_token}>`;
     headers['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click';
   }
-  return { to: row.email, name: row.name, subject: mail.subject, html: mail.html, text: mail.text, headers, tracking: vars.style === 'designed' };
+  return { to: row.email, name: row.name, subject: mail.subject, html: mail.html, text: mail.text, headers, tracking: vars.style === 'designed' && !personal };
 }
+/** Which services to prefer: personal mail only through those that send it untouched, Simple mail through them first. */
+const laneFor = (template: CampaignTemplateId, vars: CampaignVars) => (isPersonal(template) ? 'personal' as const : vars.style !== 'designed');
 
 function summarizeErrors(errs: Record<string, string>) {
   return Object.entries(errs).map(([p, e]) => `${p}: ${e}`).join(' | ').slice(0, 600);
@@ -77,7 +80,7 @@ export default async function handler(req: any, res: any) {
           teamOnly: isTeamOnly(p.id), // shown, but never used by campaigns
         };
       });
-      return res.status(200).json({ providers, lanes: LANES, primaryLane: CAMPAIGN_PRIMARY_LANE, site: site(), tablesMissing });
+      return res.status(200).json({ providers, lanes: LANES, primaryLane: CAMPAIGN_PRIMARY_LANE, personalLane: PERSONAL_LANE, site: site(), tablesMissing });
     }
 
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -121,7 +124,7 @@ export default async function handler(req: any, res: any) {
         const r = await route(auth, kind, [{ email: to, name: String(body.name || '').slice(0, 80), unsub_token: null }], (row) => {
           const m = buildMsg(kind, template, vars, row);
           return { ...m, subject: `[TEST] ${m.subject}` };
-        }, only, senderName(vars), vars.style !== 'designed');
+        }, only, senderName(vars), laneFor(template, vars));
         if (!r.anyConfigured) return res.status(400).json({ error: 'No email service is connected yet. Add at least one API key in Vercel (see MAILING_SETUP.md).' });
         const d = r.done[0];
         if (d?.ok) return res.status(200).json({ provider: d.provider });
@@ -187,7 +190,7 @@ export default async function handler(req: any, res: any) {
         const p = await rpc<any>(auth, 'mail_finish', { p_campaign: id, p_results: [] });
         return res.status(200).json({ ...p, batch: 0 });
       }
-      const r = await route(auth, c.kind as CampaignKind, rows, (row) => buildMsg(c.kind, c.template, c.vars || {}, row), isProviderId(c.provider) && !isTeamOnly(c.provider) ? c.provider : undefined, senderName(c.vars || {}), (c.vars || {}).style !== 'designed');
+      const r = await route(auth, c.kind as CampaignKind, rows, (row) => buildMsg(c.kind, c.template, c.vars || {}, row), isProviderId(c.provider) && !isTeamOnly(c.provider) ? c.provider : undefined, senderName(c.vars || {}), laneFor(c.template, c.vars || {}));
       const results = [
         ...r.done.map((d) => ({ id: d.row.id, status: d.ok ? 'sent' : 'failed', provider: d.provider, message_id: d.id || null, error: d.ok ? null : d.error || 'failed' })),
         ...r.leftover.map((row) =>

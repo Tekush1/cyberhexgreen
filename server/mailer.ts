@@ -385,8 +385,13 @@ export const LANES: Record<Lane, ProviderId[]> = {
 export const PRIMARY_LANE: ProviderId[] = ['mailgun', 'mailjet', 'maileroo', 'smtp2go', 'ahasend', 'brevo', 'sender'];
 /** The same order for campaigns, without the services kept for OTPs and confirmations. */
 export const CAMPAIGN_PRIMARY_LANE: ProviderId[] = PRIMARY_LANE.filter((p) => !isTeamOnly(p));
-/** Services that add tracking/marketing markup we can't switch off per email. */
+/**
+ * Services that add marketing markup we can't switch off: Brevo puts its own List-Unsubscribe header, tracking pixel and
+ * rewritten links on every email (seen in a real one, 25 Dec 2026; removing the header needs their Enterprise plan).
+ */
 export const PROMO_PRONE: ProviderId[] = ['brevo', 'sender'];
+/** For personal campaign mail (see `personal` in shared/campaignTemplates.ts): only services that send it untouched. */
+export const PERSONAL_LANE: ProviderId[] = CAMPAIGN_PRIMARY_LANE.filter((p) => !PROMO_PRONE.includes(p));
 
 const limitFromEnv = (k: string, fallback: number | null): number | null => {
   const v = env(k).toLowerCase();
@@ -484,8 +489,8 @@ export async function route<R>(
   only?: ProviderId,
   /** Display name for the From line (the address stays the service's verified one). */
   fromName?: string,
-  /** Simple (Primary inbox) email: prefer services that don't add tracking. */
-  primary = false,
+  /** true = Simple (Primary inbox) email: prefer services that don't add tracking. 'personal' = use only those. */
+  primary: boolean | 'personal' = false,
 ): Promise<{ done: RoutedResult<R>[]; leftover: R[]; providerErrors: Record<string, string>; anyConfigured: boolean }> {
   // Every reply goes to one inbox, whatever service or brand sent the email.
   const replyTo = DEFAULT_REPLY_TO;
@@ -495,7 +500,7 @@ export async function route<R>(
   let anyConfigured = false;
 
   /** Order to try when picking automatically. */
-  const order = only ? [only] : primary ? CAMPAIGN_PRIMARY_LANE : LANES[lane];
+  const order = only ? [only] : primary === 'personal' ? PERSONAL_LANE : primary ? CAMPAIGN_PRIMARY_LANE : LANES[lane];
   for (const pid of order) {
     if (!pool.length) break;
     const def = PROVIDERS.find((p) => p.id === pid)!;

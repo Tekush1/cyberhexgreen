@@ -61,6 +61,12 @@ export interface CampaignTemplateInfo {
   /** Fields that must be filled before sending. */
   required: (keyof CampaignVars)[];
   defaultCta: string;
+  /**
+   * Goes out like a personal mail, to stay out of Gmail's Promotions tab: no List-Unsubscribe header, no unsubscribe link, no
+   * tracking, and never automatically through Brevo or Sender, which add those on their own. People opt out by replying "stop".
+   * Only for small sends: above 5,000 a day Gmail and Yahoo require the header.
+   */
+  personal?: boolean;
   /** The look this template is made for; picked together with it. */
   look?: 'designed';
   /** What is sent when a field is left empty (the composer shows it in grey). */
@@ -77,13 +83,15 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplateInfo[] = [
   { id: 'event_thanks', label: 'Thanks for joining', hint: 'After the event: results, recording', kind: 'notification',
     fields: ['eventName', 'link', 'ctaLabel', 'subject', 'body', 'note'], required: ['eventName'], defaultCta: 'See the results' },
   { id: 'santa', label: 'Santa: send your wishes', hint: 'Christmas mail, ready to send', kind: 'event',
-    fields: ['subject', 'body', 'link', 'ctaLabel', 'note', 'reason'], required: [], defaultCta: 'Write my wish', look: 'designed',
+    fields: ['subject', 'body', 'link', 'ctaLabel', 'note', 'reason'], required: [], defaultCta: 'Write my wish', look: 'designed', personal: true,
     defaults: { subject: 'Send your wish to Santa', body: santaBody('CyberHx').join('\n\n'), link: SANTA_LINK } },
   { id: 'newsletter', label: 'Newsletter', hint: 'Updates, news, write your own', kind: 'newsletter',
     fields: ['subject', 'heading', 'image', 'body', 'link', 'ctaLabel', 'note'], required: ['subject', 'body'], defaultCta: 'Read more' },
   { id: 'notice', label: 'Notification', hint: 'Short notice, write your own', kind: 'notification',
     fields: ['subject', 'heading', 'body', 'link', 'ctaLabel', 'note'], required: ['subject', 'body'], defaultCta: 'Open' },
 ];
+
+export const isPersonal = (id: unknown) => !!CAMPAIGN_TEMPLATES.find((t) => t.id === id)?.personal;
 
 export const KIND_INFO: Record<CampaignKind, { label: string; hint: string; promo: boolean }> = {
   event: { label: 'Event blast', hint: 'Big promotional send. Adds an unsubscribe link and skips people who unsubscribed.', promo: true },
@@ -200,7 +208,8 @@ export function renderCampaign(
         note: v.note,
       };
   }
-  if (opts.unsubscribeUrl) o.unsubscribeUrl = opts.unsubscribeUrl;
+  if (info.personal) o.replyToStop = true;
+  else if (opts.unsubscribeUrl) o.unsubscribeUrl = opts.unsubscribeUrl;
   if (v.reason) o.reason = v.reason;
   if (v.style !== 'designed') o.plain = true;
   o.brand = brandOf(raw);

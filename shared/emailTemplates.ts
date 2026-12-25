@@ -136,6 +136,8 @@ export interface Layout {
   unsubscribeUrl?: string;
   /** Why this person gets the email, after "You are getting this because". Default: they joined the brand's updates. */
   reason?: string;
+  /** Personal mail (no unsubscribe link or header): the small print says to reply "stop" instead. */
+  replyToStop?: boolean;
   /** Optional banner image (https) shown above the heading. */
   image?: string;
   /** Which brand the email is from (logo, footer, sign-off). Default CyberHx. */
@@ -170,6 +172,9 @@ function voucherBlock(v: NonNullable<Layout['voucher']>) {
 /** The small print of promotional mail: "You are getting this because ...". */
 export const reasonOf = (o: Layout) => (o.reason || '').trim().replace(/\.+$/, '') || `you joined ${BRANDS[o.brand || 'cyberhx'].name} updates`;
 
+/** The small print of personal mail, without an unsubscribe link. */
+export const stopLine = (o: Layout) => `You are getting this because ${reasonOf(o)}. Don't want emails like this? Just reply "stop".`;
+
 /** Letter-style HTML: looks like a normal email someone typed, which is what inbox filters expect from a person. */
 function plainLayout(o: Layout) {
   const B = BRANDS[o.brand || 'cyberhx'];
@@ -178,7 +183,7 @@ function plainLayout(o: Layout) {
   const link = o.cta && safeUrl(o.cta.url) ? `<p style="margin:0 0 14px;">${esc(o.cta.label)}: <a href="${esc(safeUrl(o.cta.url))}">${esc(safeUrl(o.cta.url))}</a></p>` : '';
   const unsub = safeUrl(o.unsubscribeUrl)
     ? `<p style="margin:24px 0 0;font-size:12px;color:#777;">You are getting this because ${esc(reasonOf(o))}. <a href="${esc(safeUrl(o.unsubscribeUrl))}" style="color:#777;">Unsubscribe</a></p>`
-    : '';
+    : o.replyToStop ? `<p style="margin:24px 0 0;font-size:12px;color:#777;">${esc(stopLine(o))}</p>` : '';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(o.heading)}</title></head>
 <body style="margin:0;padding:16px;background:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#222;">
 <div style="max-width:600px;">
@@ -270,7 +275,7 @@ export function textVersion(o: Layout) {
     ...(o.signer ? [o.signer] : []),
     `Team ${B.name}`,
     B.site,
-    safeUrl(o.unsubscribeUrl) ? `\nUnsubscribe: ${safeUrl(o.unsubscribeUrl)}` : '',
+    safeUrl(o.unsubscribeUrl) ? `\nUnsubscribe: ${safeUrl(o.unsubscribeUrl)}` : o.replyToStop ? `\n${stopLine(o)}` : '',
   ]
     .filter((l) => l !== undefined)
     .join('\n');
