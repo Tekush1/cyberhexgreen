@@ -26,6 +26,8 @@ export interface CampaignVars {
   style?: string;
   /** Who the email is from: a key of SENDERS ('' = just CyberHx). */
   sender?: string;
+  /** Small print of promotional mail: "You are getting this because <reason>." Empty = they joined our updates. */
+  reason?: string;
 }
 
 /** People who can send campaigns. The email shows "Kush from CyberHx" and is signed by that person. */
@@ -43,9 +45,9 @@ export const senderName = (v: CampaignVars) => {
   return SENDERS[key] ? `${SENDERS[key]} from CyberHx` : 'CyberHx';
 };
 
-export const CAMPAIGN_FIELDS = ['eventName', 'when', 'where', 'link', 'ctaLabel', 'image', 'subject', 'heading', 'body', 'note', 'style', 'sender'] as const;
+export const CAMPAIGN_FIELDS = ['eventName', 'when', 'where', 'link', 'ctaLabel', 'image', 'subject', 'heading', 'body', 'note', 'style', 'sender', 'reason'] as const;
 export const CAMPAIGN_MAX: Record<(typeof CAMPAIGN_FIELDS)[number], number> = {
-  style: 10, sender: 10, eventName: 120, when: 120, where: 120, link: 500, ctaLabel: 40, image: 500, subject: 150, heading: 150, body: 6000, note: 1500,
+  style: 10, sender: 10, reason: 160, eventName: 120, when: 120, where: 120, link: 500, ctaLabel: 40, image: 500, subject: 150, heading: 150, body: 6000, note: 1500,
 };
 
 export interface CampaignTemplateInfo {
@@ -75,7 +77,7 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplateInfo[] = [
   { id: 'event_thanks', label: 'Thanks for joining', hint: 'After the event: results, recording', kind: 'notification',
     fields: ['eventName', 'link', 'ctaLabel', 'subject', 'body', 'note'], required: ['eventName'], defaultCta: 'See the results' },
   { id: 'santa', label: 'Santa: send your wishes', hint: 'Christmas mail, ready to send', kind: 'event',
-    fields: ['subject', 'body', 'link', 'ctaLabel', 'note'], required: [], defaultCta: 'Write my wish', look: 'designed',
+    fields: ['subject', 'body', 'link', 'ctaLabel', 'note', 'reason'], required: [], defaultCta: 'Write my wish', look: 'designed',
     defaults: { subject: 'Send your wish to Santa', body: santaBody('CyberHx').join('\n\n'), link: SANTA_LINK } },
   { id: 'newsletter', label: 'Newsletter', hint: 'Updates, news, write your own', kind: 'newsletter',
     fields: ['subject', 'heading', 'image', 'body', 'link', 'ctaLabel', 'note'], required: ['subject', 'body'], defaultCta: 'Read more' },
@@ -199,6 +201,7 @@ export function renderCampaign(
       };
   }
   if (opts.unsubscribeUrl) o.unsubscribeUrl = opts.unsubscribeUrl;
+  if (v.reason) o.reason = v.reason;
   if (v.style !== 'designed') o.plain = true;
   o.brand = brandOf(raw);
   const who2 = SENDERS[raw.sender === undefined ? DEFAULT_SENDER : String(raw.sender)];

@@ -3,7 +3,7 @@
 //
 // Every light surface is painted twice, as a colour and as a gradient: phones in dark mode recolour the first, never the second.
 
-import { esc, safeUrl, BRANDS, type Layout } from './emailTemplates.js';
+import { esc, reasonOf, safeUrl, BRANDS, type Layout } from './emailTemplates.js';
 
 const IMG = 'https://cyberhx.com/santa';
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -54,7 +54,7 @@ ${row(`<p style="margin:0;font-size:21px;line-height:1.25;font-weight:800;letter
 ${row(`${text('Put it on your story and tag @cyberhx__. Santa picks which wishes come true.', 'text-align:center;')}
 <p style="margin:24px 0 0;font-size:16px;line-height:1.55;color:#26272c;">Merry Christmas,<br>${o.signer ? `<b>${esc(o.signer)}</b><br>` : ''}Team ${esc(B.name)}</p>`, 'padding:4px 28px 28px;')}
 ${row(`<p style="margin:0;font-size:13px;line-height:1.6;color:#6b6c73;text-align:center;"><a href="${B.url}" style="color:#6b6c73;">${B.site}</a><br>Questions? Just reply to this email.${
-    safeUrl(o.unsubscribeUrl) ? `<br>You are getting this because you joined ${esc(B.name)} updates. <a href="${esc(safeUrl(o.unsubscribeUrl))}" style="color:#6b6c73;text-decoration:underline;">Unsubscribe</a>` : ''
+    safeUrl(o.unsubscribeUrl) ? `<br>You are getting this because ${esc(reasonOf(o))}. <a href="${esc(safeUrl(o.unsubscribeUrl))}" style="color:#6b6c73;text-decoration:underline;">Unsubscribe</a>` : ''
   }</p>`, 'padding:18px 28px 34px;border-top:1px solid #ececf0;')}
 </table></td></tr></table>
 </body></html>`;

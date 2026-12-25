@@ -134,6 +134,8 @@ export interface Layout {
   note?: string;
   /** Promotional mail: adds an unsubscribe line to the footer. */
   unsubscribeUrl?: string;
+  /** Why this person gets the email, after "You are getting this because". Default: they joined the brand's updates. */
+  reason?: string;
   /** Optional banner image (https) shown above the heading. */
   image?: string;
   /** Which brand the email is from (logo, footer, sign-off). Default CyberHx. */
@@ -165,6 +167,9 @@ function voucherBlock(v: NonNullable<Layout['voucher']>) {
 </table>`;
 }
 
+/** The small print of promotional mail: "You are getting this because ...". */
+export const reasonOf = (o: Layout) => (o.reason || '').trim().replace(/\.+$/, '') || `you joined ${BRANDS[o.brand || 'cyberhx'].name} updates`;
+
 /** Letter-style HTML: looks like a normal email someone typed, which is what inbox filters expect from a person. */
 function plainLayout(o: Layout) {
   const B = BRANDS[o.brand || 'cyberhx'];
@@ -172,7 +177,7 @@ function plainLayout(o: Layout) {
   const details = (o.details || []).filter(([, v]) => v).map(([k, v]) => `${esc(k)}: <b>${esc(v)}</b>`).join('<br>');
   const link = o.cta && safeUrl(o.cta.url) ? `<p style="margin:0 0 14px;">${esc(o.cta.label)}: <a href="${esc(safeUrl(o.cta.url))}">${esc(safeUrl(o.cta.url))}</a></p>` : '';
   const unsub = safeUrl(o.unsubscribeUrl)
-    ? `<p style="margin:24px 0 0;font-size:12px;color:#777;">You are getting this because you joined ${esc(B.name)} updates. <a href="${esc(safeUrl(o.unsubscribeUrl))}" style="color:#777;">Unsubscribe</a></p>`
+    ? `<p style="margin:24px 0 0;font-size:12px;color:#777;">You are getting this because ${esc(reasonOf(o))}. <a href="${esc(safeUrl(o.unsubscribeUrl))}" style="color:#777;">Unsubscribe</a></p>`
     : '';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(o.heading)}</title></head>
 <body style="margin:0;padding:16px;background:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#222;">
@@ -240,7 +245,7 @@ export function layout(o: Layout) {
       ${esc(B.name)} &middot; ${esc(B.tagline)} &middot; <a href="${B.url}" style="color:${C.muted};">${B.site}</a><br>
       Questions? Just reply to this email.${
         safeUrl(o.unsubscribeUrl)
-          ? `<br>You are getting this because you joined ${esc(B.name)} updates. <a href="${esc(safeUrl(o.unsubscribeUrl))}" style="color:${C.muted};text-decoration:underline;">Unsubscribe</a>`
+          ? `<br>You are getting this because ${esc(reasonOf(o))}. <a href="${esc(safeUrl(o.unsubscribeUrl))}" style="color:${C.muted};text-decoration:underline;">Unsubscribe</a>`
           : ''
       }
     </td></tr>

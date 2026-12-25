@@ -43,6 +43,7 @@ const FIELD: Record<keyof CampaignVars, { label: string; placeholder: string; lo
   subject: { label: 'Subject', placeholder: 'Leave empty for the default subject' },
   heading: { label: 'Heading (optional)', placeholder: 'Same as subject when empty' },
   body: { label: 'Message', placeholder: 'Write your message. Leave an empty line between paragraphs. {{name}} becomes their first name.', long: true },
+  reason: { label: 'Why they get this email (small print)', placeholder: 'you joined CyberHx updates', hint: 'Shown at the end: "You are getting this because …"' },
   note: { label: 'Highlighted note (optional)', placeholder: 'e.g. Prizes worth ₹50,000 · Certificates for all', long: true },
 };
 const STATUS: Record<Campaign['status'], { label: string; cls: string }> = {
@@ -543,7 +544,7 @@ function Composer({ prov, onStarted, preset }: { prov: ProvidersRes | null; onSt
                   const bad = miss === f && !!vars[f];
                   const fid = id(`f-${f}`);
                   return (
-                    <div key={f} className={meta.long || f === 'subject' || f === 'link' || f === 'image' ? 'sm:col-span-2' : ''}>
+                    <div key={f} className={meta.long || f === 'subject' || f === 'link' || f === 'image' || f === 'reason' ? 'sm:col-span-2' : ''}>
                       <label htmlFor={fid} className="text-xs text-gray-300">{meta.label}{req && <span className="text-[#a3e635]" aria-hidden="true"> *</span>}</label>
                       {meta.long ? (
                         <textarea id={fid} value={vars[f] || ''} onChange={(e) => set(f, e.target.value)} rows={f === 'body' ? 7 : 2} placeholder={info.defaults?.[f] ?? meta.placeholder} className={`${input} mt-1 ${focusRing}`} />
